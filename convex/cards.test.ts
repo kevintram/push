@@ -28,7 +28,6 @@ describe('cards', () => {
 				ownerId: userAIdentity.subject,
 				prompt: '',
 				answer: '',
-				notes: '',
 				state: 'LEARNING',
 				searchText: '',
 			})
@@ -178,7 +177,6 @@ describe('cards', () => {
 				ownerId: userBIdentity.subject,
 				prompt: 'Not user A’s',
 				answer: '',
-				notes: '',
 				state: 'LEARNING',
 				searchText: 'Not user A’s',
 			})
@@ -952,7 +950,6 @@ describe('cards', () => {
 
 		await t.run(async ctx => {
 			await ctx.db.insert('cards', {
-				notes: '',
 				ownerId: userAIdentity.subject,
 				prompt: 'Findme orphan',
 				answer: '',
@@ -1293,7 +1290,6 @@ describe('cards', () => {
 							ownerId: userAIdentity.subject,
 							prompt,
 							answer: '',
-							notes: '',
 							state: 'LEARNING',
 							searchText: prompt,
 						}),

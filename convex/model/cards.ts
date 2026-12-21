@@ -15,11 +15,6 @@ import type { Section } from '../validators/sections'
 import * as Collections from './collections'
 import * as Sections from './sections'
 
-export function toCard(doc: Doc<'cards'>): Card {
-	const { notes: _, lastReview: __, ...card } = doc
-	return card
-}
-
 export async function requireUserOwns(
 	ctx: QueryCtx,
 	userId: string,
@@ -31,7 +26,7 @@ export async function requireUserOwns(
 		throw new ConvexError('Card not found')
 	}
 
-	return toCard(card)
+	return card
 }
 
 /**
@@ -70,29 +65,25 @@ export async function listByCollection(
 ): Promise<Array<Card>> {
 	await Collections.requireUserOwns(ctx, userId, collectionId)
 
-	const cards = await ctx.db
+	return await ctx.db
 		.query('cards')
 		.withIndex('by_collectionId_ownerId', q =>
 			q.eq('collectionId', collectionId).eq('ownerId', userId),
 		)
 		.collect()
-
-	return cards.map(toCard)
 }
 
 export async function listFlagged(
 	ctx: QueryCtx,
 	userId: string,
 ): Promise<Array<Card>> {
-	const cards = await ctx.db
+	return await ctx.db
 		.query('cards')
 		.withIndex('by_ownerId_flaggedAt', q =>
 			q.eq('ownerId', userId).gt('flaggedAt', undefined),
 		)
 		.order('desc')
 		.collect()
-
-	return cards.map(toCard)
 }
 
 export async function get(
@@ -186,7 +177,6 @@ export async function update(
 
 	await ctx.db.patch('cards', cardId, {
 		...fields,
-		notes: undefined,
 		searchText: [prompt, answer].filter(Boolean).join('\n'),
 		...(collectionId !== undefined && { collectionId }),
 		// Clearing in Convex means patching an explicit `undefined`.
@@ -378,14 +368,6 @@ async function deleteCard(
 
 	for await (const rep of reps) {
 		await ctx.db.delete('reps', rep._id)
-	}
-
-	const legacyReviews = ctx.db
-		.query('reviews')
-		.withIndex('by_cardId_ownerId', q => q.eq('cardId', cardId))
-
-	for await (const review of legacyReviews) {
-		await ctx.db.delete('reviews', review._id)
 	}
 
 	await ctx.db.delete('cards', cardId)

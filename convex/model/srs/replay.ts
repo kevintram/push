@@ -130,7 +130,6 @@ export async function updateCardSrs(
 		// a real schedule, so clearing the final completed rep must clear dueDate.
 		dueDate:
 			cardState.lastRepDate === undefined ? undefined : cardState.dueDate,
-		lastReview: undefined,
 		lastRep:
 			lastCompletedRep === undefined
 				? undefined

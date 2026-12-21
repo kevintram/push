@@ -34,7 +34,6 @@ describe('migrations.backfillRanks', () => {
 					ownerId,
 					prompt,
 					answer: '',
-					notes: '',
 					state: 'LEARNING',
 					searchText: prompt,
 				})
@@ -108,7 +107,6 @@ describe('migrations.replayAllCardSrs', () => {
 					ownerId,
 					prompt,
 					answer: '',
-					notes: '',
 					state: 'REVIEW',
 					step: undefined,
 					dueDate: '2030-01-01',
@@ -180,180 +178,6 @@ describe('migrations.replayAllCardSrs', () => {
 			const unreviewed = await ctx.db.get('cards', ids.unreviewed)
 			expect(unreviewed?.state).toBe('LEARNING')
 			expect(unreviewed?.dueDate).toBeUndefined()
-		})
-	})
-})
-
-describe('migrations.dropCardNotes', () => {
-	it('unsets card notes and recomputes searchText without them', async () => {
-		const t = convexTest(schema, modules)
-		const cardId = await t.run(async ctx => {
-			const collectionId = await ctx.db.insert('collections', {
-				title: 'Collection',
-				description: '',
-				ownerId,
-				path: [],
-				searchText: 'Collection',
-			})
-			return await ctx.db.insert('cards', {
-				collectionId,
-				ownerId,
-				prompt: 'Prompt',
-				answer: 'Answer',
-				notes: 'Legacy note',
-				state: 'LEARNING',
-				searchText: 'Prompt\nAnswer\nLegacy note',
-			})
-		})
-
-		await t.mutation(internal.migrations.dropCardNotes, {})
-
-		await t.run(async ctx => {
-			const card = await ctx.db.get('cards', cardId)
-			expect(card?.notes).toBeUndefined()
-			expect(card?.searchText).toBe('Prompt\nAnswer')
-		})
-	})
-})
-
-describe('migrations.migrateReviewsToReps', () => {
-	it('moves legacy reviews to reps, updates card lastRep, and is idempotent', async () => {
-		const t = convexTest(schema, modules)
-		const { cardId } = await t.run(async ctx => {
-			const collectionId = await ctx.db.insert('collections', {
-				title: 'Collection',
-				description: '',
-				ownerId,
-				path: [],
-				searchText: 'Collection',
-			})
-			const cardId = await ctx.db.insert('cards', {
-				collectionId,
-				ownerId,
-				prompt: 'Prompt',
-				answer: 'Answer',
-				state: 'REVIEW',
-				dueDate: '2024-01-16',
-				searchText: 'Prompt\nAnswer',
-			})
-			await ctx.db.insert('reviews', {
-				ownerId,
-				cardId,
-				rating: 'good',
-				date: '2024-01-01',
-				description: 'First',
-				notes: 'Note 1',
-				dueDateAfter: '2024-01-03',
-			})
-			const secondReviewId = await ctx.db.insert('reviews', {
-				ownerId,
-				cardId,
-				rating: 'hard',
-				date: '2024-01-05',
-				description: 'Second',
-				notes: 'Note 2',
-				dueDateAfter: '2024-01-16',
-			})
-			await ctx.db.patch('cards', cardId, {
-				lastReview: {
-					id: secondReviewId,
-					date: '2024-01-05',
-					rating: 'hard',
-				},
-			})
-			return { cardId }
-		})
-
-		await t.mutation(internal.migrations.migrateReviewsToReps, {})
-		// Running a second time is a no-op and does not duplicate reps.
-		await t.mutation(internal.migrations.migrateReviewsToReps, {})
-
-		await t.run(async ctx => {
-			expect(await ctx.db.query('reviews').collect()).toEqual([])
-			const reps = await ctx.db
-				.query('reps')
-				.withIndex('by_cardId_date', q => q.eq('cardId', cardId))
-				.order('asc')
-				.collect()
-			expect(reps).toMatchObject([
-				{
-					date: '2024-01-01',
-					rating: 'good',
-					description: 'First',
-					notes: 'Note 1',
-				},
-				{
-					date: '2024-01-05',
-					rating: 'hard',
-					description: 'Second',
-					notes: 'Note 2',
-				},
-			])
-			const card = await ctx.db.get('cards', cardId)
-			expect(card?.lastReview).toBeUndefined()
-			expect(card?.lastRep).toEqual({
-				id: reps[1]?._id,
-				date: '2024-01-05',
-				rating: 'hard',
-			})
-		})
-	})
-
-	it('replays SRS when a card already has new reps before legacy reviews migrate', async () => {
-		const t = convexTest(schema, modules)
-		const cardId = await t.run(async ctx => {
-			const collectionId = await ctx.db.insert('collections', {
-				title: 'Collection',
-				description: '',
-				ownerId,
-				path: [],
-				searchText: 'Collection',
-			})
-			const cardId = await ctx.db.insert('cards', {
-				collectionId,
-				ownerId,
-				prompt: 'Prompt',
-				answer: 'Answer',
-				state: 'REVIEW',
-				dueDate: '2024-01-07',
-				searchText: 'Prompt\nAnswer',
-			})
-			await ctx.db.insert('reviews', {
-				ownerId,
-				cardId,
-				rating: 'good',
-				date: '2024-01-01',
-				description: 'Legacy',
-				notes: '',
-			})
-			const newRepId = await ctx.db.insert('reps', {
-				ownerId,
-				cardId,
-				rating: 'hard',
-				date: '2024-01-05',
-				description: 'Post-deploy',
-				notes: '',
-			})
-			await ctx.db.patch('cards', cardId, {
-				lastRep: {
-					id: newRepId,
-					date: '2024-01-05',
-					rating: 'hard',
-				},
-			})
-			return cardId
-		})
-
-		await t.mutation(internal.migrations.migrateReviewsToReps, {})
-
-		await t.run(async ctx => {
-			expect(await ctx.db.query('reviews').collect()).toEqual([])
-			const card = await ctx.db.get('cards', cardId)
-			expect(card).toMatchObject({
-				dueDate: '2024-01-16',
-				state: 'REVIEW',
-				lastRep: { date: '2024-01-05', rating: 'hard' },
-			})
 		})
 	})
 })
