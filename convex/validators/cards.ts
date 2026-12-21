@@ -21,7 +21,6 @@ export const cardBase = v.object({
 	ownerId: v.string(),
 	prompt: v.string(),
 	answer: v.string(),
-	notes: v.string(),
 	flaggedAt: v.optional(v.number()), // epoch ms; absent when unflagged
 	retiredAt: v.optional(v.number()), // epoch ms; absent when active
 	stability: v.optional(v.number()),
@@ -37,9 +36,16 @@ export const cardBase = v.object({
 			id: v.id('reviews'),
 		}),
 	),
-	// Derived from `prompt`, `answer`, and `notes`. Server-owned:
+	// Derived from `prompt` and `answer`. Server-owned:
 	// never settable by a client, always recomputed alongside its sources.
 	searchText: v.string(),
+})
+
+// Stored shape while `migrations.dropCardNotes` unsets legacy card `notes`
+// across deployments. Once every deployment has run it, narrow `cards` back
+// to `cardBase`.
+export const cardDocument = cardBase.extend({
+	notes: v.optional(v.string()),
 })
 
 export const cardRead = cardBase.extend({
@@ -127,7 +133,6 @@ export const cardSearchResult = v.object({
 	_id: v.id('cards'),
 	prompt: v.string(),
 	answer: v.string(),
-	notes: v.string(),
 	pathTitles: v.array(v.string()), // the titles of the card's collection path
 })
 

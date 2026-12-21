@@ -16,7 +16,6 @@ function card(overrides: Partial<Card> = {}): Card {
 		_creationTime: 0,
 		_id: 'card-id' as Card['_id'],
 		lastReview: undefined,
-		notes: '',
 		ownerId: 'user-id',
 		prompt: '',
 		searchText: '',

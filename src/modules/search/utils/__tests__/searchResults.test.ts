@@ -18,7 +18,6 @@ describe('searchResults', () => {
 	it('builds collection and card labels', () => {
 		const card: CardSearchResult = {
 			_id: 'card-1' as Id<'cards'>,
-			notes: '',
 			pathTitles: ['Science', 'Biology'],
 			prompt: 'What is mitosis?',
 			answer: 'Cell division',
@@ -31,26 +30,12 @@ describe('searchResults', () => {
 				title: 'Biology',
 			},
 		])
-		expect(buildCardResults([card], 'mitosis')).toMatchObject([
+		expect(buildCardResults([card])).toMatchObject([
 			{
 				pathText: 'Science / Biology / What is mitosis?',
 				secondaryText: 'Cell division',
 				title: 'What is mitosis?',
 			},
-		])
-	})
-
-	it('shows notes when they explain why a card matched', () => {
-		const card: CardSearchResult = {
-			_id: 'card-notes' as Id<'cards'>,
-			notes: 'Compare cytokinesis after mitosis.',
-			pathTitles: [],
-			prompt: 'Cell division detail',
-			answer: 'Unrelated answer',
-		}
-
-		expect(buildCardResults([card], 'cytokinesis')).toMatchObject([
-			{ secondaryText: 'Compare cytokinesis after mitosis.' },
 		])
 	})
 
@@ -63,7 +48,6 @@ describe('searchResults', () => {
 		}
 		const rootCard: CardSearchResult = {
 			_id: 'card-root' as Id<'cards'>,
-			notes: '',
 			pathTitles: ['Root'],
 			prompt: 'Card',
 			answer: '',
@@ -72,7 +56,7 @@ describe('searchResults', () => {
 		expect(buildCollectionResults([rootCollection])).toMatchObject([
 			{ pathText: 'Root' },
 		])
-		expect(buildCardResults([rootCard], '')).toMatchObject([
+		expect(buildCardResults([rootCard])).toMatchObject([
 			{ pathText: 'Root / Card' },
 		])
 	})
@@ -80,13 +64,12 @@ describe('searchResults', () => {
 	it('falls back to Untitled for blank ancestor titles', () => {
 		const card: CardSearchResult = {
 			_id: 'card-blank' as Id<'cards'>,
-			notes: '',
 			pathTitles: ['  ', 'Biology'],
 			prompt: 'Card',
 			answer: '',
 		}
 
-		expect(buildCardResults([card], '')).toMatchObject([
+		expect(buildCardResults([card])).toMatchObject([
 			{ pathText: 'Untitled / Biology / Card' },
 		])
 	})

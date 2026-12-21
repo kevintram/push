@@ -84,7 +84,7 @@ export function HideModeButton({
 				}
 			/>
 			<TooltipContent side={tooltipSide}>
-				{isOn ? 'Show answers and notes' : 'Hide answers and notes'}
+				{isOn ? 'Show answers' : 'Hide answers'}
 				<ShortcutKeys hotkey={appHotkeys.toggleHideMode} />
 			</TooltipContent>
 		</Tooltip>

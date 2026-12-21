@@ -80,3 +80,38 @@ export const backfillRanks = internalMutation({
 		}
 	},
 })
+
+/**
+ * Unsets the removed `notes` field on every card and recomputes `searchText`
+ * from `prompt` and `answer` alone. Run once per deployment, then `cards` can
+ * narrow back to `cardBase`:
+ *
+ *   npx convex run migrations:dropCardNotes
+ *   npx convex run --prod migrations:dropCardNotes
+ */
+export const dropCardNotes = internalMutation({
+	args: {
+		cursor: v.optional(v.string()),
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const page = await ctx.db
+			.query('cards')
+			.paginate({ cursor: args.cursor ?? null, numItems: 100 })
+
+		for (const doc of page.page) {
+			if (doc.notes === undefined) continue
+			// Clearing in Convex means patching an explicit `undefined`.
+			await ctx.db.patch('cards', doc._id, {
+				notes: undefined,
+				searchText: [doc.prompt, doc.answer].filter(Boolean).join('\n'),
+			})
+		}
+
+		if (!page.isDone) {
+			await ctx.scheduler.runAfter(0, internal.migrations.dropCardNotes, {
+				cursor: page.continueCursor,
+			})
+		}
+	},
+})

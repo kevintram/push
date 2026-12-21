@@ -46,7 +46,6 @@ export const card: Card = {
 	ownerId: 'user-1',
 	prompt: 'What problem do generics solve?',
 	answer: 'They preserve type safety across reusable code.',
-	notes: '',
 	state: 'LEARNING',
 	lastReview: undefined,
 	searchText:
