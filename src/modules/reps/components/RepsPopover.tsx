@@ -200,7 +200,7 @@ export function RepsPopover({ card, today, anchor }: RepsPopoverProps) {
 				cardId={card._id}
 				finalFocus={triggerRef}
 				repId={openRepId}
-				onClose={() => setOpenRepId(null)}
+				onRepIdChange={setOpenRepId}
 			/>
 		</>
 	)

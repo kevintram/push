@@ -8,12 +8,13 @@ import type { Rep } from '../types/rep.types'
 import { DeleteRepDialog } from './DeleteRepDialog'
 import { RepDialog } from './RepDialog'
 
-export type OpenRepEditorProps = {
+export type OpenRepEditorProps = Pick<
+	ComponentProps<typeof RepDialog>,
+	'finalFocus' | 'onNewer' | 'onOlder'
+> & {
 	rep: Rep
 	isOpen: boolean
 	onClose: () => void
-	/** What takes focus on close. Defaults to what had it on open. */
-	finalFocus?: ComponentProps<typeof RepDialog>['finalFocus']
 }
 
 /** `RepEditor` once it has a rep, wired to that rep's autosave and actions. */
@@ -21,7 +22,7 @@ export function OpenRepEditor({
 	rep,
 	isOpen,
 	onClose,
-	finalFocus,
+	...dialogProps
 }: OpenRepEditorProps) {
 	const { setDate, setRating, ...deletion } = useRepActions(rep)
 	const guessField = useRepGuess(rep)
@@ -39,7 +40,7 @@ export function OpenRepEditor({
 				}}
 			>
 				<RepDialog
-					finalFocus={finalFocus}
+					{...dialogProps}
 					guessField={guessField}
 					isOpen={isOpen}
 					onClose={close}

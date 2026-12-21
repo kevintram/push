@@ -153,7 +153,7 @@ export function RepList({ cardId, reps }: RepListProps) {
 			<RepEditor
 				cardId={cardId}
 				repId={openRepId}
-				onClose={() => setOpenRepId(null)}
+				onRepIdChange={setOpenRepId}
 			/>
 		</div>
 	)

@@ -36,6 +36,7 @@ import type { Rating, Rep } from '../types/rep.types'
 import { RatingButtons } from './RatingButtons'
 import { RepDatePicker } from './RepDatePicker'
 import { RepDialogBreadcrumbs } from './RepDialogBreadcrumbs'
+import { RepStepButtons } from './RepStepButtons'
 import { RepStrength } from './RepStrength'
 
 const styles = stylex.create({
@@ -82,7 +83,6 @@ const styles = stylex.create({
 	},
 	popup: {
 		gap: spacing.s8,
-		overflow: 'hidden',
 		paddingBlock: spacing.s12,
 		paddingInline: spacing.s12,
 		backgroundColor: colorsSemantic.surfacePrimary,
@@ -223,7 +223,10 @@ const styles = stylex.create({
 	},
 })
 
-type RepDialogProps = {
+type RepDialogProps = Pick<
+	ComponentProps<typeof RepStepButtons>,
+	'onNewer' | 'onOlder'
+> & {
 	/** What takes focus on close. Defaults to what had it on open. */
 	finalFocus?: ComponentProps<typeof DialogContent>['finalFocus']
 	guessField: ReturnType<typeof useRepGuess>
@@ -242,6 +245,8 @@ export function RepDialog({
 	isOpen,
 	onClose,
 	onDelete,
+	onNewer,
+	onOlder,
 	onSetDate,
 	onSetRating,
 	rep,
@@ -269,6 +274,9 @@ export function RepDialog({
 	return (
 		<DialogContent
 			finalFocus={finalFocus}
+			// The dialog itself, so its keys work at once without a focus ring
+			// on the first breadcrumb.
+			initialFocus={() => popup}
 			ref={setPopup}
 			showCloseButton={false}
 			viewportXstyle={[
@@ -328,7 +336,11 @@ export function RepDialog({
 					onSetRating={onSetRating}
 					rating={rep.rating}
 				/>
-				<div {...stylex.props(styles.editor, scrollFade.y)}>
+				<div
+					// Starts each rep's guess unscrolled, with its own undo.
+					key={rep._id}
+					{...stylex.props(styles.editor, scrollFade.y)}
+				>
 					<Textarea
 						aria-label='Guess'
 						placeholder='Add a guess…'
@@ -374,6 +386,11 @@ export function RepDialog({
 					</DropdownMenu>
 				</div>
 			</footer>
+			<RepStepButtons
+				hotkeyTarget={popup}
+				onNewer={onNewer}
+				onOlder={onOlder}
+			/>
 		</DialogContent>
 	)
 }

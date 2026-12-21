@@ -7,6 +7,7 @@ export const HOTKEY_GROUPS = [
 	'Card',
 	'Rep composer',
 	'Rating',
+	'Rep dialog',
 	'Review queue',
 	'Collection',
 ] as const
@@ -99,6 +100,15 @@ export const appHotkeys = defineAppHotkeys({
 	minimizeComposer: {
 		hotkey: 'Escape',
 		meta: { name: 'Minimize', group: 'Rep composer' },
+	},
+
+	newerRep: {
+		hotkey: 'K',
+		meta: { name: 'Newer rep', group: 'Rep dialog' },
+	},
+	olderRep: {
+		hotkey: 'J',
+		meta: { name: 'Older rep', group: 'Rep dialog' },
 	},
 
 	nextCard: {
