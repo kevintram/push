@@ -26,7 +26,7 @@ const styles = stylex.create({
 		borderStyle: 'solid',
 		borderWidth: '1px',
 		overflow: 'hidden',
-		paddingBlock: '6px',
+		paddingBlock: spacing.xs,
 		backgroundColor: colorsSemantic.surfaceTertiary,
 		boxShadow: `0 4px 12px ${colorsSemantic.shadowPrimary}`,
 		color: colorsSemantic.textPrimary,

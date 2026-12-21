@@ -1,5 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 
+import { currentColorTints } from '~/styles/colors/colorsSemantic.stylex'
 import { fontSizes, fontWeights, radii, spacing } from '~/styles/tokens.stylex'
 
 export interface KbdProps extends Omit<
@@ -17,9 +18,9 @@ const styles = stylex.create({
 
 		borderRadius: radii.xs,
 		alignItems: 'center',
-		backgroundColor: 'color-mix(in srgb, currentColor 12%, transparent)',
+		backgroundColor: currentColorTints.surfaceSubtle,
 		blockSize: '20px',
-		color: 'color-mix(in srgb, currentColor 75%, transparent)',
+		color: currentColorTints.textSecondary,
 		columnGap: spacing.xs,
 		display: 'inline-flex',
 		fontFamily: 'inherit',

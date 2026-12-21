@@ -216,3 +216,14 @@ export const colorsSemantic = stylex.defineVars({
 	// A high-emphasis shadow for pronounced elevation and separation.
 	shadowStrong: { default: blackAlpha.s15, [DARK]: blackAlpha.s50 },
 })
+
+// Surface-agnostic tints mixed from `currentColor` (inlined via `defineConsts`
+// so `currentColor` resolves on the target element), allowing controls and
+// keycaps to adapt to light, dark, highlighted, or inverse surfaces.
+export const currentColorTints = stylex.defineConsts({
+	surfaceSubtle: 'color-mix(in srgb, currentColor 12%, transparent)',
+	surfaceHover: 'color-mix(in srgb, currentColor 15%, transparent)',
+	surfaceActive: 'color-mix(in srgb, currentColor 22%, transparent)',
+	textSecondary: 'color-mix(in srgb, currentColor 75%, transparent)',
+	textTertiary: 'color-mix(in srgb, currentColor 60%, transparent)',
+})

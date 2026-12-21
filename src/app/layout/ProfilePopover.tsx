@@ -81,7 +81,7 @@ const styles = stylex.create({
 		borderRadius: radii.xs,
 		borderWidth: 0,
 		gap: spacing.sm,
-		paddingBlock: '6px',
+		paddingBlock: spacing.sm,
 		paddingInline: spacing.sm,
 		alignItems: 'center',
 		backgroundColor: {

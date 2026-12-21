@@ -43,7 +43,7 @@ const styles = stylex.create({
 		flexShrink: 0,
 	},
 	expanded: {
-		gap: '6px',
+		gap: spacing.sm,
 		alignItems: 'center',
 		display: {
 			[collapsed]: 'none',
@@ -108,8 +108,7 @@ const styles = stylex.create({
 		borderRadius: radii.full,
 		borderStyle: 'none',
 		paddingBlock: 0,
-		paddingInlineEnd: '12px',
-		paddingInlineStart: '11px',
+		paddingInline: spacing.md,
 
 		gap: spacing.sm,
 		alignItems: 'center',
@@ -163,7 +162,7 @@ const styles = stylex.create({
 	// Between every pair of segments, like tabs. It hides beside the checked
 	// segment but keeps its space, so the segments never shift.
 	separator: {
-		marginInline: '2px',
+		marginInline: spacing['2xs'],
 		backgroundColor: colorsSemantic.borderPrimary,
 		blockSize: '20px',
 		flexShrink: 0,
@@ -180,11 +179,7 @@ const styles = stylex.create({
 	segment: {
 		borderRadius: radii.full,
 		paddingBlock: 0,
-		paddingInlineEnd: {
-			default: '6px',
-			[noKeys]: '10px',
-		},
-		paddingInlineStart: '10px',
+		paddingInline: spacing.sm,
 
 		alignItems: 'center',
 		blockSize: '32px',
@@ -242,7 +237,7 @@ const styles = stylex.create({
 		fontWeight: fontWeights.medium,
 	},
 	label: {
-		gap: '6px',
+		gap: spacing.xs,
 		alignItems: 'center',
 		display: 'inline-flex',
 	},

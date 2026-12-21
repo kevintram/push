@@ -13,7 +13,7 @@ const styles = stylex.create({
 		listStyle: 'none',
 	},
 	link: {
-		gap: '3px',
+		gap: spacing.xs,
 		paddingBlock: spacing.md,
 		paddingInline: spacing.md,
 		display: 'flex',

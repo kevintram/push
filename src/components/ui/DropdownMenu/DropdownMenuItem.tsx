@@ -20,7 +20,7 @@ export interface DropdownMenuItemProps extends Omit<
 
 const styles = stylex.create({
 	item: {
-		paddingBlock: '6px',
+		paddingBlock: spacing.sm,
 		paddingInlineEnd: spacing.sm,
 		paddingInlineStart: menuVars.labelInsetStart,
 

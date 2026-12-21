@@ -14,7 +14,7 @@ export type DropdownMenuSubTriggerProps = Omit<
 
 const styles = stylex.create({
 	trigger: {
-		paddingBlock: '6px',
+		paddingBlock: spacing.sm,
 		paddingInlineEnd: spacing.sm,
 		paddingInlineStart: menuVars.labelInsetStart,
 

@@ -43,8 +43,8 @@ const styles = stylex.create({
 	editor: {
 		// Room for a focused field's ring, which this scroll area would
 		// otherwise clip: its 2px offset plus its 2px width.
-		margin: '-4px',
-		padding: '4px',
+		margin: `calc(${spacing.xs} * -1)`,
+		padding: spacing.xs,
 
 		gap: spacing.sm,
 		display: 'flex',
@@ -62,7 +62,7 @@ const styles = stylex.create({
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.medium,
 		lineHeight: 1.4,
-		marginBlockStart: '4px',
+		marginBlockStart: spacing.xs,
 		overflowWrap: 'anywhere',
 	},
 	notes: {

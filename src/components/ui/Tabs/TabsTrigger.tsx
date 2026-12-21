@@ -4,6 +4,7 @@ import * as stylex from '@stylexjs/stylex'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { fontSizes, fontWeights, radii, spacing } from '~/styles/tokens.stylex'
 
+import { tabsConsts } from './tabs.stylex'
 import { type TabsVariant, useTabsVariant } from './TabsContext'
 
 export type TabsTriggerProps = Omit<
@@ -18,7 +19,7 @@ const styles = stylex.create({
 
 		borderColor: colorsSemantic.surfaceTransparent,
 		borderStyle: 'solid',
-		borderWidth: '1px',
+		borderWidth: tabsConsts.borderWidth,
 		gap: spacing.sm,
 		textDecoration: 'none',
 		alignItems: 'center',
@@ -78,12 +79,12 @@ const styles = stylex.create({
 				colorsSemantic.borderBrand,
 		},
 		marginBlockEnd: {
-			default: '-1px',
+			default: tabsConsts.borderOverlap,
 			':is([data-orientation="vertical"])': spacing.none,
 		},
 		marginInlineEnd: {
 			default: spacing.none,
-			':is([data-orientation="vertical"])': '-1px',
+			':is([data-orientation="vertical"])': tabsConsts.borderOverlap,
 		},
 	},
 })

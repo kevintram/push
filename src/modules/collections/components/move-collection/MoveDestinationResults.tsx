@@ -16,7 +16,7 @@ const styles = stylex.create({
 	},
 	// Matches the search dialog's result links, as a choice rather than a link.
 	result: {
-		gap: '3px',
+		gap: spacing.xs,
 		paddingBlock: spacing.md,
 		paddingInline: spacing.md,
 		display: 'flex',

@@ -9,7 +9,7 @@ import { DropdownMenuItemTrailing } from './DropdownMenuItemTrailing'
 
 const styles = stylex.create({
 	item: {
-		paddingBlock: '6px',
+		paddingBlock: spacing.sm,
 		paddingInlineEnd: spacing.sm,
 		paddingInlineStart: spacing['2xl'],
 

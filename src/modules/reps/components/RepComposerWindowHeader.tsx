@@ -10,7 +10,10 @@ import {
 	TooltipTrigger,
 } from '~/components/ui'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
-import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import {
+	colorsSemantic,
+	currentColorTints,
+} from '~/styles/colors/colorsSemantic.stylex'
 import {
 	fontSizes,
 	fontWeights,
@@ -77,8 +80,8 @@ const styles = stylex.create({
 	control: {
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,
-			':hover': 'color-mix(in srgb, currentColor 15%, transparent)',
-			':active': 'color-mix(in srgb, currentColor 22%, transparent)',
+			':hover': currentColorTints.surfaceHover,
+			':active': currentColorTints.surfaceActive,
 		},
 		color: {
 			default: 'inherit',
