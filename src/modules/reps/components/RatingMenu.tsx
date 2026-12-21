@@ -9,9 +9,9 @@ import {
 	DropdownMenuTrigger,
 } from '~/components/ui'
 import { hotkeyItemProps } from '~/modules/shortcuts/hotkeyItemProps'
-import { iconSizes } from '~/styles/tokens.stylex'
 
 import type { Rating } from '../types/rep.types'
+import { RatingIcon } from './RatingIcon'
 import { getRating, ratingChoices, unrated } from './repRatings'
 
 type RatingMenuProps = {
@@ -69,14 +69,12 @@ export function RatingMenu({
 					value={rating ?? ''}
 					onValueChange={next => pick(next as Rating)}
 				>
-					{ratingChoices.map(({ value, label, Icon, hotkey }) => (
+					{ratingChoices.map(({ value, label, hotkey }) => (
 						<DropdownMenuRadioItem
 							key={value}
 							closeOnClick
 							value={value}
-							prefix={
-								<Icon aria-hidden='true' size={iconSizes.sm} />
-							}
+							prefix={<RatingIcon rating={value} />}
 							{...hotkeyItemProps(hotkey)}
 						>
 							{label}
