@@ -6,18 +6,17 @@ import type {
 import * as stylex from '@stylexjs/stylex'
 import { Link } from '@tanstack/react-router'
 
-import {
-	BreadcrumbItem,
-	BreadcrumbLink,
-	BreadcrumbSeparator,
-} from '~/components/ui'
+import { BreadcrumbItem, BreadcrumbLink } from '~/components/ui'
 import { CollectionPathBreadcrumbs } from '~/modules/collections/components/CollectionPathBreadcrumbs'
 import { formatBreadcrumbLabel } from '~/modules/collections/utils/formatBreadcrumbLabel'
+import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { breakpoints } from '~/styles/tokens.stylex'
 
 import type { Card } from '../types/rep.types'
 
 const styles = stylex.create({
+	// The trail's end, though still a way to the card.
+	card: { color: colorsSemantic.textPrimary },
 	desktopOnly: {
 		display: {
 			default: 'none',
@@ -53,6 +52,7 @@ export function RepDialogBreadcrumbs({
 			>
 				<BreadcrumbItem>
 					<BreadcrumbLink
+						xstyle={styles.card}
 						render={
 							<Link
 								to='/cards/$cardId'
@@ -62,20 +62,6 @@ export function RepDialogBreadcrumbs({
 						}
 					>
 						{formatBreadcrumbLabel(card?.prompt ?? 'Card')}
-					</BreadcrumbLink>
-				</BreadcrumbItem>
-				<BreadcrumbSeparator />
-				<BreadcrumbItem>
-					<BreadcrumbLink
-						render={
-							<Link
-								to='/cards/$cardId/reps'
-								params={{ cardId }}
-								onClick={onNavigate}
-							/>
-						}
-					>
-						Reps
 					</BreadcrumbLink>
 				</BreadcrumbItem>
 			</CollectionPathBreadcrumbs>

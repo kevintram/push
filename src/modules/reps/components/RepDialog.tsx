@@ -193,10 +193,10 @@ const styles = stylex.create({
 		borderStyle: 'none',
 		flexGrow: 1,
 		flexShrink: 0,
-		fontSize: fontSizes.sm,
+		fontSize: fontSizes.md,
 		fontWeight: fontWeights.regular,
 		lineHeight: lineHeights.body,
-		minBlockSize: '5rem',
+		minBlockSize: '96px',
 		overflowWrap: 'anywhere',
 	},
 	footer: {
@@ -344,10 +344,11 @@ export function RepDialog({
 					<RepDatePicker
 						date={rep.date as DateString}
 						onDateChange={onSetDate}
-						size='medium'
+						size='micro'
+						variant='text'
 					/>
 					{rep.stabilityAfter != null && (
-						<RepStrength rep={rep} size='medium' />
+						<RepStrength rep={rep} size='micro' />
 					)}
 				</div>
 				<div {...stylex.props(styles.footerActions)}>
