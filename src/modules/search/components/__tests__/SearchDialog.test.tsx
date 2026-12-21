@@ -55,7 +55,6 @@ const cards: Array<CardSearchResult> = Array.from(
 	{ length: 4 },
 	(_, index) => ({
 		_id: `card-${index}` as Id<'cards'>,
-		notes: '',
 		pathTitles: ['Collection 0'],
 		prompt: `Card ${index}`,
 		answer: `Answer ${index}`,

@@ -90,7 +90,6 @@ describe('cards', () => {
 		})
 		const filledCardId = await asUserA.mutation(api.cards.create, {
 			flaggedAt: 1_700_000_000_000,
-			notes: 'Notes',
 			prompt: 'Primary',
 			answer: 'Secondary',
 			collectionId,
@@ -101,7 +100,6 @@ describe('cards', () => {
 				cardId: defaultCardId,
 			}),
 		).resolves.toMatchObject({
-			notes: '',
 			ownerId: userAIdentity.subject,
 			prompt: '',
 			answer: '',
@@ -119,7 +117,6 @@ describe('cards', () => {
 			asUserA.query(api.cards.get, { cardId: filledCardId }),
 		).resolves.toMatchObject({
 			flaggedAt: 1_700_000_000_000,
-			notes: 'Notes',
 			prompt: 'Primary',
 			answer: 'Secondary',
 		})
@@ -598,7 +595,7 @@ describe('cards', () => {
 		).resolves.toMatchObject({ sectionId })
 
 		// An unrelated patch leaves the section alone.
-		await asUserA.mutation(api.cards.update, { cardId, notes: 'Notes' })
+		await asUserA.mutation(api.cards.update, { cardId, answer: 'Answer' })
 		await expect(
 			asUserA.query(api.cards.get, { cardId }),
 		).resolves.toMatchObject({ sectionId })
@@ -772,10 +769,6 @@ describe('cards', () => {
 			answer: 'Chloroplast',
 			collectionId,
 		})
-		const notesMatchId = await asUserA.mutation(api.cards.create, {
-			notes: 'Remember homeostasis',
-			collectionId,
-		})
 		await asUserB.mutation(api.cards.create, {
 			prompt: 'Mitochondria private card',
 			collectionId: foreignCollectionId,
@@ -787,9 +780,6 @@ describe('cards', () => {
 		await expect(
 			asUserA.query(api.cards.search, { query: 'Chloroplast' }),
 		).resolves.toMatchObject([{ _id: secondaryMatchId }])
-		await expect(
-			asUserA.query(api.cards.search, { query: 'homeostasis' }),
-		).resolves.toMatchObject([{ _id: notesMatchId }])
 		await expect(
 			asUserA.query(api.cards.search, { query: '   ' }),
 		).resolves.toEqual([])

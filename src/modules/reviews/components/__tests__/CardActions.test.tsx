@@ -112,7 +112,6 @@ const card: Card = {
 	ownerId: 'user-1',
 	prompt: 'Question',
 	answer: 'Answer',
-	notes: '',
 	state: 'LEARNING',
 	lastReview: undefined,
 	searchText: 'Question\nAnswer',

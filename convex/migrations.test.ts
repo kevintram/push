@@ -183,3 +183,35 @@ describe('migrations.replayAllCardSrs', () => {
 		})
 	})
 })
+
+describe('migrations.dropCardNotes', () => {
+	it('unsets card notes and recomputes searchText without them', async () => {
+		const t = convexTest(schema, modules)
+		const cardId = await t.run(async ctx => {
+			const collectionId = await ctx.db.insert('collections', {
+				title: 'Collection',
+				description: '',
+				ownerId,
+				path: [],
+				searchText: 'Collection',
+			})
+			return await ctx.db.insert('cards', {
+				collectionId,
+				ownerId,
+				prompt: 'Prompt',
+				answer: 'Answer',
+				notes: 'Legacy note',
+				state: 'LEARNING',
+				searchText: 'Prompt\nAnswer\nLegacy note',
+			})
+		})
+
+		await t.mutation(internal.migrations.dropCardNotes, {})
+
+		await t.run(async ctx => {
+			const card = await ctx.db.get('cards', cardId)
+			expect(card?.notes).toBeUndefined()
+			expect(card?.searchText).toBe('Prompt\nAnswer')
+		})
+	})
+})

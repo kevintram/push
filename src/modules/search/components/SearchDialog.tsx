@@ -179,10 +179,7 @@ export function SearchDialog({ tooltipSide = 'bottom' }: SearchDialogProps) {
 		() => buildCollectionResults(collections),
 		[collections],
 	)
-	const cardResults = useMemo(
-		() => buildCardResults(cards, query),
-		[query, cards],
-	)
+	const cardResults = useMemo(() => buildCardResults(cards), [cards])
 
 	const hasQuery = query.trim() !== ''
 	const hasInput = query !== ''

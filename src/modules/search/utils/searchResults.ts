@@ -46,21 +46,14 @@ export function buildCollectionResults(
 
 export function buildCardResults(
 	cards: ReadonlyArray<CardHit>,
-	query: string,
 ): Array<SearchResultItem> {
-	const normalizedQuery = query.trim().toLocaleLowerCase()
-
 	return cards.map(card => {
 		const title = card.prompt.trim() || UNTITLED
 		return {
 			id: card._id,
 			kind: 'card',
 			pathText: buildPathText(card.pathTitles, title),
-			secondaryText:
-				normalizedQuery !== '' &&
-				card.notes.toLocaleLowerCase().includes(normalizedQuery)
-					? card.notes.trim()
-					: card.answer.trim(),
+			secondaryText: card.answer.trim(),
 			title,
 		}
 	})

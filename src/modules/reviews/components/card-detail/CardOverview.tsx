@@ -4,7 +4,7 @@ import { useHotkey } from '@tanstack/react-hotkeys'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 
-import { Separator, Textarea } from '~/components/ui'
+import { Textarea } from '~/components/ui'
 import { useToday } from '~/hooks/useToday'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { scrollFade } from '~/styles/scrollFade'
@@ -55,14 +55,7 @@ const styles = stylex.create({
 		fontWeight: fontWeights.bold,
 	},
 	answer: { fontSize: fontSizes.md },
-	separatorGroup: {
-		gap: spacing.sm,
-		display: 'flex',
-		flexDirection: 'column',
-	},
 	footer: { gap: spacing.md, alignItems: 'center', display: 'flex' },
-	notesContainer: { flexBasis: 0, flexGrow: 1, flexShrink: 1 },
-	notes: { blockSize: '100%', fontSize: fontSizes.md, inlineSize: '100%' },
 })
 
 type CardOverviewProps = {
@@ -83,21 +76,16 @@ export function CardOverview({ cardId }: CardOverviewProps) {
 	const [revealed, setRevealed] = useState(() => ({
 		key: revealKey,
 		answer: card.answer === '',
-		notes: false,
 	}))
 	if (revealed.key !== revealKey) {
 		setRevealed({
 			key: revealKey,
 			answer: card.answer === '',
-			notes: false,
 		})
 	}
 	const answerRevealed = revealed.answer
-	const notesRevealed = revealed.notes
 	const setAnswerRevealed = (answer: boolean) =>
 		setRevealed(current => ({ ...current, answer }))
-	const setNotesRevealed = (notes: boolean) =>
-		setRevealed(current => ({ ...current, notes }))
 	const today = useToday()
 	const promptRef = useRef<HTMLTextAreaElement>(null)
 
@@ -106,17 +94,10 @@ export function CardOverview({ cardId }: CardOverviewProps) {
 	}, [cardId])
 
 	const isAnswerShown = hideMode === 'off' || answerRevealed
-	const isNotesShown = hideMode === 'off' || notesRevealed
 
-	// One hidden part per press, in reading order.
-	useHotkey(
-		appHotkeys.reveal,
-		() => {
-			if (!isAnswerShown) setAnswerRevealed(true)
-			else setNotesRevealed(true)
-		},
-		{ enabled: !isAnswerShown || !isNotesShown },
-	)
+	useHotkey(appHotkeys.reveal, () => setAnswerRevealed(true), {
+		enabled: !isAnswerShown,
+	})
 
 	const prompt = useCardField({
 		field: 'prompt',
@@ -127,11 +108,6 @@ export function CardOverview({ cardId }: CardOverviewProps) {
 		field: 'answer',
 		cardId,
 		value: card.answer,
-	})
-	const notes = useCardField({
-		field: 'notes',
-		cardId,
-		value: card.notes,
 	})
 	const srsState = deriveCardSrsState(card, today)
 
@@ -162,27 +138,9 @@ export function CardOverview({ cardId }: CardOverviewProps) {
 							xstyle={styles.answer}
 						/>
 					</Hideable>
-					<div {...stylex.props(styles.separatorGroup)}>
-						<div {...stylex.props(styles.footer)}>
-							<CardMetadata {...srsState} today={today} />
-						</div>
-						<Separator />
+					<div {...stylex.props(styles.footer)}>
+						<CardMetadata {...srsState} today={today} />
 					</div>
-					<Hideable
-						revealed={isNotesShown}
-						onRevealedChange={setNotesRevealed}
-						revealHotkey={appHotkeys.reveal}
-						xstyle={styles.notesContainer}
-					>
-						<Textarea
-							aria-label='Card notes'
-							placeholder='Notes'
-							onCommit={notes.flush}
-							onChange={notes.onChange}
-							value={notes.value}
-							xstyle={styles.notes}
-						/>
-					</Hideable>
 				</div>
 			</div>
 		</div>

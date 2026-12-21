@@ -15,6 +15,11 @@ import type { Section } from '../validators/sections'
 import * as Collections from './collections'
 import * as Sections from './sections'
 
+export function toCard(doc: Doc<'cards'>): Card {
+	const { notes: _, ...card } = doc
+	return card
+}
+
 export async function requireUserOwns(
 	ctx: QueryCtx,
 	userId: string,
@@ -26,7 +31,7 @@ export async function requireUserOwns(
 		throw new ConvexError('Card not found')
 	}
 
-	return card
+	return toCard(card)
 }
 
 /**
@@ -65,25 +70,29 @@ export async function listByCollection(
 ): Promise<Array<Card>> {
 	await Collections.requireUserOwns(ctx, userId, collectionId)
 
-	return await ctx.db
+	const cards = await ctx.db
 		.query('cards')
 		.withIndex('by_collectionId_ownerId', q =>
 			q.eq('collectionId', collectionId).eq('ownerId', userId),
 		)
 		.collect()
+
+	return cards.map(toCard)
 }
 
 export async function listFlagged(
 	ctx: QueryCtx,
 	userId: string,
 ): Promise<Array<Card>> {
-	return await ctx.db
+	const cards = await ctx.db
 		.query('cards')
 		.withIndex('by_ownerId_flaggedAt', q =>
 			q.eq('ownerId', userId).gt('flaggedAt', undefined),
 		)
 		.order('desc')
 		.collect()
+
+	return cards.map(toCard)
 }
 
 export async function get(
@@ -111,7 +120,6 @@ export async function create(
 
 	const prompt = fields.prompt ?? ''
 	const answer = fields.answer ?? ''
-	const notes = fields.notes ?? ''
 
 	return await ctx.db.insert('cards', {
 		ownerId: userId,
@@ -121,14 +129,13 @@ export async function create(
 		rank: await rankAtEnd(ctx, fields.collectionId, fields.sectionId),
 		prompt,
 		answer,
-		notes,
 		...(fields.flaggedAt !== undefined && { flaggedAt: fields.flaggedAt }),
 		...(fields.retiredAt !== undefined && { retiredAt: fields.retiredAt }),
 		state: 'LEARNING',
 		// Newline-separated so the last word of one field cannot fuse to the
 		// first word of the next into a single bogus token. Nothing is
 		// normalized: Convex tokenizes and case-folds while indexing.
-		searchText: [prompt, answer, notes].filter(Boolean).join('\n'),
+		searchText: [prompt, answer].filter(Boolean).join('\n'),
 	})
 }
 
@@ -176,11 +183,11 @@ export async function update(
 	// second copy of the field list that could drift from the one below.
 	const prompt = fields.prompt ?? card.prompt
 	const answer = fields.answer ?? card.answer
-	const notes = fields.notes ?? card.notes
 
 	await ctx.db.patch('cards', cardId, {
 		...fields,
-		searchText: [prompt, answer, notes].filter(Boolean).join('\n'),
+		notes: undefined,
+		searchText: [prompt, answer].filter(Boolean).join('\n'),
 		...(collectionId !== undefined && { collectionId }),
 		// Clearing in Convex means patching an explicit `undefined`.
 		...(sectionChanged && { sectionId: destinationSectionId }),
@@ -450,7 +457,6 @@ export async function search(
 			_id: hit._id,
 			prompt: hit.prompt,
 			answer: hit.answer,
-			notes: hit.notes,
 			pathTitles: pathIds
 				.map(
 					collectionId =>
