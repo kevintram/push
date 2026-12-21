@@ -153,6 +153,7 @@ export function ReviewQueueToolbar({
 								variant='ghost'
 								size='medium'
 								active={queueSidebarOpen}
+								disabled={count === 0}
 								onClick={onQueueSidebarToggle}
 							>
 								<Menu size={iconSizes.sm} />

@@ -71,7 +71,7 @@ describe('v2 app setup', () => {
 				{ timeout: 3000 },
 			),
 		).toBeInTheDocument()
-		expect(screen.getByText('No cards.')).toBeInTheDocument()
+		expect(screen.getByText('All caught up')).toBeInTheDocument()
 	})
 
 	it('renders today’s due card', async () => {
@@ -134,8 +134,7 @@ describe('v2 app setup', () => {
 				name: 'Flagged review workspace',
 			}),
 		).toBeInTheDocument()
-		expect(screen.getByText('No cards to review.')).toBeInTheDocument()
-		expect(screen.getByText('No cards.')).toBeInTheDocument()
+		expect(screen.getByText('All caught up')).toBeInTheDocument()
 	})
 
 	it('redirects the legacy flagged route into Review', async () => {
@@ -467,12 +466,7 @@ describe('v2 app setup', () => {
 		expect(
 			await screen.findByRole('region', { name: 'New review workspace' }),
 		).toBeInTheDocument()
-		expect(screen.getByText('No cards to review.')).toBeInTheDocument()
-		expect(screen.getByText('No cards.')).toBeInTheDocument()
-		const sidebar = screen.getByRole('complementary', { name: 'Queue' })
-		expect(
-			within(sidebar).queryAllByRole('button', { name: /^Select / }),
-		).toHaveLength(0)
+		expect(screen.getByText('All caught up')).toBeInTheDocument()
 
 		await user.keyboard('f')
 		expect(

@@ -10,11 +10,12 @@ import type { Card } from '~/modules/reps/types/rep.types'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { baseColors } from '~/styles/colors/colorsPrimitive.stylex'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { breakpoints, fontSizes, radii, spacing } from '~/styles/tokens.stylex'
+import { breakpoints, radii, spacing } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 import { readStoredBoolean, writeStoredBoolean } from '~/utils/storage'
 
 import { ReviewQueueCard } from './ReviewQueueCard'
+import { ReviewQueueEmpty } from './ReviewQueueEmpty'
 import { ReviewQueueSidebar } from './ReviewQueueSidebar'
 import { ReviewQueueToolbar } from './ReviewQueueToolbar'
 import { useReviewQueueSelection } from './useReviewQueueSelection'
@@ -135,15 +136,6 @@ const styles = stylex.create({
 		minBlockSize: 0,
 		minInlineSize: 0,
 	},
-	empty: {
-		alignItems: 'center',
-		color: colorsSemantic.textSecondary,
-		display: 'flex',
-		flexBasis: 0,
-		flexGrow: 1,
-		fontSize: fontSizes.sm,
-		justifyContent: 'center',
-	},
 })
 
 export function ReviewQueueWorkspace({
@@ -153,7 +145,7 @@ export function ReviewQueueWorkspace({
 }: ReviewQueueWorkspaceProps) {
 	// The preference describes the tablet-and-up layout. Small viewports always
 	// start closed and never overwrite it.
-	const [queueSidebarOpen, setQueueSidebarOpen] = useState(
+	const [queueSidebarPreferred, setQueueSidebarPreferred] = useState(
 		() =>
 			isTabletViewport() &&
 			readStoredBoolean(QUEUE_SIDEBAR_STORAGE_KEY, true),
@@ -169,7 +161,7 @@ export function ReviewQueueWorkspace({
 		const tabletViewport = window.matchMedia(TABLET_VIEWPORT_QUERY)
 		const closeSidebarOnSmallViewport = (event: MediaQueryListEvent) => {
 			if (!event.matches) {
-				setQueueSidebarOpen(false)
+				setQueueSidebarPreferred(false)
 			}
 		}
 
@@ -193,6 +185,11 @@ export function ReviewQueueWorkspace({
 		returnTo,
 	} = useReviewQueueSelection(cards)
 
+	// An empty queue has nothing to list, so its sidebar stays shut, keeping the
+	// preference for when it has cards again.
+	const isEmpty = cards.length === 0
+	const queueSidebarOpen = queueSidebarPreferred && !isEmpty
+
 	// The draft of a review undone after the queue moved on from its card,
 	// held until the card is back and left again.
 	const [restored, setRestored] = useState<{
@@ -206,7 +203,7 @@ export function ReviewQueueWorkspace({
 	}, [showingRestored])
 
 	const setQueueSidebarPreference = (open: boolean) => {
-		setQueueSidebarOpen(open)
+		setQueueSidebarPreferred(open)
 		if (isTabletViewport()) {
 			writeStoredBoolean(QUEUE_SIDEBAR_STORAGE_KEY, open)
 		}
@@ -237,13 +234,17 @@ export function ReviewQueueWorkspace({
 
 	// Closing from inside the sidebar goes through `onQueueSidebarClose`, so
 	// focus lands on the toolbar toggle instead of dropping to the page.
-	useHotkey(appHotkeys.toggleQueue, () => {
-		if (queueSidebarSlotRef.current?.contains(document.activeElement)) {
-			onQueueSidebarClose()
-		} else {
-			onQueueSidebarToggle()
-		}
-	})
+	useHotkey(
+		appHotkeys.toggleQueue,
+		() => {
+			if (queueSidebarSlotRef.current?.contains(document.activeElement)) {
+				onQueueSidebarClose()
+			} else {
+				onQueueSidebarToggle()
+			}
+		},
+		{ enabled: !isEmpty },
+	)
 
 	return (
 		<section
@@ -287,9 +288,7 @@ export function ReviewQueueWorkspace({
 						{...stylex.props(styles.cardPanel)}
 					>
 						{currentCard === null ? (
-							<div {...stylex.props(styles.empty)}>
-								No cards to review.
-							</div>
+							<ReviewQueueEmpty />
 						) : (
 							<ReviewQueueCard
 								key={currentCard._id}
@@ -330,14 +329,16 @@ export function ReviewQueueWorkspace({
 							onClose={onQueueSidebarClose}
 						/>
 					)}
-					<ResizeHandle
-						{...handleProps}
-						xstyle={
-							queueSidebarOpen
-								? styles.resizeHandle
-								: styles.resizeHandleClosed
-						}
-					/>
+					{!isEmpty && (
+						<ResizeHandle
+							{...handleProps}
+							xstyle={
+								queueSidebarOpen
+									? styles.resizeHandle
+									: styles.resizeHandleClosed
+							}
+						/>
+					)}
 				</div>
 			</div>
 		</section>

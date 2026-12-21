@@ -2,11 +2,17 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { Card } from '~/modules/reps/types/rep.types'
 import type { DateString } from '~/types/date'
 
 import { ReviewQueueWorkspace } from '../ReviewQueueWorkspace'
 
 const STORAGE_KEY = 'reviewQueueSidebarOpen'
+
+vi.mock('../ReviewQueueCard', () => ({ ReviewQueueCard: () => null }))
+vi.mock('../ReviewQueueItem', () => ({ ReviewQueueItem: () => null }))
+
+const queueCards = [{ _id: 'card-1' }] as unknown as ReadonlyArray<Card>
 
 describe('ReviewQueueWorkspace', () => {
 	beforeEach(() => {
@@ -21,7 +27,7 @@ describe('ReviewQueueWorkspace', () => {
 		const user = userEvent.setup()
 		render(
 			<ReviewQueueWorkspace
-				cards={[]}
+				cards={queueCards}
 				title='Due'
 				today={'2026-09-13' as DateString}
 			/>,
@@ -61,11 +67,39 @@ describe('ReviewQueueWorkspace', () => {
 		).toBeInTheDocument()
 	})
 
+	it('shows that an empty queue is done, and reopens the sidebar with its next card', async () => {
+		const user = userEvent.setup()
+		const queue = (cards: ReadonlyArray<Card>) => (
+			<ReviewQueueWorkspace
+				cards={cards}
+				title='Due'
+				today={'2026-09-13' as DateString}
+			/>
+		)
+		const view = render(queue([]))
+
+		expect(screen.getByText('All caught up')).toBeInTheDocument()
+		expect(
+			screen.queryByRole('complementary', { name: 'Queue' }),
+		).not.toBeInTheDocument()
+		for (const name of ['Next card', 'Previous card', 'Open queue']) {
+			expect(screen.getByRole('button', { name })).toBeDisabled()
+		}
+		// The toggle's key is off too, so it can't change the preference unseen.
+		await user.keyboard('q')
+
+		view.rerender(queue(queueCards))
+		expect(screen.queryByText('All caught up')).not.toBeInTheDocument()
+		expect(
+			screen.getByRole('complementary', { name: 'Queue' }),
+		).toBeInTheDocument()
+	})
+
 	it('closes the queue from the sidebar close button', async () => {
 		const user = userEvent.setup()
 		render(
 			<ReviewQueueWorkspace
-				cards={[]}
+				cards={queueCards}
 				title='Due'
 				today={'2026-09-13' as DateString}
 			/>,
@@ -111,7 +145,7 @@ describe('ReviewQueueWorkspace', () => {
 
 		render(
 			<ReviewQueueWorkspace
-				cards={[]}
+				cards={queueCards}
 				title='Due'
 				today={'2026-09-13' as DateString}
 			/>,
@@ -141,7 +175,7 @@ describe('ReviewQueueWorkspace', () => {
 		const user = userEvent.setup()
 		render(
 			<ReviewQueueWorkspace
-				cards={[]}
+				cards={queueCards}
 				title='Due'
 				today={'2026-09-13' as DateString}
 			/>,
@@ -180,7 +214,7 @@ describe('ReviewQueueWorkspace', () => {
 
 		render(
 			<ReviewQueueWorkspace
-				cards={[]}
+				cards={queueCards}
 				title='Due'
 				today={'2026-09-13' as DateString}
 			/>,
@@ -204,7 +238,10 @@ describe('ReviewQueueWorkspace', () => {
 		'restores the shared preference when returning to %s',
 		async title => {
 			const user = userEvent.setup()
-			const props = { cards: [], today: '2026-09-13' as DateString }
+			const props = {
+				cards: queueCards,
+				today: '2026-09-13' as DateString,
+			}
 			const first = render(
 				<ReviewQueueWorkspace {...props} title='Due' />,
 			)
@@ -236,7 +273,7 @@ describe('ReviewQueueWorkspace', () => {
 		window.localStorage.setItem(STORAGE_KEY, 'invalid')
 		render(
 			<ReviewQueueWorkspace
-				cards={[]}
+				cards={queueCards}
 				title='Due'
 				today={'2026-09-13' as DateString}
 			/>,
@@ -256,7 +293,7 @@ describe('ReviewQueueWorkspace', () => {
 		const user = userEvent.setup()
 		render(
 			<ReviewQueueWorkspace
-				cards={[]}
+				cards={queueCards}
 				title='Due'
 				today={'2026-09-13' as DateString}
 			/>,
