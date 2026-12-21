@@ -10,7 +10,7 @@ import type { Rep } from '../types/rep.types'
 import { RepTimelineItem } from './RepTimelineItem'
 
 const styles = stylex.create({
-	// Rating, date, guess mark, then strength in what's left. Every row shares
+	// Rating, date, guess mark, strength in what's left, then the menu. Every row shares
 	// these columns, so a long date moves the whole list and not one row.
 	list: {
 		margin: 0,
@@ -19,7 +19,7 @@ const styles = stylex.create({
 		alignContent: 'start',
 		columnGap: spacing.s10,
 		display: 'grid',
-		gridTemplateColumns: 'auto minmax(48px, auto) 16px 1fr',
+		gridTemplateColumns: 'auto minmax(48px, auto) 16px 1fr auto',
 
 		maxBlockSize: '240px',
 		scrollPaddingBlockEnd: scrollFadeVars.size,
@@ -32,11 +32,17 @@ type RepTimelineProps = {
 	/** Newest first. */
 	reps: ReadonlyArray<Rep>
 	today: DateString
+	onOpenRep: (repId: Rep['_id']) => void
 	xstyle?: stylex.StyleXStyles
 }
 
 /** A card's reps along a rail, with the days between them. */
-export function RepTimeline({ reps, today, xstyle }: RepTimelineProps) {
+export function RepTimeline({
+	reps,
+	today,
+	onOpenRep,
+	xstyle,
+}: RepTimelineProps) {
 	return (
 		<ul {...stylex.props(styles.list, scrollFade.y, xstyle)}>
 			{reps.map((rep, index) => {
@@ -46,6 +52,7 @@ export function RepTimeline({ reps, today, xstyle }: RepTimelineProps) {
 						key={rep._id}
 						rep={rep}
 						today={today}
+						onOpen={() => onOpenRep(rep._id)}
 						isNewest={index === 0}
 						isOldest={index === reps.length - 1}
 						daysToNext={calendarDaysBetween(

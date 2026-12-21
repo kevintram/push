@@ -7,9 +7,12 @@ import { fontSizes, iconSizes, radii, spacing } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 import { formatShortDate } from '~/utils/date'
 
+import { useRepActions } from '../hooks/useRepActions'
 import type { Rep } from '../types/rep.types'
+import { DeleteRepDialog } from './DeleteRepDialog'
 import { RatingIcon } from './RatingIcon'
 import { ratings } from './repRatings'
+import { RepRowMenu } from './RepRowMenu'
 import { RepStrength } from './RepStrength'
 
 const styles = stylex.create({
@@ -35,6 +38,8 @@ const styles = stylex.create({
 	rep: {
 		borderRadius: radii.s8,
 		alignItems: 'center',
+		// Contains the trigger's stretched highlight.
+		position: 'relative',
 
 		blockSize: '32px',
 
@@ -63,6 +68,46 @@ const styles = stylex.create({
 	noRail: { borderInlineStartColor: colorsSemantic.surfaceTransparent },
 	// Drops the line box around the signal, which would sit it off center.
 	strength: { display: 'flex' },
+	raised: {
+		position: 'relative',
+		zIndex: 1,
+	},
+	// Stretched over the row, so the whole row opens the rep, and drawn as its
+	// highlight and focus ring.
+	trigger: {
+		padding: 0,
+
+		fontFamily: 'inherit',
+		fontSize: 'inherit',
+		textAlign: 'start',
+
+		borderWidth: 0,
+		backgroundColor: colorsSemantic.surfaceTransparent,
+		color: 'inherit',
+		cursor: 'pointer',
+		outlineStyle: 'none',
+
+		'::after': {
+			inset: 0,
+			content: '""',
+			position: 'absolute',
+
+			borderRadius: radii.s8,
+			backgroundColor: {
+				default: colorsSemantic.surfaceTransparent,
+				[stylex.when.ancestor(':hover')]:
+					colorsSemantic.surfaceTransparentHover,
+			},
+
+			outlineColor: {
+				default: colorsSemantic.surfaceTransparent,
+				':focus-visible': colorsSemantic.borderFocus,
+			},
+			outlineOffset: '-2px',
+			outlineStyle: 'solid',
+			outlineWidth: '2px',
+		},
+	},
 	guess: {
 		blockSize: iconSizes.xs,
 		color: colorsSemantic.textTertiary,
@@ -74,6 +119,7 @@ const styles = stylex.create({
 type RepTimelineItemProps = {
 	rep: Rep
 	today: DateString
+	onOpen: () => void
 	isNewest: boolean
 	isOldest: boolean
 	/** Days from this rep to the one after it, or to today for the newest. */
@@ -84,10 +130,13 @@ type RepTimelineItemProps = {
 export function RepTimelineItem({
 	rep,
 	today,
+	onOpen,
 	isNewest,
 	isOldest,
 	daysToNext,
 }: RepTimelineItemProps) {
+	const deletion = useRepActions(rep)
+	const date = formatShortDate(rep.date as DateString, today)
 	const hasGap = daysToNext > 0
 	const railAbove = [
 		styles.rail,
@@ -107,7 +156,14 @@ export function RepTimelineItem({
 					</span>
 				</div>
 			) : null}
-			<div {...stylex.props(styles.line, styles.inset, styles.rep)}>
+			<div
+				{...stylex.props(
+					styles.line,
+					styles.inset,
+					styles.rep,
+					stylex.defaultMarker(),
+				)}
+			>
 				<span {...stylex.props(styles.marker)}>
 					<span {...stylex.props(railAbove)} />
 					<RatingIcon rating={rep.rating} />
@@ -121,9 +177,17 @@ export function RepTimelineItem({
 						)}
 					/>
 				</span>
-				<time dateTime={rep.date}>
-					{formatShortDate(rep.date as DateString, today)}
-				</time>
+				<button
+					aria-haspopup='dialog'
+					onClick={onOpen}
+					type='button'
+					{...stylex.props(styles.trigger)}
+				>
+					<span {...stylex.props(a11y.visuallyHidden)}>
+						Open rep from{' '}
+					</span>
+					<time dateTime={rep.date}>{date}</time>
+				</button>
 				<span>
 					{rep.guess.trim() ? (
 						<>
@@ -137,12 +201,22 @@ export function RepTimelineItem({
 						</>
 					) : null}
 				</span>
-				<span {...stylex.props(styles.strength)}>
+				<span
+					// Above the trigger for its tooltip, so it forwards clicks.
+					onClick={onOpen}
+					{...stylex.props(styles.strength, styles.raised)}
+				>
 					{rep.stabilityAfter != null ? (
 						<RepStrength rep={rep} size='micro' />
 					) : null}
 				</span>
+				<span {...stylex.props(styles.raised)}>
+					<RepRowMenu
+						onDelete={() => deletion.setIsDeleteDialogOpen(true)}
+					/>
+				</span>
 			</div>
+			<DeleteRepDialog {...deletion} />
 		</li>
 	)
 }
