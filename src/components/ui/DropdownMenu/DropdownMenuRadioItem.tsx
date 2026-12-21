@@ -1,39 +1,40 @@
 import { Menu } from '@base-ui/react/menu'
 import * as stylex from '@stylexjs/stylex'
-import { Circle } from 'lucide-react'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { fontSizes, radii, spacing } from '~/styles/tokens.stylex'
-
-// A mark inside the control rather than a glyph beside text, so it sits
-// outside the iconSizes scale.
-const RADIO_DOT_SIZE = '0.5rem' // 8px
+import { fontSizes, fontWeights, radii, spacing } from '~/styles/tokens.stylex'
 
 import { DropdownMenuItemTrailing } from './DropdownMenuItemTrailing'
 
 const styles = stylex.create({
 	item: {
 		paddingBlock: spacing.s6,
-		paddingInlineEnd: spacing.s8,
-		paddingInlineStart: spacing.s32,
+		paddingInline: spacing.s8,
 
 		alignItems: 'center',
 		display: 'flex',
 		position: 'relative',
 
-		borderRadius: radii.s6,
+		borderRadius: radii.s10,
 		outline: 'none',
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,
-			':is([data-highlighted])': colorsSemantic.surfaceTransparentHover,
+			// The picked item is a raised chip, which stands in for a radio dot.
+			':is([data-checked])': colorsSemantic.surfacePicked,
+			':is([data-highlighted]:not([data-checked]))':
+				colorsSemantic.surfaceTertiary,
 		},
-		color: {
-			default: colorsSemantic.textInteractive,
-			':is([data-highlighted])': colorsSemantic.textInteractiveHover,
-			':active': colorsSemantic.textInteractiveActive,
+		boxShadow: {
+			default: null,
+			':is([data-checked])': `0 1px 3px ${colorsSemantic.shadowStrong}`,
 		},
+		color: colorsSemantic.textPrimary,
 		cursor: 'default',
 		fontSize: fontSizes.sm,
+		fontWeight: {
+			default: fontWeights.regular,
+			':is([data-checked])': fontWeights.medium,
+		},
 		userSelect: 'none',
 		whiteSpace: 'nowrap',
 	},
@@ -51,13 +52,6 @@ const styles = stylex.create({
 	disabled: {
 		opacity: 0.5,
 		pointerEvents: 'none',
-	},
-	indicator: {
-		alignItems: 'center',
-		display: 'flex',
-		insetInlineStart: spacing.s8,
-		justifyContent: 'center',
-		position: 'absolute',
 	},
 	slot: {
 		alignItems: 'center',
@@ -89,9 +83,6 @@ export function DropdownMenuRadioItem({
 			{...stylex.props(styles.item, disabled && styles.disabled)}
 			{...props}
 		>
-			<Menu.RadioItemIndicator {...stylex.props(styles.indicator)}>
-				<Circle aria-hidden fill='currentColor' size={RADIO_DOT_SIZE} />
-			</Menu.RadioItemIndicator>
 			<div {...stylex.props(styles.innerContainer)}>
 				{prefix && <span {...stylex.props(styles.slot)}>{prefix}</span>}
 				<span {...stylex.props(styles.content)}>{children}</span>
