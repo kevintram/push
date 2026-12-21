@@ -10,6 +10,8 @@ import { CardDetail, type CardTab } from '../CardDetail'
 const mutation = vi.hoisted(() => ({ mutate: vi.fn(), isPending: false }))
 const cardActionsRender = vi.hoisted(() => vi.fn())
 
+vi.mock('../../RepEditor', () => ({ RepEditor: () => null }))
+
 vi.mock('@tanstack/react-query', () => ({
 	useSuspenseQuery: ({ queryKey }: { queryKey: Array<string> }) => ({
 		data: queryKey[0] === 'card' ? { prompt: 'Card' } : [],

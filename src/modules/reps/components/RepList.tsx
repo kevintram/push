@@ -1,4 +1,6 @@
+import type { Id } from '@convex/_generated/dataModel'
 import * as stylex from '@stylexjs/stylex'
+import { useState } from 'react'
 
 // StyleX's dev server only resolves shared constants through the `~` alias.
 import { tableMarker } from '~/modules/reps/components/table.stylex'
@@ -7,6 +9,7 @@ import { spacing } from '~/styles/tokens.stylex'
 
 import type { Rep as RepModel } from '../types/rep.types'
 import { Rep } from './Rep'
+import { RepEditor } from './RepEditor'
 import { tableHeaderStyles } from './tableHeaderStyles'
 
 // A local string, not a shared constant: StyleX can leave an imported
@@ -100,10 +103,13 @@ const COLUMNS = [
 ]
 
 type RepListProps = {
+	cardId: Id<'cards'>
 	reps: Array<RepModel>
 }
 
-export function RepList({ reps }: RepListProps) {
+export function RepList({ cardId, reps }: RepListProps) {
+	const [openRepId, setOpenRepId] = useState<Id<'reps'> | null>(null)
+
 	return (
 		<div {...stylex.props(styles.container, tableMarker)}>
 			<table {...stylex.props(styles.table)}>
@@ -136,10 +142,19 @@ export function RepList({ reps }: RepListProps) {
 				</thead>
 				<tbody>
 					{reps.map(rep => (
-						<Rep key={rep._id} rep={rep} />
+						<Rep
+							key={rep._id}
+							rep={rep}
+							onOpen={() => setOpenRepId(rep._id)}
+						/>
 					))}
 				</tbody>
 			</table>
+			<RepEditor
+				cardId={cardId}
+				repId={openRepId}
+				onClose={() => setOpenRepId(null)}
+			/>
 		</div>
 	)
 }

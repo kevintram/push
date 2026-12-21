@@ -88,7 +88,7 @@ export function CardRepsPanel({ cardId, onSeeAll }: CardRepsPanelProps) {
 			renderTitle={renderRepsLink}
 			xstyle={styles.container}
 		>
-			<RepList reps={recentReps} />
+			<RepList cardId={cardId} reps={recentReps} />
 			{hasMore && (
 				<div {...stylex.props(styles.footer)}>
 					{renderRepsLink('See all', styles.seeAll)}

@@ -2,7 +2,7 @@ import type { Id } from '@convex/_generated/dataModel'
 import * as stylex from '@stylexjs/stylex'
 import { useQuery } from '@tanstack/react-query'
 import { Ellipsis, Maximize2, Minimize2, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { type ComponentProps, useEffect, useState } from 'react'
 
 import {
 	Button,
@@ -224,6 +224,8 @@ const styles = stylex.create({
 })
 
 type RepDialogProps = {
+	/** What takes focus on close. Defaults to what had it on open. */
+	finalFocus?: ComponentProps<typeof DialogContent>['finalFocus']
 	guessField: ReturnType<typeof useRepGuess>
 	isOpen: boolean
 	/** Closes the dialog, e.g. when a breadcrumb navigates away. */
@@ -235,6 +237,7 @@ type RepDialogProps = {
 }
 
 export function RepDialog({
+	finalFocus,
 	guessField,
 	isOpen,
 	onClose,
@@ -265,6 +268,7 @@ export function RepDialog({
 
 	return (
 		<DialogContent
+			finalFocus={finalFocus}
 			ref={setPopup}
 			showCloseButton={false}
 			viewportXstyle={[

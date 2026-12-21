@@ -13,11 +13,15 @@ vi.mock('../Rep', () => ({
 	),
 }))
 
+vi.mock('../RepEditor', () => ({ RepEditor: () => null }))
+
+const cardId = 'card-1' as Id<'cards'>
+
 function rep(id: string, guess: string): Rep {
 	return {
 		_creationTime: 0,
 		_id: id as Id<'reps'>,
-		cardId: 'card-1' as Id<'cards'>,
+		cardId,
 		guess,
 		ownerId: 'user-1',
 	} as Rep
@@ -27,6 +31,7 @@ describe('RepList', () => {
 	it('renders a row for each rep', () => {
 		render(
 			<RepList
+				cardId={cardId}
 				reps={[
 					rep('rep-1', 'Explain the Krebs cycle.'),
 					rep('rep-2', 'Describe ATP synthesis.'),
@@ -42,7 +47,7 @@ describe('RepList', () => {
 	})
 
 	it('names every column', () => {
-		render(<RepList reps={[rep('rep-1', 'A rep')]} />)
+		render(<RepList cardId={cardId} reps={[rep('rep-1', 'A rep')]} />)
 
 		expect(
 			screen.getAllByRole('columnheader').map(cell => cell.textContent),
