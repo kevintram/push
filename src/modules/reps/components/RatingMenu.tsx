@@ -1,3 +1,4 @@
+import * as stylex from '@stylexjs/stylex'
 import { useHotkeys } from '@tanstack/react-hotkeys'
 import { useState } from 'react'
 
@@ -13,6 +14,11 @@ import { hotkeyItemProps } from '~/modules/shortcuts/hotkeyItemProps'
 import type { Rating } from '../types/rep.types'
 import { RatingIcon } from './RatingIcon'
 import { getRating, ratingChoices, unrated } from './repRatings'
+
+const styles = stylex.create({
+	// Wide enough to set the keys apart from the labels.
+	choices: { inlineSize: '192px' },
+})
 
 type RatingMenuProps = {
 	/** The trigger's content. */
@@ -65,6 +71,7 @@ export function RatingMenu({
 			</DropdownMenuTrigger>
 			<DropdownMenuContent ref={setMenu}>
 				<DropdownMenuRadioGroup
+					{...stylex.props(styles.choices)}
 					// An unrated review matches no choice, so none is checked.
 					value={rating ?? ''}
 					onValueChange={next => pick(next as Rating)}

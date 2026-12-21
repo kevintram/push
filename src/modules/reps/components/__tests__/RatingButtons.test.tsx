@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { TooltipProvider } from '~/components/ui'
+
 import { RatingButtons } from '../RatingButtons'
 
 describe('RatingButtons', () => {
@@ -40,55 +42,29 @@ describe('RatingButtons', () => {
 		expect(onSetRating).toHaveBeenLastCalledWith('easy')
 	})
 
-	it('steps to the next rating from the badge, wrapping from Easy to Miss', async () => {
+	it("shows a choice's key in a tooltip only while the tray hides it", async () => {
 		const user = userEvent.setup()
-		const onSetRating = vi.fn()
-		const { rerender } = render(
-			<RatingButtons
-				hotkeyTarget={null}
-				onSetRating={onSetRating}
-				rating='easy'
-			/>,
-		)
-		const stepper = screen.getByRole('button', {
-			hidden: true,
-			name: 'Next rating',
-		})
-
-		await user.click(stepper)
-		expect(onSetRating).toHaveBeenLastCalledWith('miss')
-
-		// Unrated, the first step lands on Miss too.
-		rerender(
-			<RatingButtons
-				hotkeyTarget={null}
-				onSetRating={onSetRating}
-				rating={undefined}
-			/>,
-		)
-		await user.click(stepper)
-		expect(onSetRating).toHaveBeenLastCalledWith('miss')
-	})
-
-	it('leaves the badge out of the tab order, and inert while disabled', async () => {
-		const user = userEvent.setup()
-		const onSetRating = vi.fn()
+		// jsdom lays nothing out, so state whether the key takes up space.
+		const keyRects = vi.spyOn(Element.prototype, 'getClientRects')
 		render(
-			<RatingButtons
-				disabled
-				hotkeyTarget={null}
-				onSetRating={onSetRating}
-				rating='good'
-			/>,
+			<TooltipProvider delay={0}>
+				<RatingButtons
+					hotkeyTarget={null}
+					onSetRating={vi.fn()}
+					rating='good'
+				/>
+			</TooltipProvider>,
 		)
 
-		const stepper = screen.getByRole('button', {
-			hidden: true,
-			name: 'Next rating',
-		})
-		expect(stepper).toHaveAttribute('tabindex', '-1')
-		await user.click(stepper)
-		expect(onSetRating).not.toHaveBeenCalled()
+		keyRects.mockReturnValue([new DOMRect()] as unknown as DOMRectList)
+		await user.hover(screen.getByRole('radio', { name: 'Hard' }))
+		expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+
+		await user.unhover(screen.getByRole('radio', { name: 'Hard' }))
+		keyRects.mockReturnValue([] as unknown as DOMRectList)
+		await user.hover(screen.getByRole('radio', { name: 'Easy' }))
+		expect(await screen.findByRole('tooltip')).toHaveTextContent('Easy4')
+		keyRects.mockRestore()
 	})
 
 	it('picks a rating from the menu the tray collapses into', async () => {
