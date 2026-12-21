@@ -182,6 +182,11 @@ export const colorsSemantic = stylex.defineVars({
 	// High-emphasis text or iconography placed on a danger surface.
 	textOnDanger: { default: baseColors.white, [DARK]: baseColors.white },
 
+	// Choice
+	// A picked choice, raised off the tray or menu it sits in. In dark mode it is
+	// lighter than its surroundings, since a shadow alone barely shows there.
+	surfacePicked: { default: neutral.s50, [DARK]: neutral.s700 },
+
 	// Rating
 	// The fill behind each rating's glyph. Easy keeps the light success green in
 	// dark mode, where the lighter one would wash out the white glyph.

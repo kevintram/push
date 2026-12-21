@@ -129,6 +129,9 @@ const styles = stylex.create({
 		transitionProperty: 'color',
 		userSelect: 'none',
 	},
+	chevron: {
+		color: colorsSemantic.textSecondary,
+	},
 	pillLabel: {
 		color: colorsSemantic.textPrimary,
 		fontSize: fontSizes.sm,
@@ -218,8 +221,8 @@ const styles = stylex.create({
 	// A raised chip.
 	checked: {
 		backgroundColor: {
-			default: colorsSemantic.surfacePrimary,
-			':hover': colorsSemantic.surfacePrimary,
+			default: colorsSemantic.surfacePicked,
+			':hover': colorsSemantic.surfacePicked,
 		},
 		boxShadow: `0 1px 3px ${colorsSemantic.shadowStrong}`,
 		color: {
@@ -414,7 +417,11 @@ export function RatingButtons({
 				<span {...stylex.props(styles.pillLabel)}>
 					{(current ?? unrated).label}
 				</span>
-				<ChevronDown aria-hidden='true' size={iconSizes.sm} />
+				<ChevronDown
+					aria-hidden='true'
+					size={iconSizes.xs}
+					{...stylex.props(styles.chevron)}
+				/>
 			</RatingMenu>
 		</div>
 	)
