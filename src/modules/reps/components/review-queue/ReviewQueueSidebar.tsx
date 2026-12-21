@@ -95,11 +95,6 @@ const styles = stylex.create({
 		flexDirection: 'column',
 		rowGap: spacing.s2,
 	},
-	empty: {
-		paddingInline: spacing.s8,
-		color: colorsSemantic.textSecondary,
-		fontSize: fontSizes.sm,
-	},
 })
 
 export function ReviewQueueSidebar({
@@ -143,9 +138,6 @@ export function ReviewQueueSidebar({
 				</div>
 			</div>
 			<div {...stylex.props(styles.list, scrollFade.y)}>
-				{cards.length === 0 ? (
-					<p {...stylex.props(styles.empty)}>No cards.</p>
-				) : null}
 				<ul {...stylex.props(styles.items)}>
 					{cards.map(card => (
 						<ReviewQueueItem
