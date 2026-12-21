@@ -5,7 +5,6 @@ import { Dialog } from '~/components/ui'
 import { useRepActions } from '../hooks/useRepActions'
 import { useRepGuess } from '../hooks/useRepGuess'
 import type { Rep } from '../types/rep.types'
-import { DeleteRepDialog } from './DeleteRepDialog'
 import { RepDialog } from './RepDialog'
 
 export type OpenRepEditorProps = Pick<
@@ -24,7 +23,7 @@ export function OpenRepEditor({
 	onClose,
 	...dialogProps
 }: OpenRepEditorProps) {
-	const { setDate, setRating, ...deletion } = useRepActions(rep)
+	const { confirmDelete, isDeleting, setDate, setRating } = useRepActions(rep)
 	const guessField = useRepGuess(rep)
 	const close = () => {
 		guessField.flush()
@@ -32,25 +31,23 @@ export function OpenRepEditor({
 	}
 
 	return (
-		<>
-			<Dialog
-				open={isOpen}
-				onOpenChange={open => {
-					if (!open) close()
-				}}
-			>
-				<RepDialog
-					{...dialogProps}
-					guessField={guessField}
-					isOpen={isOpen}
-					onClose={close}
-					onDelete={() => deletion.setIsDeleteDialogOpen(true)}
-					onSetDate={setDate}
-					onSetRating={setRating}
-					rep={rep}
-				/>
-			</Dialog>
-			<DeleteRepDialog {...deletion} />
-		</>
+		<Dialog
+			open={isOpen}
+			onOpenChange={open => {
+				if (!open) close()
+			}}
+		>
+			<RepDialog
+				{...dialogProps}
+				guessField={guessField}
+				isOpen={isOpen}
+				onClose={close}
+				isDeleting={isDeleting}
+				onDelete={confirmDelete}
+				onSetDate={setDate}
+				onSetRating={setRating}
+				rep={rep}
+			/>
+		</Dialog>
 	)
 }

@@ -1,7 +1,7 @@
 import type { Id } from '@convex/_generated/dataModel'
 import * as stylex from '@stylexjs/stylex'
 import { useQuery } from '@tanstack/react-query'
-import { Ellipsis, Maximize2, Minimize2, X } from 'lucide-react'
+import { Ellipsis, Maximize2, Minimize2, Trash2, X } from 'lucide-react'
 import { type ComponentProps, useEffect, useState } from 'react'
 
 import {
@@ -230,9 +230,11 @@ type RepDialogProps = Pick<
 	/** What takes focus on close. Defaults to what had it on open. */
 	finalFocus?: ComponentProps<typeof DialogContent>['finalFocus']
 	guessField: ReturnType<typeof useRepGuess>
+	isDeleting: boolean
 	isOpen: boolean
 	/** Closes the dialog, e.g. when a breadcrumb navigates away. */
 	onClose: () => void
+	/** Deletes the rep right away, without asking. */
 	onDelete: () => void
 	onSetDate: (value: DateString) => void
 	onSetRating: (rating: Rating) => void
@@ -242,6 +244,7 @@ type RepDialogProps = Pick<
 export function RepDialog({
 	finalFocus,
 	guessField,
+	isDeleting,
 	isOpen,
 	onClose,
 	onDelete,
@@ -379,7 +382,17 @@ export function RepDialog({
 							<Ellipsis aria-hidden='true' size={iconSizes.sm} />
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align='end'>
-							<DropdownMenuItem onClick={onDelete}>
+							<DropdownMenuItem
+								disabled={isDeleting}
+								icon={
+									<Trash2
+										aria-hidden='true'
+										size={iconSizes.sm}
+									/>
+								}
+								onClick={onDelete}
+								variant='danger'
+							>
 								Delete
 							</DropdownMenuItem>
 						</DropdownMenuContent>

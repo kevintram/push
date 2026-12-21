@@ -12,6 +12,7 @@ import { RepEditor } from '../RepEditor'
 const data = vi.hoisted(() => ({
 	reps: [] as Array<Rep>,
 	update: vi.fn(),
+	remove: vi.fn(),
 }))
 
 vi.mock('@tanstack/react-query', () => ({
@@ -22,7 +23,7 @@ vi.mock('@tanstack/react-query', () => ({
 
 vi.mock('../../api/repQueries', () => ({
 	repQueries: { listByCard: () => ({ queryKey: ['reps'] }) },
-	useDeleteRep: () => ({ isPending: false, mutate: vi.fn() }),
+	useDeleteRep: () => ({ isPending: false, mutate: data.remove }),
 	useUpdateRep: () => ({ mutate: data.update }),
 }))
 
@@ -70,6 +71,7 @@ const button = (name: string) =>
 describe('RepEditor', () => {
 	beforeEach(() => {
 		data.update.mockReset()
+		data.remove.mockReset()
 		// Newest first, as the query returns them.
 		data.reps = [
 			rep('newest', '2026-12-08'),
@@ -125,8 +127,18 @@ describe('RepEditor', () => {
 		})
 	})
 
-	it('closes when its rep is deleted', async () => {
+	it('deletes without asking, then closes', async () => {
+		const user = userEvent.setup()
 		const { rerender } = render(<Harness openId='middle' />)
+
+		await user.click(button('Rep actions'))
+		await user.click(
+			await screen.findByRole('menuitem', { name: 'Delete' }),
+		)
+		expect(data.remove).toHaveBeenCalledExactlyOnceWith(
+			{ repId: 'middle' },
+			expect.anything(),
+		)
 
 		data.reps = data.reps.filter(({ _id }) => _id !== 'middle')
 		rerender(<Harness openId='middle' />)
