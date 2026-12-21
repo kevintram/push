@@ -1,9 +1,9 @@
-// Completed reviews are the source of truth for SRS state. Everything else in
+// Completed reps are the source of truth for SRS state. Everything else in
 // this file is derived from that history and can be rebuilt by replaying it.
-// A review counts as completed exactly when it has a rating; its `date` is then
+// A rep counts as completed exactly when it has a rating; its `date` is then
 // the day it happened.
 //
-// Review dates are calendar dates, not timestamps. We represent them as UTC
+// Rep dates are calendar dates, not timestamps. We represent them as UTC
 // midnight while inside ts-fsrs so a replay never depends on the local timezone
 // or wall clock of the machine running it.
 import { DateTime } from 'luxon'
@@ -14,20 +14,20 @@ import type { Doc } from '../../_generated/dataModel'
 import type { MutationCtx } from '../../_generated/server'
 import { assertNonNull } from '../../utils/assertNonNull'
 import type { Card } from '../../validators/cards'
-import type { Review } from '../../validators/reviews'
+import type { Rep } from '../../validators/reps'
 
 export type CardSrsState = Pick<
 	Card,
 	'stability' | 'difficulty' | 'state' | 'step'
-> & { dueDate: string; lastReviewDate: string | undefined }
+> & { dueDate: string; lastRepDate: string | undefined }
 
-export type ReviewSrsPatch = Pick<
-	Review,
+export type RepSrsPatch = Pick<
+	Rep,
 	'stabilityBefore' | 'difficultyBefore' | 'stepBefore' | 'stepAfter'
 > &
 	Required<
 		Pick<
-			Review,
+			Rep,
 			| 'stateBefore'
 			| 'dueDateBefore'
 			| 'stabilityAfter'
@@ -38,7 +38,7 @@ export type ReviewSrsPatch = Pick<
 	>
 
 export interface ReplayResult {
-	reviewPatches: Array<{ review: Review; patch: ReviewSrsPatch }>
+	repPatches: Array<{ rep: Rep; patch: RepSrsPatch }>
 	cardState: CardSrsState
 }
 
@@ -52,30 +52,30 @@ const fsrsScheduler = fsrs.fsrs({
 	relearning_steps: [],
 })
 
-function toReplayReview(review: Doc<'reviews'>): Review {
-	if (review.cardId === undefined) {
-		throw new Error('Review is missing card')
+function toReplayRep(rep: Doc<'reps'>): Rep {
+	if (rep.cardId === undefined) {
+		throw new Error('Rep is missing card')
 	}
 
 	return {
-		_id: review._id,
-		_creationTime: review._creationTime,
-		ownerId: review.ownerId,
-		cardId: review.cardId,
-		rating: review.rating,
-		date: review.date,
-		description: review.description,
-		notes: review.notes,
-		stabilityBefore: review.stabilityBefore,
-		difficultyBefore: review.difficultyBefore,
-		stateBefore: review.stateBefore,
-		stepBefore: review.stepBefore,
-		dueDateBefore: review.dueDateBefore,
-		stabilityAfter: review.stabilityAfter,
-		difficultyAfter: review.difficultyAfter,
-		stateAfter: review.stateAfter,
-		stepAfter: review.stepAfter,
-		dueDateAfter: review.dueDateAfter,
+		_id: rep._id,
+		_creationTime: rep._creationTime,
+		ownerId: rep.ownerId,
+		cardId: rep.cardId,
+		rating: rep.rating,
+		date: rep.date,
+		description: rep.description,
+		notes: rep.notes,
+		stabilityBefore: rep.stabilityBefore,
+		difficultyBefore: rep.difficultyBefore,
+		stateBefore: rep.stateBefore,
+		stepBefore: rep.stepBefore,
+		dueDateBefore: rep.dueDateBefore,
+		stabilityAfter: rep.stabilityAfter,
+		difficultyAfter: rep.difficultyAfter,
+		stateAfter: rep.stateAfter,
+		stepAfter: rep.stepAfter,
+		dueDateAfter: rep.dueDateAfter,
 	}
 }
 
@@ -83,7 +83,7 @@ function toReplayReview(review: Doc<'reviews'>): Review {
  * Recompute and persist a card's SRS state from the first affected day.
  *
  * Callers must verify ownership before entering this helper. All reads and
- * writes stay in the caller's mutation so a review edit and its derived state
+ * writes stay in the caller's mutation so a rep edit and its derived state
  * commit atomically.
  */
 export async function updateCardSrs(
@@ -92,33 +92,33 @@ export async function updateCardSrs(
 	startingFrom: string, // an isoDate
 ): Promise<void> {
 	// Only the suffix at or after the changed date needs to be replayed. The
-	// latest completed review before it is enough to reconstruct the starting
+	// latest completed rep before it is enough to reconstruct the starting
 	// scheduler state.
-	const reviews = (
+	const reps = (
 		await ctx.db
-			.query('reviews')
+			.query('reps')
 			.withIndex('by_cardId_date', query =>
 				query.eq('cardId', card._id).gte('date', startingFrom),
 			)
 			.order('asc')
 			.collect()
-	).map(toReplayReview)
+	).map(toReplayRep)
 
 	const previousRow = await ctx.db
-		.query('reviews')
+		.query('reps')
 		.withIndex('by_cardId_date', query =>
 			query.eq('cardId', card._id).lt('date', startingFrom),
 		)
 		.order('desc')
 		.first()
-	const previousReview =
-		previousRow === null ? undefined : toReplayReview(previousRow)
+	const previousRep =
+		previousRow === null ? undefined : toReplayRep(previousRow)
 
-	const { reviewPatches, cardState } = replay({ previousReview, reviews })
-	const lastCompletedReview = reviews.at(-1) ?? previousReview
+	const { repPatches, cardState } = replay({ previousRep, reps })
+	const lastCompletedRep = reps.at(-1) ?? previousRep
 
-	for (const { review, patch } of reviewPatches) {
-		await ctx.db.patch('reviews', review._id, patch)
+	for (const { rep, patch } of repPatches) {
+		await ctx.db.patch('reps', rep._id, patch)
 	}
 
 	await ctx.db.patch('cards', card._id, {
@@ -127,84 +127,83 @@ export async function updateCardSrs(
 		state: cardState.state,
 		step: cardState.step,
 		// An empty replay uses an epoch-backed ts-fsrs card internally. It is not
-		// a real schedule, so clearing the final completed review must clear dueDate.
+		// a real schedule, so clearing the final completed rep must clear dueDate.
 		dueDate:
-			cardState.lastReviewDate === undefined
-				? undefined
-				: cardState.dueDate,
-		lastReview:
-			lastCompletedReview === undefined
+			cardState.lastRepDate === undefined ? undefined : cardState.dueDate,
+		lastReview: undefined,
+		lastRep:
+			lastCompletedRep === undefined
 				? undefined
 				: {
-						id: lastCompletedReview._id,
-						date: lastCompletedReview.date,
-						rating: lastCompletedReview.rating,
+						id: lastCompletedRep._id,
+						date: lastCompletedRep.date,
+						rating: lastCompletedRep.rating,
 					},
 	})
 }
 
 /**
- * Replay the part of a card's history affected by a review change.
+ * Replay the part of a card's history affected by a rep change.
  *
  * This function is deliberately independent of Convex. Keeping the scheduling
  * loop pure makes historical edits deterministic and gives callers the exact
  * database patches to persist in their own transaction.
  */
 export function replay({
-	previousReview,
-	reviews,
+	previousRep,
+	reps,
 }: {
-	previousReview?: Review
-	reviews: ReadonlyArray<Review>
+	previousRep?: Rep
+	reps: ReadonlyArray<Rep>
 }): ReplayResult {
-	const reviewPatches: ReplayResult['reviewPatches'] = []
-	const firstReviewToReplay = reviews[0]
+	const repPatches: ReplayResult['repPatches'] = []
+	const firstRepToReplay = reps[0]
 	// A partially populated seed is not safe to resume from, so fall back to a
 	// full replay.
 	let card =
-		previousReview?.stabilityAfter === undefined
+		previousRep?.stabilityAfter === undefined
 			? {
 					...fsrs.createEmptyCard(
-						firstReviewToReplay
-							? isoToJsDate(firstReviewToReplay.date)
+						firstRepToReplay
+							? isoToJsDate(firstRepToReplay.date)
 							: DateTime.fromMillis(0, {
 									zone: 'utc',
 								}).toJSDate(),
 					),
-					// Skip New so the first completed review enters the learning
+					// Skip New so the first completed rep enters the learning
 					// schedule instead of immediately repeating the card.
 					state: fsrs.State.Learning,
 				}
 			: cardSrsStateToFsrsCard({
 					stability: assertNonNull(
-						previousReview.stabilityAfter,
-						'Review is missing stabilityAfter',
+						previousRep.stabilityAfter,
+						'Rep is missing stabilityAfter',
 					),
 					difficulty: assertNonNull(
-						previousReview.difficultyAfter,
-						'Review is missing difficultyAfter',
+						previousRep.difficultyAfter,
+						'Rep is missing difficultyAfter',
 					),
-					state: previousReview.stateAfter ?? 'LEARNING',
-					step: previousReview.stepAfter,
+					state: previousRep.stateAfter ?? 'LEARNING',
+					step: previousRep.stepAfter,
 					dueDate: assertNonNull(
-						previousReview.dueDateAfter,
-						'Review is missing dueDateAfter',
+						previousRep.dueDateAfter,
+						'Rep is missing dueDateAfter',
 					),
-					lastReviewDate: previousReview.date,
+					lastRepDate: previousRep.date,
 				})
 
-	for (const review of reviews) {
-		const { date, rating } = review
+	for (const rep of reps) {
+		const { date, rating } = rep
 		const beforeState = fsrsCardToCardSrsState(card)
 		const { card: nextCard } = fsrsScheduler.next(
 			card,
 			isoToJsDate(date),
-			reviewRatingToFsrsGrade(rating),
+			repRatingToFsrsGrade(rating),
 		)
 		const afterState = fsrsCardToCardSrsState(nextCard)
 
-		reviewPatches.push({
-			review,
+		repPatches.push({
+			rep,
 			patch: {
 				stabilityBefore: beforeState.stability,
 				difficultyBefore: beforeState.difficulty,
@@ -227,16 +226,16 @@ export function replay({
 		card = nextCard
 	}
 
-	return { reviewPatches, cardState: fsrsCardToCardSrsState(card) }
+	return { repPatches, cardState: fsrsCardToCardSrsState(card) }
 }
 
 // TODO(4): Consider extracting these ts-fsrs boundary conversions into a
 // dedicated adapter module.
 /** Reconstruct a ts-fsrs card from the application's normalized SRS state. */
 export function cardSrsStateToFsrsCard(srsState: CardSrsState): fsrs.Card {
-	const lastReviewDate = assertNonNull(
-		srsState.lastReviewDate,
-		'SRS state is missing lastReviewDate',
+	const lastRepDate = assertNonNull(
+		srsState.lastRepDate,
+		'SRS state is missing lastRepDate',
 	)
 	const stability = assertNonNull(
 		srsState.stability,
@@ -248,16 +247,16 @@ export function cardSrsStateToFsrsCard(srsState: CardSrsState): fsrs.Card {
 	)
 
 	const state = cardStateToFsrsState(srsState.state)
-	const jsReviewDate = isoToJsDate(lastReviewDate)
+	const jsRepDate = isoToJsDate(lastRepDate)
 
 	return {
-		...fsrs.createEmptyCard(jsReviewDate),
+		...fsrs.createEmptyCard(jsRepDate),
 		due: isoToJsDate(srsState.dueDate),
 		stability,
 		difficulty,
 		state,
 		learning_steps: state === fsrs.State.Review ? 0 : (srsState.step ?? 0),
-		last_review: jsReviewDate,
+		last_review: jsRepDate,
 	}
 }
 
@@ -272,8 +271,8 @@ export function cardStateToFsrsState(state: Card['state']): fsrs.State {
 	}
 }
 
-export function reviewRatingToFsrsGrade(
-	rating: NonNullable<Review['rating']>,
+export function repRatingToFsrsGrade(
+	rating: NonNullable<Rep['rating']>,
 ): fsrs.Grade {
 	switch (rating) {
 		case 'miss':
@@ -297,7 +296,7 @@ function fsrsCardToCardSrsState(card: fsrs.Card): CardSrsState {
 		step:
 			card.state === fsrs.State.Review ? undefined : card.learning_steps,
 		dueDate: jsDateToIso(card.due),
-		lastReviewDate:
+		lastRepDate:
 			card.last_review === undefined
 				? undefined
 				: jsDateToIso(card.last_review),

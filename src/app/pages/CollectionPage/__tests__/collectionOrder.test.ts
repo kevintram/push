@@ -2,7 +2,7 @@ import type { Id } from '@convex/_generated/dataModel'
 import type { Section } from '@convex/validators/sections'
 import { describe, expect, it } from 'vitest'
 
-import type { Card } from '~/modules/reviews/types/review.types'
+import type { Card } from '~/modules/reps/types/rep.types'
 
 import {
 	type MoveDirection,

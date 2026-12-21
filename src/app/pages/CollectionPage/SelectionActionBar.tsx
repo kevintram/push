@@ -14,8 +14,8 @@ import {
 	TooltipTrigger,
 } from '~/components/ui'
 import { useConvertSectionsToCollections } from '~/modules/collections/api/sectionQueries'
-import { cardStatusStyles } from '~/modules/reviews/components/cardStatusStyles'
-import { useCardActions } from '~/modules/reviews/hooks/useCardActions'
+import { cardStatusStyles } from '~/modules/reps/components/cardStatusStyles'
+import { useCardActions } from '~/modules/reps/hooks/useCardActions'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ariaKeyShortcuts } from '~/modules/shortcuts/ariaKeyShortcuts'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'

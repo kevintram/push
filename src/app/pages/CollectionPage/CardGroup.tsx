@@ -1,10 +1,10 @@
 import type { Id } from '@convex/_generated/dataModel'
 import type { ReactNode } from 'react'
 
-import { CardItem } from '~/modules/reviews/components/CardItem'
-import { CardList } from '~/modules/reviews/components/CardList'
-import type { Card } from '~/modules/reviews/types/review.types'
-import { deriveCardSrsState } from '~/modules/reviews/utils/cardSrs'
+import { CardItem } from '~/modules/reps/components/CardItem'
+import { CardList } from '~/modules/reps/components/CardList'
+import type { Card } from '~/modules/reps/types/rep.types'
+import { deriveCardSrsState } from '~/modules/reps/utils/cardSrs'
 import type { DateString } from '~/types/date'
 
 import { AddToCollectionMenu } from './AddToCollectionMenu'
