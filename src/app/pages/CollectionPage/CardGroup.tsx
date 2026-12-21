@@ -13,7 +13,7 @@ import { type SelectMode, selectModeFor } from './collectionSelection'
 type CardGroupProps = {
 	cards: ReadonlyArray<Card>
 	today: DateString
-	title: ReactNode
+	title?: ReactNode
 	/** The title's heading level. Defaults to 2. */
 	headingLevel?: 2 | 3
 	actions?: ReactNode
