@@ -118,7 +118,55 @@
 					}
 				],
 				"@stylexjs/valid-shorthands": "error",
-				"@stylexjs/valid-styles": "error",
+				"@stylexjs/valid-styles": [
+					"error",
+					{
+						"propLimits": {
+							"padding*": { "limit": [0] },
+							"scrollPadding*": { "limit": [0] },
+							"margin*": { "limit": [0, "auto"] },
+							"scrollMargin*": { "limit": [0] },
+							"gap": { "limit": [0] },
+							"rowGap": { "limit": [0] },
+							"columnGap": { "limit": [0] },
+							"border*Radius": { "limit": [0] },
+							"fontSize": { "limit": [] },
+							"fontWeight": { "limit": [] },
+							"fontFamily": { "limit": [] },
+							"background": {
+								"limit": null,
+								"reason": "Use backgroundColor with color tokens or backgroundImage instead of the background shorthand."
+							},
+							"color": {
+								"limit": ["transparent", "currentColor"]
+							},
+							"backgroundColor": {
+								"limit": ["transparent", "currentColor"]
+							},
+							"border*Color": {
+								"limit": ["transparent", "currentColor"]
+							},
+							"outlineColor": {
+								"limit": ["transparent", "currentColor"]
+							},
+							"caretColor": {
+								"limit": ["transparent", "currentColor", "auto"]
+							},
+							"accentColor": {
+								"limit": ["transparent", "currentColor", "auto"]
+							},
+							"textDecorationColor": {
+								"limit": ["transparent", "currentColor"]
+							},
+							"fill": {
+								"limit": ["transparent", "currentColor", "none"]
+							},
+							"stroke": {
+								"limit": ["transparent", "currentColor", "none"]
+							}
+						}
+					}
+				],
 				"@tanstack/router/create-route-property-order": "warn",
 				"@tanstack/router/route-param-names": "error",
 				"constructor-super": "off",
