@@ -19,12 +19,24 @@ import { useToday } from '~/hooks/useToday'
 import { ariaKeyShortcuts } from '~/modules/shortcuts/ariaKeyShortcuts'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { iconSizes } from '~/styles/tokens.stylex'
+import { fontSizes, iconSizes, spacing } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
-import { formatAbsoluteDate, formatRelativeDate, parseDate } from '~/utils/date'
+import {
+	formatAbsoluteDate,
+	formatRelativeDate,
+	formatShortDate,
+	parseDate,
+} from '~/utils/date'
 
 const styles = stylex.create({
 	today: { color: colorsSemantic.textToday },
+	// Pulled out by its padding, so the date lines up with the text around it.
+	text: {
+		marginInline: `calc(${spacing.s8} * -1)`,
+		paddingInline: spacing.s8,
+		color: colorsSemantic.textPrimary,
+		fontSize: fontSizes.sm,
+	},
 })
 
 type RepDatePickerProps = {
@@ -38,6 +50,8 @@ type RepDatePickerProps = {
 	onDateChange: (date: DateString) => void
 	onOpenChange?: (open: boolean) => void
 	size?: ButtonSize
+	/** `text` shows only the short date, for lines of metadata. */
+	variant?: 'button' | 'text'
 }
 
 /** Picks the day a rep was completed, today or earlier. */
@@ -49,6 +63,7 @@ export function RepDatePicker({
 	onDateChange,
 	onOpenChange,
 	size = 'medium',
+	variant = 'button',
 }: RepDatePickerProps) {
 	const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
 	const isOpen = open ?? uncontrolledOpen
@@ -60,8 +75,10 @@ export function RepDatePicker({
 	// A completed rep is never late, so only today stands out.
 	const dateToneStyle = date === today ? styles.today : null
 	const absoluteDate = date === null ? null : formatAbsoluteDate(date)
+	const isText = variant === 'text'
+	const formatDate = isText ? formatShortDate : formatRelativeDate
 	const triggerLabel =
-		date === null ? 'Add completion date' : formatRelativeDate(date, today)
+		date === null ? 'Add completion date' : formatDate(date, today)
 	// react-day-picker uses native Date, so convert at this library boundary.
 	const selectedDate = date === null ? undefined : parseDate(date).toJSDate()
 
@@ -81,10 +98,12 @@ export function RepDatePicker({
 					disabled={disabled}
 					size={size}
 					shape='round'
-					variant='secondary'
-					xstyle={dateToneStyle}
+					variant={isText ? 'ghost' : 'secondary'}
+					xstyle={isText ? styles.text : dateToneStyle}
 				>
-					<CalendarIcon aria-hidden='true' size={iconSizes.sm} />
+					{!isText && (
+						<CalendarIcon aria-hidden='true' size={iconSizes.sm} />
+					)}
 					{triggerLabel}
 					{hotkey && <ShortcutKeys aria-hidden hotkey={hotkey} />}
 				</Button>
