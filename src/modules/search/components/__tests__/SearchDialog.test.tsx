@@ -16,7 +16,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { TooltipProvider } from '~/components/ui'
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
-import { cardQueries } from '~/modules/reviews/api/cardQueries'
+import { cardQueries } from '~/modules/reps/api/cardQueries'
 import { createTestConvexClient } from '~/testing/createTestConvexClient'
 import { createTestQueryClient } from '~/testing/createTestQueryClient'
 

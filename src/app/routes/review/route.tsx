@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { ReviewPageLayout } from '~/app/pages/ReviewPages/ReviewPageLayout'
-import { cardQueries } from '~/modules/reviews/api/cardQueries'
-import { dueQueries } from '~/modules/reviews/api/dueQueries'
+import { cardQueries } from '~/modules/reps/api/cardQueries'
+import { dueQueries } from '~/modules/reps/api/dueQueries'
 import { todayIso } from '~/utils/date'
 
 export const Route = createFileRoute('/review')({

@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 
 import { useToday } from '~/hooks/useToday'
-import { dueQueries } from '~/modules/reviews/api/dueQueries'
-import { ReviewQueueWorkspace } from '~/modules/reviews/components/review-queue/ReviewQueueWorkspace'
+import { dueQueries } from '~/modules/reps/api/dueQueries'
+import { ReviewQueueWorkspace } from '~/modules/reps/components/review-queue/ReviewQueueWorkspace'
 
 export function ReviewDuePage() {
 	const today = useToday()

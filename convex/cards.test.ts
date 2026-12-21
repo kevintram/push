@@ -111,7 +111,7 @@ describe('cards', () => {
 				await asUserA.query(api.cards.get, {
 					cardId: defaultCardId,
 				})
-			).lastReview,
+			).lastRep,
 		).toBeUndefined()
 		await expect(
 			asUserA.query(api.cards.get, { cardId: filledCardId }),
@@ -713,7 +713,7 @@ describe('cards', () => {
 		expect(remaining.map(card => card._id)).toEqual([siblingId])
 	})
 
-	it('deletes the reviews of a removed card and leaves sibling reviews alone', async () => {
+	it('deletes the reps of a removed card and leaves sibling reps alone', async () => {
 		const t = convexTest(schema, modules)
 		const asUserA = t.withIdentity(userAIdentity)
 		const collectionId = await asUserA.mutation(api.collections.create, {})
@@ -723,19 +723,19 @@ describe('cards', () => {
 		const keptCardId = await asUserA.mutation(api.cards.create, {
 			collectionId,
 		})
-		await asUserA.mutation(api.reviews.create, {
+		await asUserA.mutation(api.reps.create, {
 			date: '2026-01-01',
 			rating: 'good',
 			cardId: removedCardId,
 		})
-		await asUserA.mutation(api.reviews.create, {
+		await asUserA.mutation(api.reps.create, {
 			date: '2026-01-01',
 			rating: 'good',
 			cardId: removedCardId,
 		})
 		const {
-			review: { _id: keptReviewId },
-		} = await asUserA.mutation(api.reviews.create, {
+			rep: { _id: keptRepId },
+		} = await asUserA.mutation(api.reps.create, {
 			date: '2026-01-01',
 			rating: 'good',
 			cardId: keptCardId,
@@ -746,9 +746,9 @@ describe('cards', () => {
 		})
 
 		const remaining = await t.run(async ctx =>
-			ctx.db.query('reviews').collect(),
+			ctx.db.query('reps').collect(),
 		)
-		expect(remaining.map(review => review._id)).toEqual([keptReviewId])
+		expect(remaining.map(rep => rep._id)).toEqual([keptRepId])
 	})
 
 	it("searches every card text field without leaking another owner's cards", async () => {
@@ -1000,7 +1000,7 @@ describe('cards', () => {
 		])
 	})
 
-	it('deletes the cards and reviews of a removed collection subtree', async () => {
+	it('deletes the cards and reps of a removed collection subtree', async () => {
 		const t = convexTest(schema, modules)
 		const asUserA = t.withIdentity(userAIdentity)
 		const rootId = await asUserA.mutation(api.collections.create, {})
@@ -1018,19 +1018,19 @@ describe('cards', () => {
 		const keptCardId = await asUserA.mutation(api.cards.create, {
 			collectionId: unrelatedId,
 		})
-		await asUserA.mutation(api.reviews.create, {
+		await asUserA.mutation(api.reps.create, {
 			date: '2026-01-01',
 			rating: 'good',
 			cardId: rootCardId,
 		})
-		await asUserA.mutation(api.reviews.create, {
+		await asUserA.mutation(api.reps.create, {
 			date: '2026-01-01',
 			rating: 'good',
 			cardId: childCardId,
 		})
 		const {
-			review: { _id: keptReviewId },
-		} = await asUserA.mutation(api.reviews.create, {
+			rep: { _id: keptRepId },
+		} = await asUserA.mutation(api.reps.create, {
 			date: '2026-01-01',
 			rating: 'good',
 			cardId: keptCardId,
@@ -1040,12 +1040,10 @@ describe('cards', () => {
 
 		const remaining = await t.run(async ctx => ({
 			cards: await ctx.db.query('cards').collect(),
-			reviews: await ctx.db.query('reviews').collect(),
+			reps: await ctx.db.query('reps').collect(),
 		}))
 		expect(remaining.cards.map(card => card._id)).toEqual([keptCardId])
-		expect(remaining.reviews.map(review => review._id)).toEqual([
-			keptReviewId,
-		])
+		expect(remaining.reps.map(rep => rep._id)).toEqual([keptRepId])
 	})
 
 	describe('ordering', () => {

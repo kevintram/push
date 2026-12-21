@@ -2,7 +2,7 @@ import type { Id } from '@convex/_generated/dataModel'
 import type { CardMove } from '@convex/validators/cards'
 import type { SectionMove } from '@convex/validators/sections'
 
-import type { Card } from '~/modules/reviews/types/review.types'
+import type { Card } from '~/modules/reps/types/rep.types'
 
 import type { GroupedCards } from './groupCardsBySection'
 

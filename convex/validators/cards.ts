@@ -1,6 +1,6 @@
 import { type Infer, v } from 'convex/values'
 
-import { rating } from './reviewRatings'
+import { rating } from './repRatings'
 
 export const learningState = v.union(
 	v.literal('LEARNING'),
@@ -28,12 +28,12 @@ export const cardBase = v.object({
 	state: learningState,
 	step: v.optional(v.number()),
 	dueDate: v.optional(v.string()),
-	// Only the last completed review is stored here, so rating is non-null.
-	lastReview: v.optional(
+	// Only the last completed rep is stored here, so rating is non-null.
+	lastRep: v.optional(
 		v.object({
 			date: v.string(),
 			rating,
-			id: v.id('reviews'),
+			id: v.id('reps'),
 		}),
 	),
 	// Derived from `prompt` and `answer`. Server-owned:
@@ -41,11 +41,19 @@ export const cardBase = v.object({
 	searchText: v.string(),
 })
 
-// Stored shape while `migrations.dropCardNotes` unsets legacy card `notes`
-// across deployments. Once every deployment has run it, narrow `cards` back
-// to `cardBase`.
+// Stored shape while `migrations.dropCardNotes` unsets legacy card `notes` and
+// `migrations.migrateReviewsToReps` moves `lastReview` to `lastRep` across
+// deployments. Once every deployment has run them, narrow `cards` back to
+// `cardBase`.
 export const cardDocument = cardBase.extend({
 	notes: v.optional(v.string()),
+	lastReview: v.optional(
+		v.object({
+			date: v.string(),
+			rating,
+			id: v.id('reviews'),
+		}),
+	),
 })
 
 export const cardRead = cardBase.extend({
@@ -67,7 +75,7 @@ export const cardCreate = v.object({
 			'state',
 			'step',
 			'dueDate',
-			'lastReview',
+			'lastRep',
 			'searchText', // omit because derived by server
 		)
 		.partial().fields,
@@ -92,7 +100,7 @@ export const cardPatch = cardBase
 		'state',
 		'step',
 		'dueDate',
-		'lastReview',
+		'lastRep',
 		'searchText', // omit because derived by server
 	)
 	.extend({

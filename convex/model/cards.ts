@@ -16,7 +16,7 @@ import * as Collections from './collections'
 import * as Sections from './sections'
 
 export function toCard(doc: Doc<'cards'>): Card {
-	const { notes: _, ...card } = doc
+	const { notes: _, lastReview: __, ...card } = doc
 	return card
 }
 
@@ -324,7 +324,7 @@ export async function remove(
 			requireUserOwns(ctx, userId, cardId),
 		),
 	)
-	// TODO(3): each card's reviews are deleted in this same mutation, so
+	// TODO(3): each card's reps are deleted in this same mutation, so
 	// deleting many cards with long histories can exceed the write limit.
 	for (const card of cards) {
 		await deleteCard(ctx, card._id)
@@ -367,16 +367,24 @@ export async function deleteAllForSection(
 	}
 }
 
-/** Deletes a card and every review that depends on it. */
+/** Deletes a card and every rep that depends on it. */
 async function deleteCard(
 	ctx: MutationCtx,
 	cardId: Id<'cards'>,
 ): Promise<void> {
-	const reviews = ctx.db
+	const reps = ctx.db
+		.query('reps')
+		.withIndex('by_cardId_ownerId', q => q.eq('cardId', cardId))
+
+	for await (const rep of reps) {
+		await ctx.db.delete('reps', rep._id)
+	}
+
+	const legacyReviews = ctx.db
 		.query('reviews')
 		.withIndex('by_cardId_ownerId', q => q.eq('cardId', cardId))
 
-	for await (const review of reviews) {
+	for await (const review of legacyReviews) {
 		await ctx.db.delete('reviews', review._id)
 	}
 
