@@ -8,18 +8,17 @@ import { RepList } from '../RepList'
 vi.mock('../Rep', () => ({
 	Rep: ({ rep }: { rep: Rep }) => (
 		<tr>
-			<td>{rep.description}</td>
+			<td>{rep.guess}</td>
 		</tr>
 	),
 }))
 
-function rep(id: string, description: string): Rep {
+function rep(id: string, guess: string): Rep {
 	return {
 		_creationTime: 0,
 		_id: id as Id<'reps'>,
 		cardId: 'card-1' as Id<'cards'>,
-		description,
-		notes: '',
+		guess,
 		ownerId: 'user-1',
 	} as Rep
 }
@@ -47,13 +46,6 @@ describe('RepList', () => {
 
 		expect(
 			screen.getAllByRole('columnheader').map(cell => cell.textContent),
-		).toEqual([
-			'Rating',
-			'Description',
-			'Notes',
-			'Date',
-			'Strength',
-			'Actions',
-		])
+		).toEqual(['Rating', 'Guess', 'Date', 'Strength', 'Actions'])
 	})
 })

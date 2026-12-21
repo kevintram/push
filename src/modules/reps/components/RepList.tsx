@@ -24,8 +24,8 @@ const styles = stylex.create({
 	},
 	// Stacked rows sit apart. Table rows take no margins, so the table spaces
 	// them, and pulls in its edges to drop the spacing above the first row and
-	// below the last. Wide, every column but the description fits its content,
-	// and the description takes the rest.
+	// below the last. Wide, every column but the guess fits its content, and
+	// the guess takes the rest.
 	table: {
 		marginBlock: {
 			default: `calc(${spacing.s12} * -1)`,
@@ -83,8 +83,8 @@ const styles = stylex.create({
 	gap: {
 		paddingInlineStart: spacing.s16,
 	},
-	// See `RepRow`'s description cell.
-	description: {
+	// See `RepRow`'s guess cell.
+	guess: {
 		inlineSize: '100%',
 		maxInlineSize: 0,
 	},
@@ -93,8 +93,7 @@ const styles = stylex.create({
 // The icon columns need no visible header, only a name for screen readers.
 const COLUMNS = [
 	{ isIconColumn: true, label: 'Rating' },
-	{ isIconColumn: false, label: 'Description', xstyle: styles.description },
-	{ isIconColumn: true, label: 'Notes' },
+	{ isIconColumn: false, label: 'Guess', xstyle: styles.guess },
 	{ isIconColumn: false, label: 'Date' },
 	{ isIconColumn: false, label: 'Strength' },
 	{ isIconColumn: true, label: 'Actions' },

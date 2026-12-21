@@ -58,8 +58,7 @@ function makeRep(overrides: Partial<Rep> = {}): Rep {
 		cardId: 'card-id' as Id<'cards'>,
 		rating: 'good',
 		date: '2024-01-01',
-		description: '',
-		notes: '',
+		guess: '',
 		...overrides,
 	}
 }
