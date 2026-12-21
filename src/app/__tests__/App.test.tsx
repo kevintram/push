@@ -552,33 +552,19 @@ describe('v2 app setup', () => {
 		).not.toBeInTheDocument()
 	})
 
-	it.each([
-		['/review/flagged', 'Flagged'],
-		['/settings', 'Settings'],
-	])('renders the %s route', async (path, heading) => {
-		renderRoute(path)
+	it('renders the /review/flagged route', async () => {
+		renderRoute('/review/flagged')
 
 		expect(
-			await screen.findByRole('heading', { name: heading }),
+			await screen.findByRole('heading', { name: 'Flagged' }),
 		).toBeInTheDocument()
 	})
 
-	it('puts account settings on the settings route', async () => {
-		renderRoute('/settings')
-
-		expect(
-			await screen.findByRole('heading', { name: 'Account' }),
-		).toBeInTheDocument()
-		expect(
-			screen.getByRole('button', { name: 'Sign out' }),
-		).toBeInTheDocument()
-	})
-
-	it('toggles the sidebar presentation on the settings route', async () => {
+	it('toggles the sidebar presentation and shows the profile trigger', async () => {
 		const user = userEvent.setup()
-		renderRoute('/settings')
+		renderRoute('/review/flagged')
 
-		await screen.findByRole('heading', { name: 'Account' })
+		await screen.findByRole('heading', { name: 'Flagged' })
 		const primaryNavigation = screen.getByRole('navigation', {
 			name: 'primary',
 		})
@@ -595,7 +581,7 @@ describe('v2 app setup', () => {
 			within(primaryNavigation).getByRole('link', { name: 'Flagged' }),
 		).toBeInTheDocument()
 		expect(
-			within(primaryNavigation).getByRole('link', { name: 'Settings' }),
+			within(primaryNavigation).getByRole('button', { name: 'Profile' }),
 		).toBeInTheDocument()
 		expect(
 			within(primaryNavigation).queryByText('Collections'),
@@ -632,9 +618,9 @@ describe('v2 app setup', () => {
 	})
 
 	it('groups hide mode immediately before search in the sidebar header', async () => {
-		renderRoute('/settings')
+		renderRoute('/review/flagged')
 
-		await screen.findByRole('heading', { name: 'Account' })
+		await screen.findByRole('heading', { name: 'Flagged' })
 		const primaryNavigation = screen.getByRole('navigation', {
 			name: 'primary',
 		})
@@ -651,9 +637,9 @@ describe('v2 app setup', () => {
 
 	it('opens search over the current page without navigating away', async () => {
 		const user = userEvent.setup()
-		renderRoute('/settings')
+		renderRoute('/review/flagged')
 
-		await screen.findByRole('heading', { name: 'Account' })
+		await screen.findByRole('heading', { name: 'Flagged' })
 		await user.click(screen.getByRole('button', { name: 'Search' }))
 
 		expect(
@@ -664,15 +650,15 @@ describe('v2 app setup', () => {
 		// The settings page stays mounted behind the modal, so it is only
 		// hidden from the accessibility tree rather than unmounted.
 		expect(
-			screen.getByRole('heading', { hidden: true, name: 'Account' }),
+			screen.getByRole('heading', { hidden: true, name: 'Flagged' }),
 		).toBeInTheDocument()
 	})
 
 	it('opens search with the primary-modifier K shortcut', async () => {
 		const user = userEvent.setup()
-		renderRoute('/settings')
+		renderRoute('/review/flagged')
 
-		await screen.findByRole('heading', { name: 'Account' })
+		await screen.findByRole('heading', { name: 'Flagged' })
 		await user.keyboard('{Control>}k{/Control}')
 
 		expect(
@@ -681,11 +667,11 @@ describe('v2 app setup', () => {
 			}),
 		).toBeInTheDocument()
 		expect(
-			screen.getByRole('heading', { hidden: true, name: 'Account' }),
+			screen.getByRole('heading', { hidden: true, name: 'Flagged' }),
 		).toBeInTheDocument()
 	})
 
-	it.each(['/library', '/collection'])(
+	it.each(['/library', '/collection', '/settings'])(
 		'renders the not found route at %s',
 		async path => {
 			renderRoute(path)
@@ -983,7 +969,7 @@ describe('v2 app setup', () => {
 
 			// Focus on another control, like the sidebar link that opened the
 			// page, moves to the selected item.
-			screen.getByRole('link', { name: 'Settings' }).focus()
+			screen.getByRole('link', { name: 'Due' }).focus()
 			await user.keyboard('{ArrowDown}')
 			expect(first).toHaveFocus()
 			expect(screen.getByRole('toolbar')).toHaveTextContent('1 card')
@@ -1009,7 +995,7 @@ describe('v2 app setup', () => {
 			await user.keyboard('{Control>}a{/Control}')
 			expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
 
-			screen.getByRole('link', { name: 'Settings' }).focus()
+			screen.getByRole('link', { name: 'Due' }).focus()
 			await user.keyboard('{Control>}a{/Control}')
 			expect(screen.getByRole('toolbar')).toHaveTextContent(
 				'1 section, 2 cards',

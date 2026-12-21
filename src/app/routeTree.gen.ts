@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as FlaggedRouteImport } from './routes/flagged'
 import { Route as ReviewRouteRouteImport } from './routes/review/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -23,11 +22,6 @@ import { Route as CardsCardIdRouteRouteImport } from './routes/cards/$cardId/rou
 import { Route as CardsCardIdIndexRouteImport } from './routes/cards/$cardId/index'
 import { Route as CardsCardIdReviewsRouteImport } from './routes/cards/$cardId/reviews'
 
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const FlaggedRoute = FlaggedRouteImport.update({
   id: '/flagged',
   path: '/flagged',
@@ -93,7 +87,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/review': typeof ReviewRouteRouteWithChildren
   '/flagged': typeof FlaggedRoute
-  '/settings': typeof SettingsRoute
   '/cards/$cardId': typeof CardsCardIdRouteRouteWithChildren
   '/collection/$collectionId': typeof CollectionCollectionIdRoute
   '/review/due': typeof ReviewDueRoute
@@ -107,7 +100,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/flagged': typeof FlaggedRoute
-  '/settings': typeof SettingsRoute
   '/collection/$collectionId': typeof CollectionCollectionIdRoute
   '/review/due': typeof ReviewDueRoute
   '/review/flagged': typeof ReviewFlaggedRoute
@@ -122,7 +114,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/review': typeof ReviewRouteRouteWithChildren
   '/flagged': typeof FlaggedRoute
-  '/settings': typeof SettingsRoute
   '/cards/$cardId': typeof CardsCardIdRouteRouteWithChildren
   '/collection/$collectionId': typeof CollectionCollectionIdRoute
   '/review/due': typeof ReviewDueRoute
@@ -139,7 +130,6 @@ export interface FileRouteTypes {
     | '/'
     | '/review'
     | '/flagged'
-    | '/settings'
     | '/cards/$cardId'
     | '/collection/$collectionId'
     | '/review/due'
@@ -153,7 +143,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/flagged'
-    | '/settings'
     | '/collection/$collectionId'
     | '/review/due'
     | '/review/flagged'
@@ -167,7 +156,6 @@ export interface FileRouteTypes {
     | '/'
     | '/review'
     | '/flagged'
-    | '/settings'
     | '/cards/$cardId'
     | '/collection/$collectionId'
     | '/review/due'
@@ -183,20 +171,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ReviewRouteRoute: typeof ReviewRouteRouteWithChildren
   FlaggedRoute: typeof FlaggedRoute
-  SettingsRoute: typeof SettingsRoute
   CardsCardIdRouteRoute: typeof CardsCardIdRouteRouteWithChildren
   CollectionCollectionIdRoute: typeof CollectionCollectionIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/flagged': {
       id: '/flagged'
       path: '/flagged'
@@ -321,7 +301,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ReviewRouteRoute: ReviewRouteRouteWithChildren,
   FlaggedRoute: FlaggedRoute,
-  SettingsRoute: SettingsRoute,
   CardsCardIdRouteRoute: CardsCardIdRouteRouteWithChildren,
   CollectionCollectionIdRoute: CollectionCollectionIdRoute,
 }
