@@ -10,7 +10,7 @@ import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { layout, radii } from '~/styles/tokens.stylex'
 
-// Typography comes from the section's h3, set by `CardList`.
+// Typography comes from the section's h3, set by `CardGroupHeader`.
 const styles = stylex.create({
 	title: {
 		// Drops the textarea's border so the title lines up with the card titles.
@@ -21,7 +21,7 @@ const styles = stylex.create({
 	},
 	// The title as shown when not renaming. Like a card row's link, it
 	// stretches over its whole header row, so a click anywhere on the header
-	// selects the section, and the row highlights as one piece. `CardList`
+	// selects the section, and the row highlights as one piece. `CardGroupHeader`
 	// makes the header row the containing block and lifts its actions above.
 	label: {
 		padding: 0,

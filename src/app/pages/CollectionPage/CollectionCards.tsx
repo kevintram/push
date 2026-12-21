@@ -238,7 +238,6 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 							onRenameEnd={() => setRenamingSectionId(null)}
 						/>
 					}
-					headingLevel={3}
 					actions={<SectionActions section={section} />}
 					addLabel={`Add to ${section.title || 'untitled section'}`}
 					isAdding={isAdding}
