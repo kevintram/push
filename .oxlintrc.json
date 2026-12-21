@@ -133,6 +133,7 @@
 							"fontSize": { "limit": [] },
 							"fontWeight": { "limit": [] },
 							"fontFamily": { "limit": [] },
+							"lineHeight": { "limit": [] },
 							"background": {
 								"limit": null,
 								"reason": "Use backgroundColor with color tokens or backgroundImage instead of the background shorthand."
