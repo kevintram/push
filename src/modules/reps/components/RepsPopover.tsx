@@ -155,6 +155,7 @@ export function RepsPopover({ card, today, anchor }: RepsPopoverProps) {
 									cardId={card._id}
 									hotkeyTarget={popup}
 									onCreated={() => setIsCreating(false)}
+									variant='popover'
 								/>
 							</div>
 						</>

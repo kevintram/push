@@ -1,19 +1,11 @@
 import * as stylex from '@stylexjs/stylex'
 import { useHotkey } from '@tanstack/react-hotkeys'
-import { QueryErrorResetBoundary } from '@tanstack/react-query'
-import { Suspense, useEffect, useRef, useState } from 'react'
-import { ErrorBoundary } from 'react-error-boundary'
+import { useEffect, useRef, useState } from 'react'
 
-import { LoadingIndicator } from '~/components/LoadingIndicator'
 import { ResizeHandle } from '~/components/ResizeHandle'
 import { useResizableWidth } from '~/hooks/useResizableWidth'
-import { CardDetailErrorFallback } from '~/modules/reps/components/card-detail/CardDetailErrorFallback'
-import { CardDetailView } from '~/modules/reps/components/card-detail/CardDetailView'
 import { CardNavigationHotkeys } from '~/modules/reps/components/CardNavigationHotkeys'
-import type {
-	RepComposerDock,
-	RepDraft,
-} from '~/modules/reps/components/repComposerContext'
+import type { RepFormDraft } from '~/modules/reps/components/RepForm'
 import type { Card } from '~/modules/reps/types/rep.types'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { baseColors } from '~/styles/colors/colorsPrimitive.stylex'
@@ -22,6 +14,7 @@ import { breakpoints, fontSizes, radii, spacing } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 import { readStoredBoolean, writeStoredBoolean } from '~/utils/storage'
 
+import { ReviewQueueCard } from './ReviewQueueCard'
 import { ReviewQueueSidebar } from './ReviewQueueSidebar'
 import { ReviewQueueToolbar } from './ReviewQueueToolbar'
 import { useReviewQueueSelection } from './useReviewQueueSelection'
@@ -167,16 +160,6 @@ export function ReviewQueueWorkspace({
 	)
 	const queueSidebarToggleRef = useRef<HTMLButtonElement>(null)
 	const queueSidebarSlotRef = useRef<HTMLDivElement>(null)
-	// Each card starts its composer where the user last left it, so hiding it
-	// once keeps it hidden through the rest of the queue. The expanded dialog
-	// is modal, so a card opens it docked instead; a minimized one still
-	// restores to the dialog.
-	const [dock, setDock] = useState<RepComposerDock>({
-		state: 'open',
-		isExpanded: false,
-	})
-	const cardDock =
-		dock.state === 'open' ? { ...dock, isExpanded: false } : dock
 
 	useEffect(() => {
 		if (typeof window.matchMedia !== 'function') {
@@ -214,7 +197,7 @@ export function ReviewQueueWorkspace({
 	// held until the card is back and left again.
 	const [restored, setRestored] = useState<{
 		cardId: Card['_id']
-		draft: RepDraft
+		draft: RepFormDraft
 	} | null>(null)
 	const showingRestored =
 		restored !== null && restored.cardId === currentCard?._id
@@ -308,41 +291,24 @@ export function ReviewQueueWorkspace({
 								No cards to review.
 							</div>
 						) : (
-							<QueryErrorResetBoundary>
-								{({ reset }) => (
-									<ErrorBoundary
-										onReset={reset}
-										resetKeys={[currentCard._id]}
-										FallbackComponent={
-											CardDetailErrorFallback
-										}
-									>
-										<Suspense
-											key={currentCard._id}
-											fallback={<LoadingIndicator />}
-										>
-											<CardDetailView
-												cardId={currentCard._id}
-												defaultDock={cardDock}
-												onDockChange={setDock}
-												restoredDraft={
-													showingRestored
-														? restored.draft
-														: undefined
-												}
-												onRepUndone={draft => {
-													setRestored({
-														cardId: currentCard._id,
-														draft,
-													})
-													returnTo(currentCard._id)
-												}}
-												showGoToCard
-											/>
-										</Suspense>
-									</ErrorBoundary>
-								)}
-							</QueryErrorResetBoundary>
+							<ReviewQueueCard
+								key={currentCard._id}
+								card={currentCard}
+								// Most queues drop a card once it has a new
+								// rep. This moves on in those that keep it.
+								onCreated={goNext}
+								onUndone={draft => {
+									setRestored({
+										cardId: currentCard._id,
+										draft,
+									})
+									returnTo(currentCard._id)
+								}}
+								restoredDraft={
+									showingRestored ? restored.draft : undefined
+								}
+								today={today}
+							/>
 						)}
 					</section>
 				</div>

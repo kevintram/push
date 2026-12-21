@@ -27,8 +27,8 @@ export function CardDetailHotkeys({
 	sidebarRef,
 	sidebarToggleRef,
 }: CardDetailHotkeysProps) {
-	// What had focus when a key switched tabs. On the card page the tabs are
-	// links, so the switch lands on a later render.
+	// What had focus when a key switched tabs. The tabs are links, so the
+	// switch lands on a later render.
 	const pendingSwitch = useRef<{
 		tab: CardTab
 		focus: Element | null
@@ -43,8 +43,7 @@ export function CardDetailHotkeys({
 		}
 	})
 
-	// Clicking the tab takes the same path as the mouse, whether the tab is a
-	// router link or local state.
+	// Clicking the tab's link takes the same path as the mouse.
 	const showTab = (tab: CardTab) => {
 		if (tab === activeTab) return
 		pendingSwitch.current = { tab, focus: document.activeElement }

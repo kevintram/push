@@ -15,8 +15,8 @@ type CardTabTriggerProps = {
 	value: CardTab
 	label: string
 	hotkey: AppHotkey
-	/** Renders the tab as this link, on the card page. */
-	link?: ReactElement
+	/** Renders the tab as this link. */
+	link: ReactElement
 	ref?: Ref<HTMLElement>
 }
 
@@ -35,7 +35,7 @@ export function CardTabTrigger({
 					<TabsTrigger
 						ref={ref}
 						value={value}
-						nativeButton={link ? false : undefined}
+						nativeButton={false}
 						render={link}
 					>
 						{label}

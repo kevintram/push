@@ -66,24 +66,7 @@ export function useRepComposerState() {
 	if (!state) throw new Error('RepComposer requires RepComposerProvider')
 	return state
 }
-/** Lets a parent carry the composer's state from one card to the next. */
-export type RepComposerDockProps = {
-	/** Where the dock starts. Defaults to closed. */
-	defaultDock?: RepComposerDock
-	/**
-	 * Called when the user moves the dock. Creating a rep closes the dock
-	 * without calling this, since that isn't a choice to hide it.
-	 */
-	onDockChange?: (value: RepComposerDock) => void
-	/** A draft to start from, open, in place of an empty one. */
-	restoredDraft?: RepDraft
-	/**
-	 * Called with the draft of a rep undone after this composer unmounted,
-	 * so a parent can bring the card and its draft back.
-	 */
-	onRepUndone?: (draft: RepDraft) => void
-}
-export type RepComposerProviderProps = RepComposerDockProps & {
+export type RepComposerProviderProps = {
 	cardId: Id<'cards'>
 	children: React.ReactNode
 }

@@ -45,10 +45,17 @@ type CardMetadataRowProps = {
 	card: Card
 	srs: CardSrsState
 	today: DateString
+	/** Also binds the menu's keys while it is closed, for the open card. */
+	hasHotkeys?: boolean
 }
 
 /** A card's due date, strength, rep count, and actions on one line. */
-export function CardMetadataRow({ card, srs, today }: CardMetadataRowProps) {
+export function CardMetadataRow({
+	card,
+	srs,
+	today,
+	hasHotkeys,
+}: CardMetadataRowProps) {
 	const rowRef = useRef<HTMLDivElement>(null)
 	const isNew = srs.lastRepAt === null
 	const isRetired = card.retiredAt !== undefined
@@ -71,7 +78,11 @@ export function CardMetadataRow({ card, srs, today }: CardMetadataRowProps) {
 				<RepsPopover card={card} today={today} anchor={rowRef} />
 				<div {...stylex.props(styles.controls)}>
 					<CardStatusToggles card={card} size='micro' />
-					<CardMenu card={card} triggerXstyle={styles.menuTrigger} />
+					<CardMenu
+						card={card}
+						hasHotkeys={hasHotkeys}
+						triggerXstyle={styles.menuTrigger}
+					/>
 				</div>
 			</div>
 		</div>

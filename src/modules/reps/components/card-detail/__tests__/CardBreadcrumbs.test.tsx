@@ -52,15 +52,8 @@ describe('CardBreadcrumbs', () => {
 
 	it('fetches the expanded collection and delegates the complete path and card', () => {
 		const collectionId = 'current' as Id<'collections'>
-		const onNavigate = vi.fn()
 
-		render(
-			<CardBreadcrumbs
-				prompt='A card'
-				collectionId={collectionId}
-				onNavigate={onNavigate}
-			/>,
-		)
+		render(<CardBreadcrumbs prompt='A card' collectionId={collectionId} />)
 
 		expect(mocks.detail).toHaveBeenCalledWith(collectionId, {
 			expandPath: true,
@@ -76,7 +69,6 @@ describe('CardBreadcrumbs', () => {
 					expect.objectContaining({ _id: 'ancestor' }),
 					expect.objectContaining({ _id: 'current' }),
 				],
-				onNavigate,
 			}),
 		)
 		expect(screen.getByText('A card')).toHaveAttribute(
