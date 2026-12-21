@@ -15,7 +15,7 @@ import type { DateString } from '~/types/date'
 
 import type { Card as CardModel, CardSrsState } from '../types/rep.types'
 import { CardDueDate } from './CardDueDate'
-import { CardLastReviewed } from './CardLastReviewed'
+import { CardLastRep } from './CardLastRep'
 import { CardMenu } from './CardMenu'
 import { CardNewIndicator } from './CardNewIndicator'
 import { CardStatusToggles } from './CardStatusToggles'
@@ -269,9 +269,9 @@ export function CardItem({
 }: CardItemProps) {
 	const navigate = useNavigate()
 	const { _id, prompt } = card
-	const { lastRating, lastReviewedAt, nextDueAt, stability } = srs
+	const { lastRating, lastRepAt, nextDueAt, stability } = srs
 	const title = prompt.trim() || 'Untitled'
-	const isNew = lastReviewedAt === null
+	const isNew = lastRepAt === null
 	const isRetired = card.retiredAt !== undefined
 
 	const open =
@@ -360,9 +360,9 @@ export function CardItem({
 							retired={isRetired}
 						/>
 					) : null}
-					<CardLastReviewed
+					<CardLastRep
 						lastRating={lastRating}
-						lastReviewedAt={lastReviewedAt}
+						lastRepAt={lastRepAt}
 						today={today}
 						variant='details'
 					/>
@@ -391,9 +391,9 @@ export function CardItem({
 				{...metadataProps}
 				{...stylex.props(styles.cell, styles.column, styles.raised)}
 			>
-				<CardLastReviewed
+				<CardLastRep
 					lastRating={lastRating}
-					lastReviewedAt={lastReviewedAt}
+					lastRepAt={lastRepAt}
 					today={today}
 					variant='column'
 				/>

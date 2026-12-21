@@ -42,7 +42,7 @@ const card = {
 } as unknown as Card
 
 const reviewed: CardSrsState = {
-	lastReviewedAt: '2026-08-01',
+	lastRepAt: '2026-08-01',
 	lastRating: 'good',
 	nextDueAt: '2026-08-10',
 	retrievability: 0.85,
@@ -50,7 +50,7 @@ const reviewed: CardSrsState = {
 }
 
 const unreviewed: CardSrsState = {
-	lastReviewedAt: null,
+	lastRepAt: null,
 	lastRating: null,
 	nextDueAt: null,
 	retrievability: null,
@@ -76,14 +76,7 @@ describe('CardList', () => {
 
 		expect(
 			screen.getAllByRole('columnheader').map(cell => cell.textContent),
-		).toEqual([
-			'Cards',
-			'Due',
-			'Last reviewed',
-			'Strength',
-			'Status',
-			'Actions',
-		])
+		).toEqual(['Cards', 'Due', 'Last rep', 'Strength', 'Status', 'Actions'])
 	})
 
 	it('heads its title at the given level', () => {
@@ -135,10 +128,10 @@ describe('CardList', () => {
 	it('shows the last rating and when it was given for both layouts', () => {
 		renderList(reviewed)
 
-		for (const lastReviewed of screen.getAllByLabelText(
-			'Good, reviewed Aug 1, 2026',
+		for (const lastRep of screen.getAllByLabelText(
+			'Good, last rep Aug 1, 2026',
 		)) {
-			expect(lastReviewed).toHaveTextContent('Aug 1')
+			expect(lastRep).toHaveTextContent('Aug 1')
 		}
 		expect(document.querySelector('svg.lucide-check')).toBeInTheDocument()
 	})
@@ -152,7 +145,7 @@ describe('CardList', () => {
 		await user.hover(screen.getByText('New'))
 
 		expect(await screen.findByRole('tooltip')).toHaveTextContent(
-			'Not reviewed yet',
+			'No reps yet',
 		)
 	})
 
@@ -166,7 +159,7 @@ describe('CardList', () => {
 		await user.hover(link.querySelector('svg.lucide-sparkles')!)
 
 		expect(await screen.findByRole('tooltip')).toHaveTextContent(
-			'Not reviewed yet',
+			'No reps yet',
 		)
 	})
 

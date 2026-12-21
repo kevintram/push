@@ -15,7 +15,7 @@ describe('CardPropertiesPanel', () => {
 	it('shows due, reviewed, and strength', () => {
 		render(
 			<CardPropertiesPanel
-				lastReviewedAt='2026-08-16'
+				lastRepAt='2026-08-16'
 				lastRating='good'
 				nextDueAt='2026-08-26'
 				retrievability={0.8}
@@ -34,14 +34,14 @@ describe('CardPropertiesPanel', () => {
 		expect(screen.getAllByText(/Strength/)).toHaveLength(1)
 		expect(screen.queryByText('Recall')).not.toBeInTheDocument()
 		expect(
-			screen.getByLabelText('Good, reviewed Aug 16, 2026'),
+			screen.getByLabelText('Good, last rep Aug 16, 2026'),
 		).toHaveTextContent('Aug 16')
 	})
 
 	it('marks an overdue due date', () => {
 		render(
 			<CardPropertiesPanel
-				lastReviewedAt='2026-08-16'
+				lastRepAt='2026-08-16'
 				lastRating='good'
 				nextDueAt='2026-08-22'
 				retrievability={0.8}
@@ -56,7 +56,7 @@ describe('CardPropertiesPanel', () => {
 	it('tones a review from today like a date due today', () => {
 		render(
 			<CardPropertiesPanel
-				lastReviewedAt='2026-08-24'
+				lastRepAt='2026-08-24'
 				lastRating='good'
 				nextDueAt='2026-08-24'
 				retrievability={0.8}
@@ -68,7 +68,7 @@ describe('CardPropertiesPanel', () => {
 		// Both rows read "Today", and the due row renders first.
 		const dueValue = screen.getAllByText('Today')[0]!
 
-		expect(classesOf('Good, reviewed Aug 24, 2026')).toEqual(
+		expect(classesOf('Good, last rep Aug 24, 2026')).toEqual(
 			expect.arrayContaining(dueValue.className.split(' ')),
 		)
 	})
@@ -76,7 +76,7 @@ describe('CardPropertiesPanel', () => {
 	it('leaves an earlier review untoned while the card is due today', () => {
 		render(
 			<CardPropertiesPanel
-				lastReviewedAt='2026-08-16'
+				lastRepAt='2026-08-16'
 				lastRating='good'
 				nextDueAt='2026-08-24'
 				retrievability={0.8}
@@ -85,7 +85,7 @@ describe('CardPropertiesPanel', () => {
 			/>,
 		)
 
-		expect(classesOf('Good, reviewed Aug 16, 2026')).not.toEqual(
+		expect(classesOf('Good, last rep Aug 16, 2026')).not.toEqual(
 			expect.arrayContaining(
 				screen.getByText('Today').className.split(' '),
 			),
@@ -95,7 +95,7 @@ describe('CardPropertiesPanel', () => {
 	it('shows empty property values for an unreviewed card', () => {
 		render(
 			<CardPropertiesPanel
-				lastReviewedAt={null}
+				lastRepAt={null}
 				lastRating={null}
 				nextDueAt={null}
 				retrievability={null}
@@ -114,7 +114,7 @@ describe('CardPropertiesPanel', () => {
 		render(
 			<TooltipProvider delay={0}>
 				<CardPropertiesPanel
-					lastReviewedAt={null}
+					lastRepAt={null}
 					lastRating={null}
 					nextDueAt={null}
 					retrievability={null}

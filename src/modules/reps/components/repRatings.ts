@@ -28,18 +28,18 @@ export function getRating(value: Rating | undefined) {
 }
 
 /** Icon and descriptive text for a card's most recent rep. */
-export function getLastReviewedDetails(
-	lastReviewedAt: DateString,
+export function getLastRepDetails(
+	lastRepAt: DateString,
 	lastRating: Rating | null,
 ) {
 	const rating = getRating(lastRating ?? undefined)
-	const absoluteDate = formatAbsoluteDate(lastReviewedAt)
+	const absoluteDate = formatAbsoluteDate(lastRepAt)
 
 	return {
 		Icon: rating?.Icon ?? null,
 		ariaLabel: rating
-			? `${rating.label}, reviewed ${absoluteDate}`
-			: `Reviewed ${absoluteDate}`,
+			? `${rating.label}, last rep ${absoluteDate}`
+			: `Last rep ${absoluteDate}`,
 		tooltip: rating ? `${rating.label} on ${absoluteDate}` : absoluteDate,
 	}
 }

@@ -17,7 +17,7 @@ import {
 } from '~/utils/date'
 
 import type { CardSrsState } from '../types/rep.types'
-import { getLastReviewedDetails } from './repRatings'
+import { getLastRepDetails } from './repRatings'
 import { StrengthSignal } from './StrengthSignal'
 
 const styles = stylex.create({
@@ -64,13 +64,13 @@ const styles = stylex.create({
 
 /** Scheduling summary for a card, including its strength estimate. */
 export function CardMetadata({
-	lastReviewedAt,
+	lastRepAt,
 	lastRating,
 	nextDueAt,
 	stability,
 	today,
 }: CardSrsState & { today: DateString }) {
-	if (lastReviewedAt === null) {
+	if (lastRepAt === null) {
 		return (
 			<div {...stylex.props(styles.boundary)}>
 				<div {...stylex.props(styles.container)}>
@@ -86,7 +86,7 @@ export function CardMetadata({
 								</span>
 							}
 						/>
-						<TooltipContent>Not reviewed yet</TooltipContent>
+						<TooltipContent>No reps yet</TooltipContent>
 					</Tooltip>
 				</div>
 			</div>
@@ -96,9 +96,9 @@ export function CardMetadata({
 	const dueTone = getDueDateTone(nextDueAt, today)
 	const {
 		Icon: RatingIcon,
-		ariaLabel: lastReviewedLabel,
-		tooltip: lastReviewedTooltip,
-	} = getLastReviewedDetails(lastReviewedAt, lastRating)
+		ariaLabel: lastRepLabel,
+		tooltip: lastRepTooltip,
+	} = getLastRepDetails(lastRepAt, lastRating)
 
 	return (
 		<div {...stylex.props(styles.boundary)}>
@@ -131,10 +131,10 @@ export function CardMetadata({
 					<TooltipTrigger
 						render={
 							<span
-								aria-label={lastReviewedLabel}
+								aria-label={lastRepLabel}
 								{...stylex.props(
 									styles.item,
-									lastReviewedAt === today && styles.today,
+									lastRepAt === today && styles.today,
 								)}
 							>
 								{RatingIcon ? (
@@ -143,11 +143,11 @@ export function CardMetadata({
 										size={iconSizes.sm}
 									/>
 								) : null}
-								{formatRelativeDate(lastReviewedAt, today)}
+								{formatRelativeDate(lastRepAt, today)}
 							</span>
 						}
 					/>
-					<TooltipContent>{lastReviewedTooltip}</TooltipContent>
+					<TooltipContent>{lastRepTooltip}</TooltipContent>
 				</Tooltip>
 				{stability !== null ? (
 					<StrengthSignal

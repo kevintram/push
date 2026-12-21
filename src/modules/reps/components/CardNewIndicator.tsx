@@ -35,7 +35,7 @@ export function CardNewIndicator({ xstyle }: CardNewIndicatorProps) {
 			>
 				<Sparkles aria-hidden='true' {...stylex.props(styles.icon)} />
 			</TooltipTrigger>
-			<TooltipContent>Not reviewed yet</TooltipContent>
+			<TooltipContent>No reps yet</TooltipContent>
 		</Tooltip>
 	)
 }
