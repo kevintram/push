@@ -8,7 +8,6 @@ import { TooltipProvider } from '~/components/ui'
 import { CardDetail, type CardTab } from '../CardDetail'
 
 const mutation = vi.hoisted(() => ({ mutate: vi.fn(), isPending: false }))
-const cardActionsRender = vi.hoisted(() => vi.fn())
 
 vi.mock('../../RepEditor', () => ({ RepEditor: () => null }))
 
@@ -26,21 +25,13 @@ vi.mock('../../../api/repQueries', () => ({
 }))
 vi.mock('../../../utils/cardSrs', () => ({ deriveCardSrsState: () => ({}) }))
 vi.mock('../../CardActions', () => ({
-	CardActions: ({ showGoToCard }: { showGoToCard?: boolean }) => {
-		cardActionsRender(showGoToCard)
-		return null
-	},
+	CardActions: () => null,
 }))
 vi.mock('../CardBreadcrumbs', () => ({ CardBreadcrumbs: () => null }))
 vi.mock('../CardOverview', () => ({ CardOverview: () => null }))
 vi.mock('../CardPropertiesPanel', () => ({ CardPropertiesPanel: () => null }))
 vi.mock('../CardRepsPanel', () => ({
-	CardRepsPanel: ({ onSeeAll }: { onSeeAll?: () => void }) =>
-		onSeeAll ? (
-			<button type='button' onClick={onSeeAll}>
-				See all reviews
-			</button>
-		) : null,
+	CardRepsPanel: () => null,
 }))
 vi.mock('../../RatingButtons', () => ({
 	RatingButtons: ({
@@ -75,14 +66,16 @@ const firstCard = 'card-1' as Id<'cards'>
 const secondCard = 'card-2' as Id<'cards'>
 const STORAGE_KEY = 'cardDetailSidebarOpen'
 
-function detail(tab: CardTab, cardId = firstCard, showGoToCard = false) {
+function detail(tab: CardTab, cardId = firstCard) {
 	return (
 		<TooltipProvider delay={0}>
 			<CardDetail
 				cardId={cardId}
 				activeTab={tab}
-				onTabChange={() => {}}
-				showGoToCard={showGoToCard}
+				tabLinks={{
+					overview: <a href='#overview'>Overview</a>,
+					reps: <a href='#reps'>Reps</a>,
+				}}
 			/>
 		</TooltipProvider>
 	)
@@ -125,34 +118,10 @@ describe('CardDetail rep composer', () => {
 		window.localStorage.clear()
 		mutation.mutate.mockReset()
 		mutation.isPending = false
-		cardActionsRender.mockReset()
 	})
 
 	afterEach(() => {
 		vi.restoreAllMocks()
-	})
-
-	it('forwards the go-to-card visibility to CardActions', () => {
-		render(detail('overview', firstCard, true))
-
-		expect(cardActionsRender).toHaveBeenCalledWith(true)
-	})
-
-	it('switches to the Reviews tab from the reviews panel', () => {
-		const onTabChange = vi.fn()
-		render(
-			<TooltipProvider delay={0}>
-				<CardDetail
-					cardId={firstCard}
-					activeTab='overview'
-					onTabChange={onTabChange}
-				/>
-			</TooltipProvider>,
-		)
-
-		fireEvent.click(screen.getByRole('button', { name: 'See all reviews' }))
-		expect(onTabChange).toHaveBeenCalledWith('reps')
-		expect(screen.getByRole('tab', { name: 'Reps' })).toHaveFocus()
 	})
 
 	it('toggles the card details sidebar accessibly', () => {
@@ -183,12 +152,12 @@ describe('CardDetail rep composer', () => {
 		).toBeInTheDocument()
 	})
 
-	it('remembers details visibility across cards, queue and standalone mounts', () => {
-		const queueCard = render(detail('overview', firstCard, true))
+	it('remembers details visibility across cards and mounts', () => {
+		const first = render(detail('overview'))
 		fireEvent.click(screen.getByRole('button', { name: 'Hide details' }))
-		queueCard.unmount()
+		first.unmount()
 
-		const nextCard = render(detail('overview', secondCard, true))
+		const nextCard = render(detail('overview', secondCard))
 		expect(
 			screen.getByRole('button', { name: 'Show details' }),
 		).toHaveAttribute('aria-expanded', 'false')
@@ -204,7 +173,7 @@ describe('CardDetail rep composer', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Show details' }))
 		standaloneCard.unmount()
 
-		render(detail('overview', secondCard, true))
+		render(detail('overview', secondCard))
 		expect(
 			screen.getByRole('complementary', { name: 'Card details' }),
 		).toBeInTheDocument()
@@ -269,43 +238,6 @@ describe('CardDetail rep composer', () => {
 
 		openDock()
 		expect(ratingPicker()).toHaveFocus()
-	})
-
-	it('starts where the caller left the dock and reports moves', () => {
-		const onDockChange = vi.fn()
-		render(
-			<TooltipProvider delay={0}>
-				<CardDetail
-					cardId={firstCard}
-					activeTab='overview'
-					onTabChange={() => {}}
-					defaultDock={{ state: 'open', isExpanded: false }}
-					onDockChange={onDockChange}
-				/>
-			</TooltipProvider>,
-		)
-		expect(queryDock()).toBeInTheDocument()
-		expect(ratingPicker()).toHaveFocus()
-
-		fireEvent.click(newRepToggle())
-		expect(onDockChange).toHaveBeenLastCalledWith({
-			state: 'minimized',
-			isExpanded: false,
-		})
-		fireEvent.click(newRepToggle())
-		expect(onDockChange).toHaveBeenLastCalledWith({
-			state: 'open',
-			isExpanded: false,
-		})
-
-		// Creating a review closes the dock without hiding it for later cards.
-		onDockChange.mockClear()
-		fireEvent.change(guess(), { target: { value: 'Submit me' } })
-		fireEvent.click(ratingPicker())
-		fireEvent.click(submitButton())
-		act(() => mutation.mutate.mock.calls[0]?.[1].onSuccess())
-		expect(queryDock()).not.toBeInTheDocument()
-		expect(onDockChange).not.toHaveBeenCalled()
 	})
 
 	it('keeps the draft while minimized and restores from the title', () => {
@@ -418,41 +350,6 @@ describe('CardDetail rep composer', () => {
 		expect(
 			screen.getByRole('dialog', { name: 'New rep' }),
 		).toBeInTheDocument()
-	})
-
-	it('carries a minimized dialog to and from the caller', () => {
-		const onDockChange = vi.fn()
-		render(
-			<TooltipProvider delay={0}>
-				<CardDetail
-					cardId={firstCard}
-					activeTab='overview'
-					onTabChange={() => {}}
-					defaultDock={{ state: 'minimized', isExpanded: true }}
-					onDockChange={onDockChange}
-				/>
-			</TooltipProvider>,
-		)
-		expect(
-			screen.queryByRole('dialog', { name: 'New rep' }),
-		).not.toBeInTheDocument()
-
-		fireEvent.click(newRepToggle())
-		expect(
-			screen.getByRole('dialog', { name: 'New rep' }),
-		).toBeInTheDocument()
-		expect(onDockChange).toHaveBeenLastCalledWith({
-			state: 'open',
-			isExpanded: true,
-		})
-
-		fireEvent.click(
-			screen.getByRole('button', { name: 'Minimize rep composer' }),
-		)
-		expect(onDockChange).toHaveBeenLastCalledWith({
-			state: 'minimized',
-			isExpanded: true,
-		})
 	})
 
 	it('collapses the dialog to the dock on Escape', () => {

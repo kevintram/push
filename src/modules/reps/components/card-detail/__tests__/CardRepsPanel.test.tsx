@@ -1,5 +1,5 @@
 import type { Id } from '@convex/_generated/dataModel'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { Rep } from '../../../types/rep.types'
@@ -46,10 +46,8 @@ const dated = [
 	rep('d1', '2026-01-01'),
 ]
 
-function renderPanel(onSeeAll?: () => void) {
-	render(
-		<CardRepsPanel cardId={'card-1' as Id<'cards'>} onSeeAll={onSeeAll} />,
-	)
+function renderPanel() {
+	render(<CardRepsPanel cardId={'card-1' as Id<'cards'>} />)
 }
 
 function shownIds() {
@@ -81,22 +79,10 @@ describe('CardRepsPanel', () => {
 
 	it('hides "See all" when every rep is shown', () => {
 		query.data = dated.slice(1)
-		renderPanel(vi.fn())
+		renderPanel()
 
 		expect(shownIds()).toEqual(['d3', 'd2', 'd1'])
 		expect(screen.queryByText('See all')).not.toBeInTheDocument()
-	})
-
-	it('shows all reps in place instead of navigating', () => {
-		query.data = dated
-		const onSeeAll = vi.fn()
-		renderPanel(onSeeAll)
-
-		expect(
-			screen.queryByRole('link', { name: 'See all' }),
-		).not.toBeInTheDocument()
-		fireEvent.click(screen.getByRole('button', { name: 'See all' }))
-		expect(onSeeAll).toHaveBeenCalledOnce()
 	})
 
 	it("links the title to the card's reps", () => {
@@ -107,17 +93,5 @@ describe('CardRepsPanel', () => {
 			'href',
 			'/cards/card-1/reps',
 		)
-	})
-
-	it('shows all reps in place from the title', () => {
-		query.data = dated.slice(1)
-		const onSeeAll = vi.fn()
-		renderPanel(onSeeAll)
-
-		expect(
-			screen.queryByRole('link', { name: 'Reps' }),
-		).not.toBeInTheDocument()
-		fireEvent.click(screen.getByRole('button', { name: 'Reps' }))
-		expect(onSeeAll).toHaveBeenCalledOnce()
 	})
 })
