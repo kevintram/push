@@ -46,6 +46,10 @@ vi.mock('~/modules/search/components/SearchDialog', () => ({
 	SearchDialog: () => <button aria-label='Search' type='button' />,
 }))
 
+vi.mock('../ProfilePopover', () => ({
+	ProfilePopover: () => <button aria-label='Profile' type='button' />,
+}))
+
 describe('CollapsedAppSidebar', () => {
 	function renderSidebar({
 		due = 0,
@@ -103,7 +107,7 @@ describe('CollapsedAppSidebar', () => {
 		const late = screen.getByRole('link', { name: 'Late' })
 		const flagged = screen.getByRole('link', { name: 'Flagged' })
 		const collections = screen.getByRole('button', { name: 'Collections' })
-		const settings = screen.getByRole('link', { name: 'Settings' })
+		const profile = screen.getByRole('button', { name: 'Profile' })
 
 		expect(toggle).toBeEnabled()
 		expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -124,14 +128,12 @@ describe('CollapsedAppSidebar', () => {
 		expect(newLink).toHaveAttribute('href', '/review/new')
 		expect(late).toHaveAttribute('href', '/review/late')
 		expect(flagged).toHaveAttribute('href', '/review/flagged')
-		expect(settings).toHaveAttribute('href', '/settings')
-		expect(settings).toHaveAttribute('data-exact', 'true')
 		expect(
 			flagged.compareDocumentPosition(collections) &
 				Node.DOCUMENT_POSITION_FOLLOWING,
 		).toBeTruthy()
 		expect(
-			collections.compareDocumentPosition(settings) &
+			collections.compareDocumentPosition(profile) &
 				Node.DOCUMENT_POSITION_FOLLOWING,
 		).toBeTruthy()
 	})
