@@ -1,14 +1,15 @@
 import { v } from 'convex/values'
 
 import { internal } from './_generated/api'
+import type { Id } from './_generated/dataModel'
 import { internalMutation } from './_generated/server'
 import * as Cards from './model/cards'
 import * as Sections from './model/sections'
 import { updateCardSrs } from './model/srs/replay'
 
 /**
- * Replays every card's full review history under the current scheduler
- * parameters, rewriting each review's derived SRS fields and the card's due
+ * Replays every card's full rep history under the current scheduler
+ * parameters, rewriting each rep's derived SRS fields and the card's due
  * date. Run on the dev deployment after changing `REQUEST_RETENTION`:
  *
  *   npx convex run migrations:replayAllCardSrs
@@ -112,6 +113,107 @@ export const dropCardNotes = internalMutation({
 			await ctx.scheduler.runAfter(0, internal.migrations.dropCardNotes, {
 				cursor: page.continueCursor,
 			})
+		}
+	},
+})
+
+/**
+ * Moves every card's rows from the legacy `reviews` table into `reps` and
+ * rewrites each card's `lastReview` into `lastRep` pointing at the new rep ID.
+ * If a card already received new reps before the migration reached it, its SRS
+ * history is replayed so derived state stays consistent. Each moved row is
+ * deleted from `reviews` in the same transaction, so re-running is a no-op.
+ * Any orphaned rows whose card was already deleted are dropped when `reviews`
+ * is removed from the schema. Run once per deployment, then drop `reviews` and
+ * `lastReview` from the schema:
+ *
+ *   npx convex run migrations:migrateReviewsToReps
+ *   npx convex run --prod migrations:migrateReviewsToReps
+ */
+export const migrateReviewsToReps = internalMutation({
+	args: {
+		cursor: v.optional(v.string()),
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const page = await ctx.db
+			.query('cards')
+			.paginate({ cursor: args.cursor ?? null, numItems: 10 })
+
+		for (const card of page.page) {
+			const legacyReviews = await ctx.db
+				.query('reviews')
+				.withIndex('by_cardId_date', q => q.eq('cardId', card._id))
+				.order('asc')
+				.collect()
+
+			if (legacyReviews.length === 0 && card.lastReview === undefined) {
+				continue
+			}
+
+			const hasExistingReps =
+				card.lastRep !== undefined ||
+				(await ctx.db
+					.query('reps')
+					.withIndex('by_cardId_ownerId', q =>
+						q.eq('cardId', card._id),
+					)
+					.first()) !== null
+
+			let lastRep:
+				| {
+						id: Id<'reps'>
+						date: string
+						rating: (typeof legacyReviews)[number]['rating']
+				  }
+				| undefined
+			for (const review of legacyReviews) {
+				const { _id, _creationTime, ...fields } = review
+				const repId = await ctx.db.insert('reps', fields)
+				if (card.lastReview?.id === _id) {
+					lastRep = {
+						id: repId,
+						date: card.lastReview.date,
+						rating: card.lastReview.rating,
+					}
+				}
+				await ctx.db.delete('reviews', _id)
+			}
+
+			if (hasExistingReps) {
+				// A rep was logged after deploy before this card migrated;
+				// replay the combined history so SRS state and lastRep match.
+				await updateCardSrs(ctx, card, '')
+				continue
+			}
+
+			if (lastRep === undefined && legacyReviews.length > 0) {
+				const latest = await ctx.db
+					.query('reps')
+					.withIndex('by_cardId_date', q => q.eq('cardId', card._id))
+					.order('desc')
+					.first()
+				if (latest !== null) {
+					lastRep = {
+						id: latest._id,
+						date: latest.date,
+						rating: latest.rating,
+					}
+				}
+			}
+
+			await ctx.db.patch('cards', card._id, {
+				...(lastRep !== undefined && { lastRep }),
+				lastReview: undefined,
+			})
+		}
+
+		if (!page.isDone) {
+			await ctx.scheduler.runAfter(
+				0,
+				internal.migrations.migrateReviewsToReps,
+				{ cursor: page.continueCursor },
+			)
 		}
 	},
 })

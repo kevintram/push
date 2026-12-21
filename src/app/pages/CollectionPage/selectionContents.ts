@@ -1,7 +1,7 @@
 import type { Id } from '@convex/_generated/dataModel'
 import type { Section } from '@convex/validators/sections'
 
-import type { Card } from '~/modules/reviews/types/review.types'
+import type { Card } from '~/modules/reps/types/rep.types'
 import { pluralize } from '~/utils/pluralize'
 
 import type { GroupedCards } from './groupCardsBySection'

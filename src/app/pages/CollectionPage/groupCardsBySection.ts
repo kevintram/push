@@ -1,7 +1,7 @@
 import type { Section } from '@convex/validators/sections'
 import { compareRanked } from '@shared/ordering'
 
-import type { Card } from '~/modules/reviews/types/review.types'
+import type { Card } from '~/modules/reps/types/rep.types'
 
 export type CardSection = {
 	section: Section

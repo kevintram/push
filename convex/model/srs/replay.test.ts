@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Id } from '../../_generated/dataModel'
 import type { Card } from '../../validators/cards'
-import type { Review } from '../../validators/reviews'
+import type { Rep } from '../../validators/reps'
 import {
 	type CardSrsState,
 	cardSrsStateToFsrsCard,
@@ -14,8 +14,8 @@ import {
 	isoToJsDate,
 	jsDateToIso,
 	replay,
-	reviewRatingToFsrsGrade,
-	type ReviewSrsPatch,
+	repRatingToFsrsGrade,
+	type RepSrsPatch,
 } from './replay'
 
 interface ExpectedState {
@@ -37,7 +37,7 @@ interface ParityCase {
 	name: string
 	reviews: Array<{
 		date: string
-		rating: NonNullable<Review['rating']>
+		rating: NonNullable<Rep['rating']>
 	}>
 	expected: Array<ExpectedPatch>
 	cardState: ExpectedState
@@ -50,9 +50,9 @@ const parityCases = JSON.parse(
 	),
 ) as Array<ParityCase>
 
-function makeReview(overrides: Partial<Review> = {}): Review {
+function makeRep(overrides: Partial<Rep> = {}): Rep {
 	return {
-		_id: 'review-id' as Id<'reviews'>,
+		_id: 'rep-id' as Id<'reps'>,
 		_creationTime: 0,
 		ownerId: 'user-id',
 		cardId: 'card-id' as Id<'cards'>,
@@ -75,10 +75,7 @@ function expectNumberParity(
 	expect(Math.abs(actual! - expected)).toBeLessThan(5e-6)
 }
 
-function expectPatchParity(
-	actual: ReviewSrsPatch,
-	expected: ExpectedPatch,
-): void {
+function expectPatchParity(actual: RepSrsPatch, expected: ExpectedPatch): void {
 	expectNumberParity(actual.stabilityAfter, expected.stabilityAfter)
 	expectNumberParity(actual.difficultyAfter, expected.difficultyAfter)
 	expect(actual.stateAfter).toBe(expected.stateAfter)
@@ -95,10 +92,10 @@ function expectCardParity(actual: CardSrsState, expected: ExpectedState): void {
 
 describe('SRS mappings', () => {
 	it('maps every database rating to the corresponding FSRS grade', () => {
-		expect(reviewRatingToFsrsGrade('miss')).toBe(Rating.Again)
-		expect(reviewRatingToFsrsGrade('hard')).toBe(Rating.Hard)
-		expect(reviewRatingToFsrsGrade('good')).toBe(Rating.Good)
-		expect(reviewRatingToFsrsGrade('easy')).toBe(Rating.Easy)
+		expect(repRatingToFsrsGrade('miss')).toBe(Rating.Again)
+		expect(repRatingToFsrsGrade('hard')).toBe(Rating.Hard)
+		expect(repRatingToFsrsGrade('good')).toBe(Rating.Good)
+		expect(repRatingToFsrsGrade('easy')).toBe(Rating.Easy)
 	})
 
 	it('maps every persisted learning state in both directions', () => {
@@ -140,7 +137,7 @@ describe('SRS card construction', () => {
 		const card = cardSrsStateToFsrsCard({
 			difficulty: 4.5,
 			dueDate: '2024-04-20',
-			lastReviewDate: '2024-03-04',
+			lastRepDate: '2024-03-04',
 			stability: 12.5,
 			state: 'REVIEW',
 			step: 8,
@@ -163,37 +160,37 @@ describe('SRS replay', () => {
 	it.each(parityCases)(
 		'matches the deterministic replay conformance scenario: $name',
 		fixture => {
-			const result = replay({ reviews: fixture.reviews.map(makeReview) })
+			const result = replay({ reps: fixture.reviews.map(makeRep) })
 
-			expect(result.reviewPatches).toHaveLength(fixture.expected.length)
-			result.reviewPatches.forEach(({ patch }, index) => {
+			expect(result.repPatches).toHaveLength(fixture.expected.length)
+			result.repPatches.forEach(({ patch }, index) => {
 				expectPatchParity(patch, fixture.expected[index]!)
 			})
 			expectCardParity(result.cardState, fixture.cardState)
 			expect(result.cardState.dueDate).toBe(
 				fixture.expected.at(-1)!.dueDateAfter,
 			)
-			expect(result.cardState.lastReviewDate).toBe(
+			expect(result.cardState.lastRepDate).toBe(
 				fixture.reviews.at(-1)!.date,
 			)
 		},
 	)
 
 	it('returns the initial learning step when there is no history', () => {
-		expect(replay({ reviews: [] }).cardState).toEqual({
+		expect(replay({ reps: [] }).cardState).toEqual({
 			difficulty: undefined,
 			dueDate: '1970-01-01',
-			lastReviewDate: undefined,
+			lastRepDate: undefined,
 			stability: undefined,
 			state: 'LEARNING',
 			step: 0,
 		})
 	})
 
-	it('records a complete deterministic before snapshot for the first review', () => {
+	it('records a complete deterministic before snapshot for the first rep', () => {
 		const first = replay({
-			reviews: [makeReview({ date: '2024-06-15', rating: 'good' })],
-		}).reviewPatches[0]!
+			reps: [makeRep({ date: '2024-06-15', rating: 'good' })],
+		}).repPatches[0]!
 
 		expect(first.patch).toMatchObject({
 			difficultyBefore: undefined,
@@ -206,15 +203,15 @@ describe('SRS replay', () => {
 
 	it('graduates a new card directly to review with day-scale due dates', () => {
 		const result = replay({
-			reviews: [
-				makeReview({ date: '2026-05-21', rating: 'good' }),
-				makeReview({ date: '2026-05-26', rating: 'hard' }),
-				makeReview({ date: '2026-06-18', rating: 'hard' }),
+			reps: [
+				makeRep({ date: '2026-05-21', rating: 'good' }),
+				makeRep({ date: '2026-05-26', rating: 'hard' }),
+				makeRep({ date: '2026-06-18', rating: 'hard' }),
 			],
 		})
 
 		expect(
-			result.reviewPatches.map(({ patch }) => ({
+			result.repPatches.map(({ patch }) => ({
 				dueDateAfter: patch.dueDateAfter,
 				stateAfter: patch.stateAfter,
 				stepAfter: patch.stepAfter,
@@ -245,13 +242,13 @@ describe('SRS replay', () => {
 
 	it('graduates a lapsed card directly back to review', () => {
 		const result = replay({
-			reviews: [
-				makeReview({ date: '2024-01-01', rating: 'easy' }),
-				makeReview({ date: '2024-01-11', rating: 'good' }),
-				makeReview({ date: '2024-01-21', rating: 'miss' }),
+			reps: [
+				makeRep({ date: '2024-01-01', rating: 'easy' }),
+				makeRep({ date: '2024-01-11', rating: 'good' }),
+				makeRep({ date: '2024-01-21', rating: 'miss' }),
 			],
 		})
-		const lapse = result.reviewPatches.at(-1)!.patch
+		const lapse = result.repPatches.at(-1)!.patch
 
 		expect(lapse).toMatchObject({
 			dueDateAfter: '2024-01-24',
@@ -265,23 +262,23 @@ describe('SRS replay', () => {
 		})
 	})
 
-	it('replays same-day reviews deterministically in input order', () => {
+	it('replays same-day reps deterministically in input order', () => {
 		// py-fsrs 6.3 and ts-fsrs 5.4.1 differ in their same-timestamp
 		// short-term stability update. The product decision is to use ts-fsrs,
 		// so keep this edge case deterministic without calling it cross-library
 		// parity.
-		const reviews = [
-			makeReview({ date: '2024-01-01', rating: 'miss' }),
-			makeReview({ date: '2024-01-01', rating: 'hard' }),
-			makeReview({ date: '2024-01-01', rating: 'good' }),
-			makeReview({ date: '2024-01-01', rating: 'easy' }),
+		const reps = [
+			makeRep({ date: '2024-01-01', rating: 'miss' }),
+			makeRep({ date: '2024-01-01', rating: 'hard' }),
+			makeRep({ date: '2024-01-01', rating: 'good' }),
+			makeRep({ date: '2024-01-01', rating: 'easy' }),
 		]
 
-		const first = replay({ reviews })
-		const second = replay({ reviews })
+		const first = replay({ reps })
+		const second = replay({ reps })
 
 		expect(first).toEqual(second)
-		expect(first.reviewPatches.map(({ review }) => review.rating)).toEqual([
+		expect(first.repPatches.map(({ rep }) => rep.rating)).toEqual([
 			'miss',
 			'hard',
 			'good',
@@ -295,41 +292,41 @@ describe('SRS replay', () => {
 			candidate => candidate.name === 'lapse_and_relearn',
 		)!
 		const prefix = replay({
-			reviews: fixture.reviews.slice(0, 2).map(makeReview),
+			reps: fixture.reviews.slice(0, 2).map(makeRep),
 		})
-		const seedPatch = prefix.reviewPatches.at(-1)!.patch
+		const seedPatch = prefix.repPatches.at(-1)!.patch
 		const suffix = replay({
-			previousReview: makeReview({
+			previousRep: makeRep({
 				date: fixture.reviews[1]!.date,
 				...seedPatch,
 			}),
-			reviews: fixture.reviews.slice(2).map(makeReview),
+			reps: fixture.reviews.slice(2).map(makeRep),
 		})
 
-		suffix.reviewPatches.forEach(({ patch }, index) => {
+		suffix.repPatches.forEach(({ patch }, index) => {
 			expectPatchParity(patch, fixture.expected[index + 2]!)
 		})
 		expectCardParity(suffix.cardState, fixture.cardState)
 	})
 
 	it('ignores a seed without an after stability snapshot', () => {
-		const reviews = [makeReview({ date: '2024-01-01', rating: 'easy' })]
+		const reps = [makeRep({ date: '2024-01-01', rating: 'easy' })]
 
 		expect(
 			replay({
-				previousReview: makeReview({ date: '1999-01-01' }),
-				reviews,
+				previousRep: makeRep({ date: '1999-01-01' }),
+				reps,
 			}),
-		).toEqual(replay({ reviews }))
+		).toEqual(replay({ reps }))
 	})
 
-	it('does not mutate review inputs', () => {
-		const reviews = [makeReview({ date: '2024-01-01', rating: 'good' })]
-		const original = structuredClone(reviews)
+	it('does not mutate rep inputs', () => {
+		const reps = [makeRep({ date: '2024-01-01', rating: 'good' })]
+		const original = structuredClone(reps)
 
-		const result = replay({ reviews })
+		const result = replay({ reps })
 
-		expect(reviews).toEqual(original)
-		expect(result.reviewPatches[0]!.review).toBe(reviews[0])
+		expect(reps).toEqual(original)
+		expect(result.repPatches[0]!.rep).toBe(reps[0])
 	})
 })

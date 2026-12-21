@@ -18,8 +18,8 @@ function describeDeletion({
 }: SelectionContents): string {
 	if (sections.length === 0) {
 		return coveredCards.length === 1
-			? 'This card and its reviews'
-			: `All ${coveredCards.length} cards and their reviews`
+			? 'This card and its reps'
+			: `All ${coveredCards.length} cards and their reps`
 	}
 	if (sections.length === 1 && cards.length === 0) {
 		return 'This section and all its cards'
@@ -31,7 +31,7 @@ function describeDeletion({
 		sections.length === 1
 			? 'This section'
 			: `These ${sections.length} sections`
-	return `${sectionName}, all ${pluralize(coveredCards.length, 'card')}, and their reviews`
+	return `${sectionName}, all ${pluralize(coveredCards.length, 'card')}, and their reps`
 }
 
 /** Full text for a single target; bulk selections use counts instead. */
