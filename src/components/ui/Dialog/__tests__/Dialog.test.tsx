@@ -20,7 +20,7 @@ import {
 
 const testStyles = stylex.create({
 	viewport: {
-		paddingBlockStart: spacing['2xs'],
+		paddingBlockStart: spacing.s2,
 	},
 })
 

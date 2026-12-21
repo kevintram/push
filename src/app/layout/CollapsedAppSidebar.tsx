@@ -26,7 +26,7 @@ const styles = stylex.create({
 	rail: {
 		padding: layout.appShellInset,
 		// Separates each group, matching the expanded sidebar's sections.
-		gap: spacing.md,
+		gap: spacing.s12,
 		alignItems: 'center',
 		blockSize: '100%',
 		display: 'flex',
@@ -42,14 +42,14 @@ const styles = stylex.create({
 		flexDirection: 'column',
 	},
 	statusDot: {
-		insetBlockStart: spacing.xs,
-		insetInlineEnd: spacing.xs,
+		insetBlockStart: spacing.s4,
+		insetInlineEnd: spacing.s4,
 		position: 'absolute',
 	},
 	spacer: {
 		flexBasis: 0,
 		flexGrow: 1,
-		minBlockSize: spacing.xs,
+		minBlockSize: spacing.s4,
 	},
 })
 

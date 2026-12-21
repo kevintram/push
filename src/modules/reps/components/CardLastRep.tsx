@@ -14,7 +14,7 @@ import { getLastRepDetails } from './repRatings'
 const styles = stylex.create({
 	item: {
 		alignItems: 'center',
-		columnGap: spacing.xs,
+		columnGap: spacing.s4,
 		display: 'inline-flex',
 		whiteSpace: 'nowrap',
 

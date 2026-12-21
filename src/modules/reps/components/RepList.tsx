@@ -28,11 +28,11 @@ const styles = stylex.create({
 	// and the description takes the rest.
 	table: {
 		marginBlock: {
-			default: `calc(${spacing.md} * -1)`,
+			default: `calc(${spacing.s12} * -1)`,
 			[wide]: 0,
 		},
 		borderSpacing: {
-			default: `0 ${spacing.md}`,
+			default: `0 ${spacing.s12}`,
 			[wide]: 0,
 		},
 		inlineSize: '100%',
@@ -81,7 +81,7 @@ const styles = stylex.create({
 	},
 	// Matches the gap `RepRow` pads before every cell after the rating's.
 	gap: {
-		paddingInlineStart: spacing.lg,
+		paddingInlineStart: spacing.s16,
 	},
 	// See `RepRow`'s description cell.
 	description: {

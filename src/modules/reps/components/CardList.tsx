@@ -57,7 +57,7 @@ const styles = stylex.create({
 	// draw borders, so each cell draws its part of the rule.
 	underlinedHeaderCell: {
 		blockSize: null,
-		paddingBlockEnd: spacing['2xs'],
+		paddingBlockEnd: spacing.s2,
 		verticalAlign: 'baseline',
 
 		borderBlockEndColor: colorsSemantic.borderSubtle,
@@ -73,7 +73,7 @@ const styles = stylex.create({
 	// no margins, so an empty row makes the room.
 	titledBody: {
 		'::before': {
-			blockSize: spacing.xs,
+			blockSize: spacing.s4,
 			content: '""',
 			display: 'table-row',
 		},
@@ -100,7 +100,7 @@ const styles = stylex.create({
 			default: 'none',
 			[wide]: 'table-cell',
 		},
-		paddingInlineStart: spacing.lg,
+		paddingInlineStart: spacing.s16,
 		whiteSpace: 'nowrap',
 	},
 	// Above a title stretched over the row, so the actions stay clickable.

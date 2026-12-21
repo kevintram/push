@@ -21,16 +21,16 @@ const styles = stylex.create({
 		zIndex: 50,
 	},
 	popup: {
-		padding: spacing.xs,
+		padding: spacing.s4,
 
 		[menuVars.labelInsetStart]: {
-			default: spacing.sm,
+			default: spacing.s8,
 			':has([data-menu-icon], [role="menuitemcheckbox"], [role="menuitemradio"])':
-				spacing['2xl'],
+				spacing.s32,
 		},
 
 		borderColor: colorsSemantic.borderPrimary,
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		borderStyle: 'solid',
 		borderWidth: '1px',
 		outline: 'none',

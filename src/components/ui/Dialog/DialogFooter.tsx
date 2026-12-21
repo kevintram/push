@@ -11,7 +11,7 @@ export interface DialogFooterProps extends Omit<
 
 const styles = stylex.create({
 	footer: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 		display: 'flex',
 		flexDirection: {
 			default: 'column-reverse',

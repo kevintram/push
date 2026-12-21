@@ -2,7 +2,13 @@ import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import * as stylex from '@stylexjs/stylex'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { fontSizes, fontWeights, radii, spacing } from '~/styles/tokens.stylex'
+import {
+	fontSizes,
+	fontWeights,
+	lineHeights,
+	radii,
+	spacing,
+} from '~/styles/tokens.stylex'
 
 import { tabsConsts } from './tabs.stylex'
 import { type TabsVariant, useTabsVariant } from './TabsContext'
@@ -14,13 +20,13 @@ export type TabsTriggerProps = Omit<
 
 const styles = stylex.create({
 	base: {
-		paddingBlock: spacing.sm,
-		paddingInline: spacing.md,
+		paddingBlock: spacing.s8,
+		paddingInline: spacing.s12,
 
 		borderColor: colorsSemantic.surfaceTransparent,
 		borderStyle: 'solid',
 		borderWidth: tabsConsts.borderWidth,
-		gap: spacing.sm,
+		gap: spacing.s8,
 		textDecoration: 'none',
 		alignItems: 'center',
 		backgroundColor: colorsSemantic.surfaceTransparent,
@@ -40,7 +46,7 @@ const styles = stylex.create({
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.medium,
 		justifyContent: 'center',
-		lineHeight: 1,
+		lineHeight: lineHeights.single,
 		outlineColor: {
 			default: colorsSemantic.surfaceTransparent,
 			':focus-visible': colorsSemantic.borderFocus,
@@ -55,7 +61,7 @@ const styles = stylex.create({
 		whiteSpace: 'nowrap',
 	},
 	default: {
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,
 			':is([data-active])': colorsSemantic.surfaceTransparentHover,
@@ -80,10 +86,10 @@ const styles = stylex.create({
 		},
 		marginBlockEnd: {
 			default: tabsConsts.borderOverlap,
-			':is([data-orientation="vertical"])': spacing.none,
+			':is([data-orientation="vertical"])': spacing.s0,
 		},
 		marginInlineEnd: {
-			default: spacing.none,
+			default: spacing.s0,
 			':is([data-orientation="vertical"])': tabsConsts.borderOverlap,
 		},
 	},

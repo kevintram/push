@@ -22,19 +22,19 @@ const styles = stylex.create({
 	// sidebar's own background.
 	chip: {
 		borderColor: colorsSemantic.borderPrimary,
-		borderRadius: radii.xs,
+		borderRadius: radii.s6,
 		borderStyle: 'solid',
 		borderWidth: '1px',
 		overflow: 'hidden',
-		paddingBlock: spacing.xs,
+		paddingBlock: spacing.s6,
 		backgroundColor: colorsSemantic.surfaceTertiary,
 		boxShadow: `0 4px 12px ${colorsSemantic.shadowPrimary}`,
 		color: colorsSemantic.textPrimary,
 		fontSize: fontSizes.sm,
 		// The title carries the end padding and fades its overflow into it.
-		paddingInlineEnd: spacing.none,
-		paddingInlineStart: spacing.sm,
-		[textFadeVars.size]: spacing.sm,
+		paddingInlineEnd: spacing.s0,
+		paddingInlineStart: spacing.s8,
+		[textFadeVars.size]: spacing.s8,
 	},
 })
 

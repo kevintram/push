@@ -34,15 +34,15 @@ export const REVIEW_QUEUE_SIDEBAR_ID = 'review-queue-sidebar'
 
 const styles = stylex.create({
 	header: {
-		gap: spacing.sm,
-		paddingInline: spacing.md,
+		gap: spacing.s8,
+		paddingInline: spacing.s12,
 		alignItems: 'center',
 		display: 'flex',
 		flexShrink: 0,
 		justifyContent: 'space-between',
 	},
 	titleText: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 		alignItems: 'baseline',
 		display: 'flex',
 		fontSize: fontSizes['2xl'],

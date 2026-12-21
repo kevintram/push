@@ -18,7 +18,7 @@ const styles = stylex.create({
 		paddingBlock: 0,
 		paddingInline: appSidebar.rowInset,
 
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		alignItems: 'center',
 		backgroundColor: 'transparent',
 		blockSize: appSidebar.rowHeight,
@@ -48,7 +48,7 @@ const styles = stylex.create({
 		blockSize: appSidebar.iconSize,
 		display: 'inline',
 		inlineSize: appSidebar.iconSize,
-		marginInlineStart: spacing.xs,
+		marginInlineStart: spacing.s4,
 		verticalAlign: 'middle',
 	},
 	chevronCollapsed: {

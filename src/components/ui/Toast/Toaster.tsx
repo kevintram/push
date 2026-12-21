@@ -10,11 +10,11 @@ const styles = stylex.create({
 	// Top center: the page toolbars keep their middle empty, while the
 	// bottom corners hold the selection bar and the rep composer.
 	viewport: {
-		insetInline: spacing.lg,
+		insetInline: spacing.s16,
 		marginInline: 'auto',
 
 		position: 'fixed',
-		top: spacing.lg,
+		top: spacing.s16,
 
 		maxWidth: '24rem',
 

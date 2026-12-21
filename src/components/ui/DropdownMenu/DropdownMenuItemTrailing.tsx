@@ -9,7 +9,7 @@ const styles = stylex.create({
 		display: 'inline-flex',
 		flexShrink: 0,
 		marginInlineStart: 'auto',
-		paddingInlineStart: spacing.lg,
+		paddingInlineStart: spacing.s16,
 	},
 })
 

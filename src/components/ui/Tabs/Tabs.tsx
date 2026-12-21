@@ -12,7 +12,7 @@ export interface TabsProps extends Omit<
 
 const styles = stylex.create({
 	root: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 		display: 'flex',
 		flexDirection: {
 			default: 'column',

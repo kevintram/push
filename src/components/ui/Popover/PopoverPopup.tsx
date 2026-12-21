@@ -24,10 +24,10 @@ export interface PopoverPopupProps extends Omit<
 const styles = stylex.create({
 	positioner: { zIndex: 50 },
 	popup: {
-		padding: spacing.lg,
+		padding: spacing.s16,
 
 		borderColor: colorsSemantic.borderPrimary,
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		borderStyle: 'solid',
 		borderWidth: '1px',
 		outline: 'none',

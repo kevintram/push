@@ -18,7 +18,7 @@ const styles = stylex.create({
 	// list's next item. Flex sizes the footer to the link's line instead of
 	// the panel's larger body text.
 	footer: {
-		paddingBlock: spacing.xs,
+		paddingBlock: spacing.s4,
 		display: 'flex',
 		justifyContent: 'center',
 	},

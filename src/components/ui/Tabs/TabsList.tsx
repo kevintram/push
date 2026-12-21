@@ -30,7 +30,7 @@ const styles = stylex.create({
 		justifyContent: 'center',
 	},
 	default: {
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		backgroundColor: colorsSemantic.surfaceSecondary,
 		color: colorsSemantic.textSecondary,
 	},

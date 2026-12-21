@@ -18,18 +18,18 @@ export interface TooltipContentProps extends Omit<
 const styles = stylex.create({
 	positioner: { zIndex: 60 },
 	popup: {
-		paddingBlock: spacing.xs,
-		paddingInline: spacing.sm,
+		paddingBlock: spacing.s6,
+		paddingInline: spacing.s8,
 
 		borderColor: colorsSemantic.borderPrimary,
-		borderRadius: radii.xs,
+		borderRadius: radii.s6,
 		borderStyle: 'solid',
 		borderWidth: '1px',
 		alignItems: 'center',
 		backgroundColor: colorsSemantic.surfaceRaised,
 		boxShadow: `0 4px 12px ${colorsSemantic.shadowPrimary}`,
 		color: colorsSemantic.textPrimary,
-		columnGap: spacing.sm,
+		columnGap: spacing.s8,
 		display: 'flex',
 		fontSize: fontSizes.sm,
 		opacity: {

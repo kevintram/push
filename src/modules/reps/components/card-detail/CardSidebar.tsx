@@ -20,7 +20,7 @@ const styles = stylex.create({
 		minInlineSize: 0,
 	},
 	scroller: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 		display: 'flex',
 		flexDirection: 'column',
 		minBlockSize: 0,

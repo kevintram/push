@@ -12,7 +12,7 @@ const styles = stylex.create({
 	// Centers the strength bars on the text rather than its baseline.
 	root: {
 		alignItems: 'center',
-		columnGap: spacing.md,
+		columnGap: spacing.s12,
 		display: 'inline-flex',
 		flexWrap: 'wrap',
 	},

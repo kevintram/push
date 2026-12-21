@@ -20,16 +20,16 @@ export interface DropdownMenuItemProps extends Omit<
 
 const styles = stylex.create({
 	item: {
-		paddingBlock: spacing.sm,
-		paddingInlineEnd: spacing.sm,
+		paddingBlock: spacing.s6,
+		paddingInlineEnd: spacing.s8,
 		paddingInlineStart: menuVars.labelInsetStart,
 
 		alignItems: 'center',
-		columnGap: spacing.sm,
+		columnGap: spacing.s8,
 		display: 'flex',
 		position: 'relative',
 
-		borderRadius: radii.xs,
+		borderRadius: radii.s6,
 		outline: 'none',
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,
@@ -46,14 +46,14 @@ const styles = stylex.create({
 		whiteSpace: 'nowrap',
 	},
 	innerContainer: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 		alignItems: 'center',
 		display: 'flex',
 		flexGrow: 1,
 	},
 	content: {
 		alignItems: 'center',
-		columnGap: spacing.sm,
+		columnGap: spacing.s8,
 		display: 'inline-flex',
 	},
 	disabled: {
@@ -63,7 +63,7 @@ const styles = stylex.create({
 	icon: {
 		alignItems: 'center',
 		display: 'flex',
-		insetInlineStart: spacing.sm,
+		insetInlineStart: spacing.s8,
 		justifyContent: 'center',
 		position: 'absolute',
 	},

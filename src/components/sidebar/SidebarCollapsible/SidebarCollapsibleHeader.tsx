@@ -5,7 +5,7 @@ import { spacing } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
 	header: {
-		gap: spacing.xs,
+		gap: spacing.s4,
 		alignItems: 'center',
 		display: 'flex',
 		inlineSize: '100%',

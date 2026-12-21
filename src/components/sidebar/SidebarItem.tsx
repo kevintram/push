@@ -31,10 +31,10 @@ export interface SidebarItemProps extends Omit<
 
 const styles = stylex.create({
 	item: {
-		borderRadius: radii.md,
+		borderRadius: radii.s10,
 		borderWidth: 0,
-		gap: spacing.sm,
-		paddingBlock: spacing.none,
+		gap: spacing.s8,
+		paddingBlock: spacing.s0,
 		paddingInline: appSidebar.rowInset,
 
 		alignItems: 'center',
@@ -86,7 +86,7 @@ const styles = stylex.create({
 	// corner.
 	iconOnly: {
 		borderRadius: radii.full,
-		paddingInline: spacing.none,
+		paddingInline: spacing.s0,
 		aspectRatio: '1 / 1',
 		justifyContent: 'center',
 		outlineOffset: '2px',

@@ -15,6 +15,7 @@ import {
 	fontSizes,
 	fontWeights,
 	iconSizes,
+	lineHeights,
 	radii,
 	spacing,
 } from '~/styles/tokens.stylex'
@@ -29,12 +30,12 @@ const spin = stylex.keyframes({
 
 const styles = stylex.create({
 	root: {
-		'--toast-gap': spacing.md,
+		'--toast-gap': spacing.s12,
 		'--toast-height-current':
 			'var(--toast-frontmost-height, var(--toast-height))',
 		'--toast-offset-current':
 			'calc(var(--toast-offset-y) + (var(--toast-index) * var(--toast-gap)) + var(--toast-swipe-movement-y))',
-		'--toast-peek': spacing.md,
+		'--toast-peek': spacing.s12,
 		'--toast-scale': 'calc(max(0, 1 - (var(--toast-index) * 0.1)))',
 		'--toast-shrink': 'calc(1 - var(--toast-scale))',
 
@@ -42,7 +43,7 @@ const styles = stylex.create({
 			default: colorsSemantic.borderPrimary,
 			':focus-visible': colorsSemantic.borderFocus,
 		},
-		borderRadius: radii.xl,
+		borderRadius: radii.s16,
 		borderStyle: 'solid',
 		borderWidth: 1,
 		backgroundColor: colorsSemantic.surfaceRaised,
@@ -112,9 +113,9 @@ const styles = stylex.create({
 	// Close comes last in the DOM so Tab reaches the actions first, and the
 	// grid puts it back beside the heading.
 	content: {
-		padding: spacing.lg,
-		columnGap: spacing.sm,
-		rowGap: spacing.xs,
+		padding: spacing.s16,
+		columnGap: spacing.s8,
+		rowGap: spacing.s4,
 
 		overflow: 'hidden',
 		alignContent: 'start',
@@ -136,7 +137,7 @@ const styles = stylex.create({
 		transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
 	},
 	heading: {
-		gap: spacing.md,
+		gap: spacing.s12,
 		gridColumn: '1',
 		gridRow: '1',
 		alignItems: 'center',
@@ -144,7 +145,7 @@ const styles = stylex.create({
 		minWidth: 0,
 	},
 	body: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 		// Under the close button too, so a long description gets the full width.
 		gridRow: '2',
 		display: 'grid',
@@ -154,7 +155,7 @@ const styles = stylex.create({
 		minWidth: 0,
 	},
 	actions: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 		display: 'flex',
 		justifySelf: 'end',
 	},
@@ -164,19 +165,19 @@ const styles = stylex.create({
 		display: 'flex',
 	},
 	bodyWithIcon: {
-		paddingInlineStart: `calc(${iconSizes.sm} + ${spacing.md})`,
+		paddingInlineStart: `calc(${iconSizes.sm} + ${spacing.s12})`,
 	},
 	title: {
 		margin: 0,
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.medium,
-		lineHeight: 1.4,
+		lineHeight: lineHeights.body,
 	},
 	description: {
 		margin: 0,
 		color: colorsSemantic.textSecondary,
 		fontSize: fontSizes.sm,
-		lineHeight: 1.4,
+		lineHeight: lineHeights.body,
 		overflowWrap: 'anywhere',
 	},
 	icon: {

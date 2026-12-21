@@ -73,9 +73,9 @@ const styles = stylex.create({
 		overflow: 'hidden',
 	},
 	toolbar: {
-		gap: spacing.md,
+		gap: spacing.s12,
 		paddingBlock: layout.topBarInset,
-		paddingInline: spacing.lg,
+		paddingInline: spacing.s16,
 		alignItems: 'center',
 		display: 'flex',
 		flexShrink: 0,
@@ -89,19 +89,19 @@ const styles = stylex.create({
 	},
 	tabsContainer: {
 		flexShrink: 0,
-		marginInlineStart: `calc(${spacing.sm} * -1)`,
+		marginInlineStart: `calc(${spacing.s8} * -1)`,
 	},
 	secondaryToolbar: {
-		paddingInline: spacing.lg,
+		paddingInline: spacing.s16,
 		alignItems: 'center',
 		display: 'flex',
 		flexShrink: 0,
 		justifyContent: 'space-between',
-		paddingBlockEnd: spacing.sm,
+		paddingBlockEnd: spacing.s8,
 	},
 	secondaryToolbarActions: {
 		alignItems: 'center',
-		columnGap: spacing.xs,
+		columnGap: spacing.s4,
 		display: 'flex',
 		flexShrink: 0,
 	},
@@ -115,14 +115,14 @@ const styles = stylex.create({
 		backgroundColor: colorsSemantic.surfaceTransparent,
 	},
 	content: {
-		gap: spacing.lg,
+		gap: spacing.s16,
 		overflow: 'hidden',
-		paddingInline: spacing.lg,
+		paddingInline: spacing.s16,
 		display: 'flex',
 		flexBasis: 0,
 		flexGrow: 1,
 		flexShrink: 1,
-		paddingBlockEnd: spacing.lg,
+		paddingBlockEnd: spacing.s16,
 		minHeight: 0,
 		minWidth: 0,
 	},
@@ -145,15 +145,15 @@ const styles = stylex.create({
 	// Takes no room and cancels the content gap, so the card keeps the row.
 	sidebarSlotClosed: {
 		inlineSize: 0,
-		marginInlineStart: `calc(-1 * ${spacing.lg})`,
+		marginInlineStart: `calc(-1 * ${spacing.s16})`,
 	},
 	// The middle of the content gap beside the card.
 	resizeHandle: {
-		insetInlineStart: `calc(${spacing.lg} / -2)`,
+		insetInlineStart: `calc(${spacing.s16} / -2)`,
 	},
 	// The middle of the content's end padding.
 	resizeHandleClosed: {
-		insetInlineStart: `calc(${spacing.lg} / 2)`,
+		insetInlineStart: `calc(${spacing.s16} / 2)`,
 	},
 })
 

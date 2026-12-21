@@ -29,8 +29,8 @@ const styles = stylex.create({
 	},
 	container: {
 		gap: {
-			default: spacing.xl,
-			'@container (max-width: 400px)': spacing.md,
+			default: spacing.s24,
+			'@container (max-width: 400px)': spacing.s12,
 		},
 		alignItems: 'center',
 		display: 'flex',
@@ -41,7 +41,7 @@ const styles = stylex.create({
 		fontSize: fontSizes.sm,
 	},
 	item: {
-		gap: spacing.xs,
+		gap: spacing.s4,
 		alignItems: 'center',
 		color: colorsSemantic.textSecondary,
 		display: 'inline-flex',

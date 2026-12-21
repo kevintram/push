@@ -14,15 +14,15 @@ export type DropdownMenuSubTriggerProps = Omit<
 
 const styles = stylex.create({
 	trigger: {
-		paddingBlock: spacing.sm,
-		paddingInlineEnd: spacing.sm,
+		paddingBlock: spacing.s6,
+		paddingInlineEnd: spacing.s8,
 		paddingInlineStart: menuVars.labelInsetStart,
 
 		alignItems: 'center',
-		columnGap: spacing.sm,
+		columnGap: spacing.s8,
 		display: 'flex',
 
-		borderRadius: radii.xs,
+		borderRadius: radii.s6,
 		outline: 'none',
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,

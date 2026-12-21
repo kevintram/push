@@ -27,9 +27,9 @@ const styles = stylex.create({
 		fieldSizing: 'content',
 		borderColor: colorsSemantic.surfaceTransparent,
 		// Rounds the focus ring, which follows it.
-		borderRadius: radii.xs,
-		paddingBlock: spacing.none,
-		paddingInline: spacing.none,
+		borderRadius: radii.s6,
+		paddingBlock: spacing.s0,
+		paddingInline: spacing.s0,
 		backgroundColor: colorsSemantic.surfaceTransparent,
 		color: {
 			default: colorsSemantic.textPrimary,

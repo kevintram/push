@@ -15,7 +15,7 @@ import { cardStatusStyles } from './cardStatusStyles'
 
 const styles = stylex.create({
 	container: {
-		gap: spacing.xs,
+		gap: spacing.s4,
 		alignItems: 'center',
 		display: 'flex',
 		flexShrink: 0,

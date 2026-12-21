@@ -24,7 +24,7 @@ const styles = stylex.create({
 		position: 'fixed',
 		zIndex: 50,
 
-		padding: spacing.lg,
+		padding: spacing.s16,
 		placeItems: 'center',
 		display: 'grid',
 		overflowX: 'hidden',
@@ -33,14 +33,14 @@ const styles = stylex.create({
 	popup: {
 		position: 'relative',
 
-		padding: spacing.md,
-		gap: spacing.lg,
+		padding: spacing.s12,
+		gap: spacing.s16,
 		display: 'grid',
 		inlineSize: '100%',
 		maxInlineSize: '32rem',
 
 		borderColor: colorsSemantic.borderPrimary,
-		borderRadius: radii.xl,
+		borderRadius: radii.s16,
 		borderStyle: 'solid',
 		borderWidth: '1px',
 		outline: 'none',
@@ -63,8 +63,8 @@ const styles = stylex.create({
 		transitionTimingFunction: 'ease-out',
 	},
 	close: {
-		insetBlockStart: spacing.sm,
-		insetInlineEnd: spacing.sm,
+		insetBlockStart: spacing.s8,
+		insetInlineEnd: spacing.s8,
 		position: 'absolute',
 
 		alignItems: 'center',
@@ -74,7 +74,7 @@ const styles = stylex.create({
 		justifyContent: 'center',
 
 		borderColor: colorsSemantic.surfaceTransparent,
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		borderStyle: 'solid',
 		borderWidth: '1px',
 		backgroundColor: {

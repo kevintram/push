@@ -10,8 +10,8 @@ import { RepComposerWindowHeader } from './RepComposerWindowHeader'
 
 const styles = stylex.create({
 	popup: {
-		padding: spacing.sm,
-		gap: spacing.sm,
+		padding: spacing.s8,
+		gap: spacing.s8,
 		backgroundColor: colorsSemantic.surfaceRaised,
 		blockSize: '88dvh',
 		display: 'flex',
@@ -19,8 +19,8 @@ const styles = stylex.create({
 		maxInlineSize: '820px',
 	},
 	body: {
-		padding: spacing.md,
-		borderRadius: radii.md,
+		padding: spacing.s12,
+		borderRadius: radii.s10,
 		backgroundColor: colorsSemantic.surfacePrimary,
 		flexBasis: 0,
 		flexGrow: 1,

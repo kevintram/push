@@ -57,7 +57,7 @@ const styles = stylex.create({
 			position: 'absolute',
 			zIndex: -1,
 
-			borderRadius: radii.md,
+			borderRadius: radii.s10,
 			backgroundColor: {
 				default: colorsSemantic.surfaceTransparent,
 				':hover': colorsSemantic.surfaceTransparentHover,

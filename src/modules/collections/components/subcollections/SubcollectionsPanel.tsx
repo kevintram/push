@@ -26,10 +26,10 @@ import { SubcollectionItem } from './SubcollectionItem'
 const styles = stylex.create({
 	// Bleeds into the page gutter so the panel's text lines up with the page's.
 	panel: {
-		marginInline: `calc(${spacing.lg} * -1)`,
+		marginInline: `calc(${spacing.s16} * -1)`,
 	},
 	list: {
-		gap: spacing.md,
+		gap: spacing.s12,
 		alignItems: 'center',
 		display: 'flex',
 		flexWrap: 'wrap',

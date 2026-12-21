@@ -24,23 +24,23 @@ const styles = stylex.create({
 	pill: {
 		borderRadius: radii.full,
 		borderWidth: 0,
-		gap: spacing.xs,
-		paddingBlock: spacing.none,
+		gap: spacing.s4,
+		paddingBlock: spacing.s0,
 		// The title carries the end padding and fades its overflow into it.
-		paddingInlineEnd: spacing.none,
-		paddingInlineStart: spacing.sm,
-		[textFadeVars.size]: spacing.md,
+		paddingInlineEnd: spacing.s0,
+		paddingInlineStart: spacing.s8,
+		[textFadeVars.size]: spacing.s12,
 
 		alignItems: 'center',
 		blockSize: buttonSizes.tiny,
 		display: 'flex',
 		inlineSize: 'fit-content',
-		insetBlockEnd: spacing.sm,
+		insetBlockEnd: spacing.s8,
 		insetInlineEnd: 0,
 		insetInlineStart: 0,
 		marginInlineEnd: 'auto',
 		marginInlineStart: 'auto',
-		maxInlineSize: `calc(100% - 2 * ${spacing.lg})`,
+		maxInlineSize: `calc(100% - 2 * ${spacing.s16})`,
 		position: 'absolute',
 
 		backgroundColor: {

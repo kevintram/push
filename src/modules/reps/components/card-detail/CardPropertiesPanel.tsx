@@ -25,8 +25,8 @@ const styles = stylex.create({
 		flexShrink: 0,
 	},
 	list: {
-		columnGap: spacing['3xl'],
-		rowGap: spacing.sm,
+		columnGap: spacing.s48,
+		rowGap: spacing.s8,
 
 		display: 'grid',
 		gridTemplateColumns: 'auto minmax(0, 1fr)',
@@ -49,7 +49,7 @@ const styles = stylex.create({
 		whiteSpace: 'nowrap',
 	},
 	valueWithIcon: {
-		gap: spacing.xs,
+		gap: spacing.s4,
 		alignItems: 'center',
 		display: 'inline-flex',
 	},

@@ -10,7 +10,7 @@ import { ShortcutKeys } from './ShortcutKeys'
 
 const styles = stylex.create({
 	list: {
-		gap: spacing.xl,
+		gap: spacing.s24,
 		display: 'flex',
 		flexDirection: 'column',
 	},
@@ -19,14 +19,14 @@ const styles = stylex.create({
 		color: colorsSemantic.textSecondary,
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.medium,
-		marginBlockEnd: spacing.xs,
+		marginBlockEnd: spacing.s4,
 	},
 	shortcuts: {
 		margin: 0,
 	},
 	row: {
-		gap: spacing.md,
-		paddingBlock: spacing.xs,
+		gap: spacing.s12,
+		paddingBlock: spacing.s4,
 		alignItems: 'center',
 		display: 'flex',
 		justifyContent: 'space-between',

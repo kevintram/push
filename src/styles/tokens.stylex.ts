@@ -21,34 +21,43 @@ export const fontWeights = stylex.defineVars({
 	bold: '750',
 })
 
+export const lineHeights = stylex.defineVars({
+	single: '1',
+	heading: '1.25',
+	body: '1.4',
+})
+
 export const iconWeights = stylex.defineVars({
 	regular: '2',
 	medium: '2.5',
 })
 
 export const radii = stylex.defineVars({
-	xs: '6px',
-	sm: '8px',
-	md: '10px',
-	lg: '12px',
-	xl: '16px',
-	'2xl': '20px',
-	'3xl': '24px',
+	s0: '0',
+	s6: '6px',
+	s8: '8px',
+	s10: '10px',
+	s12: '12px',
+	s16: '16px',
+	s20: '20px',
+	s24: '24px',
 	full: '9999px',
 })
 
 export const spacing = stylex.defineVars({
-	none: '0',
-	'2xs': '2px',
-	xs: '4px',
-	sm: '8px',
-	md: '12px',
-	lg: '16px',
-	xl: '24px',
-	'2xl': '32px',
-	'3xl': '48px',
-	'4xl': '64px',
-	'5xl': '96px',
+	s0: '0',
+	s2: '2px',
+	s4: '4px',
+	s6: '6px',
+	s8: '8px',
+	s10: '10px',
+	s12: '12px',
+	s16: '16px',
+	s24: '24px',
+	s32: '32px',
+	s48: '48px',
+	s64: '64px',
+	s96: '96px',
 })
 
 // UI glyphs, paired by name with fontSizes: use the icon that shares the
@@ -98,10 +107,10 @@ export const breakpoints = stylex.defineConsts({
 
 export const layout = stylex.defineConsts({
 	// Shared by the shell, sidebars, and page toolbars to keep top controls aligned.
-	appShellInset: '6px',
+	appShellInset: spacing.s6,
 	// Space above the top bar controls inside the page card and the sidebars,
 	// so the sidebar header centers on the same line as page breadcrumbs.
-	topBarInset: spacing.sm,
+	topBarInset: spacing.s8,
 	contentColumnMaxWidth: '768px',
-	rowBleed: '8px',
+	rowBleed: spacing.s8,
 })

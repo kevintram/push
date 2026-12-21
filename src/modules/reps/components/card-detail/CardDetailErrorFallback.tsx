@@ -7,7 +7,7 @@ import { fontSizes, spacing } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
 	container: {
-		gap: spacing.md,
+		gap: spacing.s12,
 		alignItems: 'center',
 		display: 'flex',
 		flexBasis: 0,

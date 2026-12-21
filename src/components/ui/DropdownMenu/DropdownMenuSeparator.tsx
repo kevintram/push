@@ -6,8 +6,8 @@ import { spacing } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
 	separator: {
-		marginBlock: spacing.xs,
-		marginInline: `calc(${spacing.xs} * -1)`,
+		marginBlock: spacing.s4,
+		marginInline: `calc(${spacing.s4} * -1)`,
 		backgroundColor: colorsSemantic.borderSubtle,
 		blockSize: '1px',
 	},

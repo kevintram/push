@@ -55,15 +55,15 @@ const styles = stylex.create({
 		borderColor: colorsSemantic.borderSubtle,
 		borderRadius: {
 			default: 0,
-			[breakpoints.tablet]: radii.xl,
+			[breakpoints.tablet]: radii.s16,
 		},
 		borderStyle: 'solid',
 		borderWidth: 1,
 		backgroundColor: colorsSemantic.surfaceTertiary,
 	},
 	panels: {
-		padding: spacing.sm,
-		gap: spacing.sm,
+		padding: spacing.s8,
+		gap: spacing.s8,
 		display: 'flex',
 		flexBasis: 0,
 		flexDirection: 'row',
@@ -73,8 +73,8 @@ const styles = stylex.create({
 		minInlineSize: 0,
 	},
 	panelsCollapsed: {
-		paddingInline: spacing.xs,
-		paddingBlockEnd: spacing.xs,
+		paddingInline: spacing.s4,
+		paddingBlockEnd: spacing.s4,
 	},
 	// Stays mounted while the queue sidebar is closed, so a drag on its handle
 	// can open it.
@@ -93,19 +93,19 @@ const styles = stylex.create({
 	// Takes no room and cancels the panels gap, so the card keeps the row.
 	sidebarSlotClosed: {
 		inlineSize: 0,
-		marginInlineStart: `calc(-1 * ${spacing.sm})`,
+		marginInlineStart: `calc(-1 * ${spacing.s8})`,
 	},
 	// The middle of the panels gap beside the card.
 	resizeHandle: {
-		insetInlineStart: `calc(${spacing.sm} / -2)`,
+		insetInlineStart: `calc(${spacing.s8} / -2)`,
 	},
 	// Ends the 12px handle at the collapsed panels' edge. The padding is only
 	// 4px, and anything past it would scroll the workspace sideways.
 	resizeHandleClosed: {
-		insetInlineStart: `calc(${spacing.xs} - ${spacing.md} / 2)`,
+		insetInlineStart: `calc(${spacing.s4} - ${spacing.s12} / 2)`,
 	},
 	cardColumn: {
-		gap: spacing.xs,
+		gap: spacing.s4,
 		display: 'flex',
 		flexBasis: 0,
 		flexDirection: 'column',
@@ -118,15 +118,15 @@ const styles = stylex.create({
 	// the sidebar's 1px top border so their centers line up. With the sidebar
 	// closed there is nothing to align with, so the toolbar sits flush.
 	toolbarBesideSidebar: {
-		paddingBlockEnd: spacing.sm,
-		paddingBlockStart: `calc(${spacing.sm} + 1px)`,
+		paddingBlockEnd: spacing.s8,
+		paddingBlockStart: `calc(${spacing.s8} + 1px)`,
 	},
 	cardPanel: {
 		borderColor: {
 			default: colorsSemantic.borderSubtle,
 			'@media (prefers-color-scheme: dark)': baseColors.transparent,
 		},
-		borderRadius: radii['2xl'],
+		borderRadius: radii.s20,
 		borderStyle: 'solid',
 		borderWidth: 1,
 		overflow: 'hidden',

@@ -35,7 +35,7 @@ const COLLECTIONS_NAVIGATION_STORAGE_KEY = 'collectionsNavigationOpen'
 
 const styles = stylex.create({
 	container: {
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		display: 'flex',
 		flexDirection: 'column',
 		inlineSize: '100%',
@@ -82,7 +82,7 @@ const styles = stylex.create({
 	},
 	// Lets the last row scroll above the reveal pill.
 	collectionTreeWithPill: {
-		paddingBlockEnd: spacing['3xl'],
+		paddingBlockEnd: spacing.s48,
 	},
 })
 

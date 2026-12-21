@@ -23,12 +23,12 @@ const styles = stylex.create({
 	// onto the column labels' 21px line so its dots align with the labels
 	// beside it.
 	trigger: {
-		borderRadius: radii.xs,
+		borderRadius: radii.s6,
 
 		aspectRatio: 'auto',
 		blockSize: '20px',
 		inlineSize: '28px',
-		marginBlockEnd: spacing['2xs'],
+		marginBlockEnd: spacing.s2,
 	},
 })
 

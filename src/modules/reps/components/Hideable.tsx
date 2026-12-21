@@ -36,7 +36,7 @@ const styles = stylex.create({
 	// reads as covered.
 	overlay: {
 		borderColor: colorsSemantic.borderSubtle,
-		borderRadius: radii['3xl'],
+		borderRadius: radii.s24,
 		gridColumn: '1',
 		gridRow: '1',
 		blockSize: 'auto',

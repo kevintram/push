@@ -63,7 +63,7 @@ const styles = stylex.create({
 		zIndex: 1,
 		overflowY: 'auto',
 
-		borderRadius: radii.xl,
+		borderRadius: radii.s16,
 		backgroundColor: colorsSemantic.surfacePrimary,
 		boxShadow: {
 			default: 'none',

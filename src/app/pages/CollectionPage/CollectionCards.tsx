@@ -35,14 +35,14 @@ import { useCollectionSelection } from './useCollectionSelection'
 
 const styles = stylex.create({
 	groups: {
-		gap: spacing['3xl'],
+		gap: spacing.s48,
 		display: 'flex',
 		flexDirection: 'column',
 	},
 	// Room to scroll the last row clear of the action bar floating over the
 	// bottom of the page.
 	clearsActionBar: {
-		paddingBlockEnd: `calc(${buttonSizes.small} + ${spacing['4xl']})`,
+		paddingBlockEnd: `calc(${buttonSizes.small} + ${spacing.s64})`,
 	},
 })
 

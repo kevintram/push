@@ -20,7 +20,7 @@ import { Hideable } from '../Hideable'
 
 const styles = stylex.create({
 	layout: {
-		gap: spacing.lg,
+		gap: spacing.s16,
 		overflow: 'hidden',
 		display: 'flex',
 		flexBasis: 0,
@@ -41,11 +41,11 @@ const styles = stylex.create({
 		overflowY: 'auto',
 	},
 	content: {
-		gap: spacing.xl,
+		gap: spacing.s24,
 		display: 'flex',
 		flexDirection: 'column',
 		flexShrink: 1,
-		marginBlockStart: spacing.xl,
+		marginBlockStart: spacing.s24,
 		maxWidth: layout.contentColumnMaxWidth,
 		minWidth: 0,
 		width: '100%',
@@ -55,7 +55,7 @@ const styles = stylex.create({
 		fontWeight: fontWeights.bold,
 	},
 	answer: { fontSize: fontSizes.md },
-	footer: { gap: spacing.md, alignItems: 'center', display: 'flex' },
+	footer: { gap: spacing.s12, alignItems: 'center', display: 'flex' },
 })
 
 type CardOverviewProps = {

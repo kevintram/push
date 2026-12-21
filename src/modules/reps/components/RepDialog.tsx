@@ -26,6 +26,7 @@ import {
 	fontSizes,
 	fontWeights,
 	iconSizes,
+	lineHeights,
 	spacing,
 } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
@@ -44,20 +45,20 @@ const styles = stylex.create({
 		display: 'flex',
 		justifyContent: 'center',
 		paddingBlockEnd: {
-			default: `max(${spacing.sm}, env(safe-area-inset-bottom))`,
+			default: `max(${spacing.s8}, env(safe-area-inset-bottom))`,
 			[breakpoints.tablet]: '13dvh',
 		},
 		paddingBlockStart: {
-			default: `max(${spacing.sm}, env(safe-area-inset-top))`,
+			default: `max(${spacing.s8}, env(safe-area-inset-top))`,
 			[breakpoints.tablet]: '13dvh',
 		},
 		paddingInlineEnd: {
-			default: `max(${spacing.sm}, env(safe-area-inset-right))`,
-			[breakpoints.tablet]: spacing.md,
+			default: `max(${spacing.s8}, env(safe-area-inset-right))`,
+			[breakpoints.tablet]: spacing.s12,
 		},
 		paddingInlineStart: {
-			default: `max(${spacing.sm}, env(safe-area-inset-left))`,
-			[breakpoints.tablet]: spacing.md,
+			default: `max(${spacing.s8}, env(safe-area-inset-left))`,
+			[breakpoints.tablet]: spacing.s12,
 		},
 		overflowX: 'hidden',
 		overflowY: 'hidden',
@@ -71,19 +72,19 @@ const styles = stylex.create({
 	},
 	expandedViewport: {
 		paddingBlockEnd: {
-			default: `max(${spacing.sm}, env(safe-area-inset-bottom))`,
+			default: `max(${spacing.s8}, env(safe-area-inset-bottom))`,
 			[breakpoints.tablet]: '6dvh',
 		},
 		paddingBlockStart: {
-			default: `max(${spacing.sm}, env(safe-area-inset-top))`,
+			default: `max(${spacing.s8}, env(safe-area-inset-top))`,
 			[breakpoints.tablet]: '6dvh',
 		},
 	},
 	popup: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 		overflow: 'hidden',
-		paddingBlock: spacing.md,
-		paddingInline: spacing.md,
+		paddingBlock: spacing.s12,
+		paddingInline: spacing.s12,
 		backgroundColor: colorsSemantic.surfacePrimary,
 		display: 'flex',
 		flexDirection: 'column',
@@ -129,7 +130,7 @@ const styles = stylex.create({
 		},
 	},
 	header: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 		alignItems: 'center',
 		justifyContent: 'space-between',
 
@@ -138,7 +139,7 @@ const styles = stylex.create({
 		minInlineSize: 0,
 	},
 	headerActions: {
-		gap: spacing.xs,
+		gap: spacing.s4,
 		alignItems: 'center',
 		display: 'flex',
 		flexShrink: 0,
@@ -152,7 +153,7 @@ const styles = stylex.create({
 	// Unclipped, so the ratings' focus rings show; the editor below scrolls
 	// on its own.
 	body: {
-		gap: spacing.md,
+		gap: spacing.s12,
 		display: 'flex',
 		flexBasis: {
 			default: 0,
@@ -175,10 +176,10 @@ const styles = stylex.create({
 	editor: {
 		// Room for a focused field's ring, which this scroll area would
 		// otherwise clip: its 2px offset plus its 2px width.
-		margin: `calc(${spacing.xs} * -1)`,
-		padding: spacing.xs,
+		margin: `calc(${spacing.s4} * -1)`,
+		padding: spacing.s4,
 
-		gap: spacing.sm,
+		gap: spacing.s8,
 		display: 'flex',
 		flexBasis: 'auto',
 		flexDirection: 'column',
@@ -194,8 +195,8 @@ const styles = stylex.create({
 		flexShrink: 0,
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.medium,
-		lineHeight: 1.4,
-		marginBlockStart: spacing.xs,
+		lineHeight: lineHeights.body,
+		marginBlockStart: spacing.s4,
 		overflowWrap: 'anywhere',
 	},
 	notes: {
@@ -204,27 +205,27 @@ const styles = stylex.create({
 		flexShrink: 0,
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.regular,
-		lineHeight: 1.4,
+		lineHeight: lineHeights.body,
 		minBlockSize: '5rem',
 		overflowWrap: 'anywhere',
 	},
 	footer: {
 		alignItems: 'center',
-		columnGap: spacing.sm,
+		columnGap: spacing.s8,
 		display: 'flex',
 		flexShrink: 0,
 		justifyContent: 'space-between',
-		minBlockSize: spacing.xl,
+		minBlockSize: spacing.s24,
 	},
 	footerMetadata: {
 		alignItems: 'center',
-		columnGap: spacing.md,
+		columnGap: spacing.s12,
 		display: 'flex',
 		flexGrow: 1,
 		flexShrink: 1,
 		flexWrap: 'wrap',
 		minInlineSize: 0,
-		rowGap: spacing.xs,
+		rowGap: spacing.s4,
 	},
 	footerActions: {
 		flexShrink: 0,

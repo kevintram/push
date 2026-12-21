@@ -18,7 +18,7 @@ const styles = stylex.create({
 	// inset (5 of its 24 viewBox units), so the glyph lines up with the card
 	// titles. Secondary until hovered, so it doesn't compete with them.
 	trigger: {
-		marginInlineStart: `calc((${spacing.sm} + 1px + ${iconSizes.sm} * 5 / 24) * -1)`,
+		marginInlineStart: `calc((${spacing.s8} + 1px + ${iconSizes.sm} * 5 / 24) * -1)`,
 
 		color: {
 			default: colorsSemantic.textSecondary,
@@ -33,10 +33,10 @@ const styles = stylex.create({
 		verticalAlign: 'middle',
 	},
 	leadingIcon: {
-		marginInlineEnd: spacing.xs,
+		marginInlineEnd: spacing.s4,
 	},
 	trailingIcon: {
-		marginInlineStart: spacing.xs,
+		marginInlineStart: spacing.s4,
 	},
 })
 

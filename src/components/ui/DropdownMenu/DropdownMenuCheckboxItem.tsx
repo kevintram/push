@@ -9,15 +9,15 @@ import { DropdownMenuItemTrailing } from './DropdownMenuItemTrailing'
 
 const styles = stylex.create({
 	item: {
-		paddingBlock: spacing.sm,
-		paddingInlineEnd: spacing.sm,
-		paddingInlineStart: spacing['2xl'],
+		paddingBlock: spacing.s6,
+		paddingInlineEnd: spacing.s8,
+		paddingInlineStart: spacing.s32,
 
 		alignItems: 'center',
 		display: 'flex',
 		position: 'relative',
 
-		borderRadius: radii.xs,
+		borderRadius: radii.s6,
 		outline: 'none',
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,
@@ -34,14 +34,14 @@ const styles = stylex.create({
 		whiteSpace: 'nowrap',
 	},
 	innerContainer: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 		alignItems: 'center',
 		display: 'flex',
 		flexGrow: 1,
 	},
 	content: {
 		alignItems: 'center',
-		columnGap: spacing.sm,
+		columnGap: spacing.s8,
 		display: 'inline-flex',
 	},
 	disabled: {
@@ -51,7 +51,7 @@ const styles = stylex.create({
 	indicator: {
 		alignItems: 'center',
 		display: 'flex',
-		insetInlineStart: spacing.sm,
+		insetInlineStart: spacing.s8,
 		justifyContent: 'center',
 		position: 'absolute',
 	},

@@ -1,7 +1,7 @@
 import * as stylex from '@stylexjs/stylex'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { fontSizes, fontWeights } from '~/styles/tokens.stylex'
+import { fontSizes, fontWeights, lineHeights } from '~/styles/tokens.stylex'
 
 import type { SearchResultItem } from '../utils/searchResults'
 
@@ -10,7 +10,7 @@ const styles = stylex.create({
 		overflow: 'hidden',
 		fontSize: fontSizes.md,
 		fontWeight: fontWeights.medium,
-		lineHeight: 1.4,
+		lineHeight: lineHeights.body,
 		textOverflow: 'ellipsis',
 		whiteSpace: 'nowrap',
 	},
@@ -18,7 +18,7 @@ const styles = stylex.create({
 		overflow: 'hidden',
 		color: colorsSemantic.textSecondary,
 		fontSize: fontSizes.sm,
-		lineHeight: 1.4,
+		lineHeight: lineHeights.body,
 		textOverflow: 'ellipsis',
 		whiteSpace: 'nowrap',
 	},
@@ -26,7 +26,7 @@ const styles = stylex.create({
 		overflow: 'hidden',
 		color: colorsSemantic.textSecondary,
 		fontSize: fontSizes.xs,
-		lineHeight: 1.4,
+		lineHeight: lineHeights.body,
 		textOverflow: 'ellipsis',
 		whiteSpace: 'nowrap',
 	},

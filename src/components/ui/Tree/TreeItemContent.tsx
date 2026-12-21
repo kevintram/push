@@ -14,8 +14,8 @@ export interface TreeItemContentProps extends Omit<
 
 const styles = stylex.create({
 	content: {
-		borderRadius: radii.md,
-		gap: spacing.sm,
+		borderRadius: radii.s10,
+		gap: spacing.s8,
 		alignItems: 'center',
 		backgroundColor: {
 			default: 'inherit',

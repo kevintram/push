@@ -66,8 +66,8 @@ const styles = stylex.create({
 
 	cell: {
 		paddingBlock: {
-			default: spacing.sm,
-			[wide]: spacing.xs,
+			default: spacing.s8,
+			[wide]: spacing.s4,
 		},
 		paddingInline: 0,
 	},
@@ -108,7 +108,7 @@ const styles = stylex.create({
 			content: '""',
 			position: 'absolute',
 
-			borderRadius: radii.lg,
+			borderRadius: radii.s12,
 			backgroundColor: {
 				default: colorsSemantic.surfaceTransparent,
 				[stylex.when.ancestor(':hover')]:
@@ -134,19 +134,19 @@ const styles = stylex.create({
 					colorsSemantic.surfaceTransparentActive,
 			},
 			borderEndEndRadius: {
-				default: radii.lg,
+				default: radii.s12,
 				[stylex.when.ancestor(':has(+ [data-active])')]: 0,
 			},
 			borderEndStartRadius: {
-				default: radii.lg,
+				default: radii.s12,
 				[stylex.when.ancestor(':has(+ [data-active])')]: 0,
 			},
 			borderStartEndRadius: {
-				default: radii.lg,
+				default: radii.s12,
 				[stylex.when.ancestor(':is([data-active] + *)')]: 0,
 			},
 			borderStartStartRadius: {
-				default: radii.lg,
+				default: radii.s12,
 				[stylex.when.ancestor(':is([data-active] + *)')]: 0,
 			},
 		},
@@ -165,14 +165,14 @@ const styles = stylex.create({
 	// title's line.
 	details: {
 		alignItems: 'center',
-		columnGap: spacing.md,
+		columnGap: spacing.s12,
 		display: {
 			default: 'flex',
 			[wide]: 'none',
 		},
 		// Sized to its items, so they overflow the cell rather than shrink.
 		inlineSize: 'max-content',
-		marginBlockStart: spacing['2xs'],
+		marginBlockStart: spacing.s2,
 
 		fontSize: fontSizes.sm,
 		fontVariantNumeric: 'tabular-nums',
@@ -190,7 +190,7 @@ const styles = stylex.create({
 			default: 'none',
 			[wide]: 'table-cell',
 		},
-		paddingInlineStart: spacing.lg,
+		paddingInlineStart: spacing.s16,
 		whiteSpace: 'nowrap',
 
 		fontSize: fontSizes.sm,
@@ -207,12 +207,12 @@ const styles = stylex.create({
 	},
 	status: {
 		paddingInlineStart: {
-			default: spacing.sm,
-			[wide]: spacing.lg,
+			default: spacing.s8,
+			[wide]: spacing.s16,
 		},
 	},
 	menu: {
-		paddingInlineStart: spacing.xs,
+		paddingInlineStart: spacing.s4,
 	},
 	// Hugs the toggles, so the raised box leaves the rest of the cell to the row.
 	toggles: {

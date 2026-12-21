@@ -12,8 +12,8 @@ export type DropdownMenuLabelProps = Omit<
 
 const styles = stylex.create({
 	label: {
-		paddingBlock: spacing.sm,
-		paddingInlineEnd: spacing.sm,
+		paddingBlock: spacing.s6,
+		paddingInlineEnd: spacing.s8,
 		paddingInlineStart: menuVars.labelInsetStart,
 
 		fontSize: fontSizes.sm,

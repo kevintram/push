@@ -37,12 +37,12 @@ const styles = stylex.create({
 		flexShrink: 0,
 	},
 	popup: {
-		padding: spacing.xs,
+		padding: spacing.s4,
 		inlineSize: '280px',
 	},
 	account: {
-		padding: spacing.sm,
-		gap: spacing.sm,
+		padding: spacing.s8,
+		gap: spacing.s8,
 		alignItems: 'center',
 		display: 'flex',
 	},
@@ -68,7 +68,7 @@ const styles = stylex.create({
 		whiteSpace: 'nowrap',
 	},
 	separator: {
-		marginBlock: spacing.xs,
+		marginBlock: spacing.s4,
 	},
 	// As wide as the disc, so the two icons share a column.
 	signOutIcon: {
@@ -78,11 +78,11 @@ const styles = stylex.create({
 		justifyContent: 'center',
 	},
 	signOut: {
-		borderRadius: radii.xs,
+		borderRadius: radii.s6,
 		borderWidth: 0,
-		gap: spacing.sm,
-		paddingBlock: spacing.sm,
-		paddingInline: spacing.sm,
+		gap: spacing.s8,
+		paddingBlock: spacing.s6,
+		paddingInline: spacing.s8,
 		alignItems: 'center',
 		backgroundColor: {
 			default: 'transparent',

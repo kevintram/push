@@ -26,6 +26,7 @@ import {
 	breakpoints,
 	fontSizes,
 	iconSizes,
+	lineHeights,
 	spacing,
 } from '~/styles/tokens.stylex'
 
@@ -39,8 +40,8 @@ import { SearchResultGroup } from './SearchResultGroup'
 const styles = stylex.create({
 	viewport: {
 		padding: {
-			default: spacing.none,
-			[breakpoints.tablet]: spacing.lg,
+			default: spacing.s0,
+			[breakpoints.tablet]: spacing.s16,
 		},
 		placeItems: {
 			default: 'stretch',
@@ -77,12 +78,12 @@ const styles = stylex.create({
 		overflowY: 'hidden',
 	},
 	searchBar: {
-		gap: spacing.sm,
-		paddingBlock: spacing.sm,
+		gap: spacing.s8,
+		paddingBlock: spacing.s8,
 		alignItems: 'center',
 		display: 'flex',
-		paddingInlineEnd: spacing.lg,
-		paddingInlineStart: spacing.lg,
+		paddingInlineEnd: spacing.s16,
+		paddingInlineStart: spacing.s16,
 
 		borderBlockEndColor: colorsSemantic.borderSubtle,
 		borderBlockEndStyle: 'solid',
@@ -114,7 +115,7 @@ const styles = stylex.create({
 		backgroundColor: colorsSemantic.surfaceTransparent,
 		color: colorsSemantic.textPrimary,
 		fontFamily: 'inherit',
-		lineHeight: 1.4,
+		lineHeight: lineHeights.body,
 		// Suppresses the WebKit search clear button so `type='search'` looks
 		// identical to the text input it replaced. `appearance: none` on the
 		// input itself does not remove it in Chrome.
@@ -127,13 +128,13 @@ const styles = stylex.create({
 		// The grid row is the scroll container, so this needs `minBlockSize: 0`
 		// to be allowed to shrink below its content height.
 		minBlockSize: 0,
-		paddingBlockEnd: spacing.xs,
+		paddingBlockEnd: spacing.s4,
 		overflowX: 'hidden',
 		overflowY: 'auto',
 	},
 	status: {
-		paddingBlock: spacing['2xl'],
-		paddingInline: spacing.xl,
+		paddingBlock: spacing.s32,
+		paddingInline: spacing.s24,
 		alignItems: 'center',
 		color: colorsSemantic.textSecondary,
 		display: 'flex',
