@@ -3,7 +3,7 @@ import { Link, useMatchRoute, useParams } from '@tanstack/react-router'
 import {
 	CardDetail,
 	type CardTab,
-} from '~/modules/reviews/components/card-detail/CardDetail'
+} from '~/modules/reps/components/card-detail/CardDetail'
 
 /**
  * Wrapper for dealing with CardDetail navigation/routing because
@@ -17,10 +17,10 @@ export function CardPage() {
 	})
 	const matchRoute = useMatchRoute()
 	const activeTab: CardTab = matchRoute({
-		to: '/cards/$cardId/reviews',
+		to: '/cards/$cardId/reps',
 		params: { cardId },
 	})
-		? 'reviews'
+		? 'reps'
 		: 'overview'
 
 	return (
@@ -29,9 +29,7 @@ export function CardPage() {
 			activeTab={activeTab}
 			tabLinks={{
 				overview: <Link to='/cards/$cardId' params={{ cardId }} />,
-				reviews: (
-					<Link to='/cards/$cardId/reviews' params={{ cardId }} />
-				),
+				reps: <Link to='/cards/$cardId/reps' params={{ cardId }} />,
 			}}
 		/>
 	)

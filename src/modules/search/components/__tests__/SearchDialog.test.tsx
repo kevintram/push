@@ -16,7 +16,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { TooltipProvider } from '~/components/ui'
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
-import { cardQueries } from '~/modules/reviews/api/cardQueries'
+import { cardQueries } from '~/modules/reps/api/cardQueries'
 import { createTestConvexClient } from '~/testing/createTestConvexClient'
 import { createTestQueryClient } from '~/testing/createTestQueryClient'
 
@@ -55,7 +55,6 @@ const cards: Array<CardSearchResult> = Array.from(
 	{ length: 4 },
 	(_, index) => ({
 		_id: `card-${index}` as Id<'cards'>,
-		notes: '',
 		pathTitles: ['Collection 0'],
 		prompt: `Card ${index}`,
 		answer: `Answer ${index}`,

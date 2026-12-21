@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as FlaggedRouteImport } from './routes/flagged'
 import { Route as ReviewRouteRouteImport } from './routes/review/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -21,13 +20,8 @@ import { Route as ReviewDueRouteImport } from './routes/review/due'
 import { Route as CollectionCollectionIdRouteImport } from './routes/collection/$collectionId'
 import { Route as CardsCardIdRouteRouteImport } from './routes/cards/$cardId/route'
 import { Route as CardsCardIdIndexRouteImport } from './routes/cards/$cardId/index'
-import { Route as CardsCardIdReviewsRouteImport } from './routes/cards/$cardId/reviews'
+import { Route as CardsCardIdRepsRouteImport } from './routes/cards/$cardId/reps'
 
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const FlaggedRoute = FlaggedRouteImport.update({
   id: '/flagged',
   path: '/flagged',
@@ -83,9 +77,9 @@ const CardsCardIdIndexRoute = CardsCardIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => CardsCardIdRouteRoute,
 } as any)
-const CardsCardIdReviewsRoute = CardsCardIdReviewsRouteImport.update({
-  id: '/reviews',
-  path: '/reviews',
+const CardsCardIdRepsRoute = CardsCardIdRepsRouteImport.update({
+  id: '/reps',
+  path: '/reps',
   getParentRoute: () => CardsCardIdRouteRoute,
 } as any)
 
@@ -93,7 +87,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/review': typeof ReviewRouteRouteWithChildren
   '/flagged': typeof FlaggedRoute
-  '/settings': typeof SettingsRoute
   '/cards/$cardId': typeof CardsCardIdRouteRouteWithChildren
   '/collection/$collectionId': typeof CollectionCollectionIdRoute
   '/review/due': typeof ReviewDueRoute
@@ -101,20 +94,19 @@ export interface FileRoutesByFullPath {
   '/review/late': typeof ReviewLateRoute
   '/review/new': typeof ReviewNewRoute
   '/review/': typeof ReviewIndexRoute
-  '/cards/$cardId/reviews': typeof CardsCardIdReviewsRoute
+  '/cards/$cardId/reps': typeof CardsCardIdRepsRoute
   '/cards/$cardId/': typeof CardsCardIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/flagged': typeof FlaggedRoute
-  '/settings': typeof SettingsRoute
   '/collection/$collectionId': typeof CollectionCollectionIdRoute
   '/review/due': typeof ReviewDueRoute
   '/review/flagged': typeof ReviewFlaggedRoute
   '/review/late': typeof ReviewLateRoute
   '/review/new': typeof ReviewNewRoute
   '/review': typeof ReviewIndexRoute
-  '/cards/$cardId/reviews': typeof CardsCardIdReviewsRoute
+  '/cards/$cardId/reps': typeof CardsCardIdRepsRoute
   '/cards/$cardId': typeof CardsCardIdIndexRoute
 }
 export interface FileRoutesById {
@@ -122,7 +114,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/review': typeof ReviewRouteRouteWithChildren
   '/flagged': typeof FlaggedRoute
-  '/settings': typeof SettingsRoute
   '/cards/$cardId': typeof CardsCardIdRouteRouteWithChildren
   '/collection/$collectionId': typeof CollectionCollectionIdRoute
   '/review/due': typeof ReviewDueRoute
@@ -130,7 +121,7 @@ export interface FileRoutesById {
   '/review/late': typeof ReviewLateRoute
   '/review/new': typeof ReviewNewRoute
   '/review/': typeof ReviewIndexRoute
-  '/cards/$cardId/reviews': typeof CardsCardIdReviewsRoute
+  '/cards/$cardId/reps': typeof CardsCardIdRepsRoute
   '/cards/$cardId/': typeof CardsCardIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -139,7 +130,6 @@ export interface FileRouteTypes {
     | '/'
     | '/review'
     | '/flagged'
-    | '/settings'
     | '/cards/$cardId'
     | '/collection/$collectionId'
     | '/review/due'
@@ -147,27 +137,25 @@ export interface FileRouteTypes {
     | '/review/late'
     | '/review/new'
     | '/review/'
-    | '/cards/$cardId/reviews'
+    | '/cards/$cardId/reps'
     | '/cards/$cardId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/flagged'
-    | '/settings'
     | '/collection/$collectionId'
     | '/review/due'
     | '/review/flagged'
     | '/review/late'
     | '/review/new'
     | '/review'
-    | '/cards/$cardId/reviews'
+    | '/cards/$cardId/reps'
     | '/cards/$cardId'
   id:
     | '__root__'
     | '/'
     | '/review'
     | '/flagged'
-    | '/settings'
     | '/cards/$cardId'
     | '/collection/$collectionId'
     | '/review/due'
@@ -175,7 +163,7 @@ export interface FileRouteTypes {
     | '/review/late'
     | '/review/new'
     | '/review/'
-    | '/cards/$cardId/reviews'
+    | '/cards/$cardId/reps'
     | '/cards/$cardId/'
   fileRoutesById: FileRoutesById
 }
@@ -183,20 +171,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ReviewRouteRoute: typeof ReviewRouteRouteWithChildren
   FlaggedRoute: typeof FlaggedRoute
-  SettingsRoute: typeof SettingsRoute
   CardsCardIdRouteRoute: typeof CardsCardIdRouteRouteWithChildren
   CollectionCollectionIdRoute: typeof CollectionCollectionIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/flagged': {
       id: '/flagged'
       path: '/flagged'
@@ -274,11 +254,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CardsCardIdIndexRouteImport
       parentRoute: typeof CardsCardIdRouteRoute
     }
-    '/cards/$cardId/reviews': {
-      id: '/cards/$cardId/reviews'
-      path: '/reviews'
-      fullPath: '/cards/$cardId/reviews'
-      preLoaderRoute: typeof CardsCardIdReviewsRouteImport
+    '/cards/$cardId/reps': {
+      id: '/cards/$cardId/reps'
+      path: '/reps'
+      fullPath: '/cards/$cardId/reps'
+      preLoaderRoute: typeof CardsCardIdRepsRouteImport
       parentRoute: typeof CardsCardIdRouteRoute
     }
   }
@@ -305,12 +285,12 @@ const ReviewRouteRouteWithChildren = ReviewRouteRoute._addFileChildren(
 )
 
 interface CardsCardIdRouteRouteChildren {
-  CardsCardIdReviewsRoute: typeof CardsCardIdReviewsRoute
+  CardsCardIdRepsRoute: typeof CardsCardIdRepsRoute
   CardsCardIdIndexRoute: typeof CardsCardIdIndexRoute
 }
 
 const CardsCardIdRouteRouteChildren: CardsCardIdRouteRouteChildren = {
-  CardsCardIdReviewsRoute: CardsCardIdReviewsRoute,
+  CardsCardIdRepsRoute: CardsCardIdRepsRoute,
   CardsCardIdIndexRoute: CardsCardIdIndexRoute,
 }
 
@@ -321,7 +301,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ReviewRouteRoute: ReviewRouteRouteWithChildren,
   FlaggedRoute: FlaggedRoute,
-  SettingsRoute: SettingsRoute,
   CardsCardIdRouteRoute: CardsCardIdRouteRouteWithChildren,
   CollectionCollectionIdRoute: CollectionCollectionIdRoute,
 }

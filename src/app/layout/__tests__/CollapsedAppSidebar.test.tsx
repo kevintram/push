@@ -6,9 +6,9 @@ import type { ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { TooltipProvider } from '~/components/ui'
-import { cardQueries } from '~/modules/reviews/api/cardQueries'
-import { dueQueries } from '~/modules/reviews/api/dueQueries'
-import { HideModeProvider } from '~/modules/reviews/hide-mode/HideModeProvider'
+import { cardQueries } from '~/modules/reps/api/cardQueries'
+import { dueQueries } from '~/modules/reps/api/dueQueries'
+import { HideModeProvider } from '~/modules/reps/hide-mode/HideModeProvider'
 import { createTestQueryClient } from '~/testing/createTestQueryClient'
 import { todayIso } from '~/utils/date'
 
@@ -31,7 +31,7 @@ vi.mock('@tanstack/react-router', async importOriginal => ({
 	),
 }))
 
-vi.mock('~/modules/reviews/components/HideModeButton', () => ({
+vi.mock('~/modules/reps/components/HideModeButton', () => ({
 	HideModeButton: () => <button aria-label='Hide mode' type='button' />,
 }))
 
@@ -44,6 +44,10 @@ vi.mock(
 
 vi.mock('~/modules/search/components/SearchDialog', () => ({
 	SearchDialog: () => <button aria-label='Search' type='button' />,
+}))
+
+vi.mock('../ProfilePopover', () => ({
+	ProfilePopover: () => <button aria-label='Profile' type='button' />,
 }))
 
 describe('CollapsedAppSidebar', () => {
@@ -103,7 +107,7 @@ describe('CollapsedAppSidebar', () => {
 		const late = screen.getByRole('link', { name: 'Late' })
 		const flagged = screen.getByRole('link', { name: 'Flagged' })
 		const collections = screen.getByRole('button', { name: 'Collections' })
-		const settings = screen.getByRole('link', { name: 'Settings' })
+		const profile = screen.getByRole('button', { name: 'Profile' })
 
 		expect(toggle).toBeEnabled()
 		expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -124,14 +128,12 @@ describe('CollapsedAppSidebar', () => {
 		expect(newLink).toHaveAttribute('href', '/review/new')
 		expect(late).toHaveAttribute('href', '/review/late')
 		expect(flagged).toHaveAttribute('href', '/review/flagged')
-		expect(settings).toHaveAttribute('href', '/settings')
-		expect(settings).toHaveAttribute('data-exact', 'true')
 		expect(
 			flagged.compareDocumentPosition(collections) &
 				Node.DOCUMENT_POSITION_FOLLOWING,
 		).toBeTruthy()
 		expect(
-			collections.compareDocumentPosition(settings) &
+			collections.compareDocumentPosition(profile) &
 				Node.DOCUMENT_POSITION_FOLLOWING,
 		).toBeTruthy()
 	})

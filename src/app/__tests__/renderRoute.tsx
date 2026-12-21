@@ -12,11 +12,11 @@ import { ConvexProvider } from 'convex/react'
 import { routeTree } from '~/app/routeTree.gen'
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
 import { sectionQueries } from '~/modules/collections/api/sectionQueries'
-import { cardQueries } from '~/modules/reviews/api/cardQueries'
-import { dueQueries } from '~/modules/reviews/api/dueQueries'
-import { reviewQueries } from '~/modules/reviews/api/reviewQueries'
-import { HideModeProvider } from '~/modules/reviews/hide-mode/HideModeProvider'
-import type { Review } from '~/modules/reviews/types/review.types'
+import { cardQueries } from '~/modules/reps/api/cardQueries'
+import { dueQueries } from '~/modules/reps/api/dueQueries'
+import { repQueries } from '~/modules/reps/api/repQueries'
+import { HideModeProvider } from '~/modules/reps/hide-mode/HideModeProvider'
+import type { Rep } from '~/modules/reps/types/rep.types'
 import { createTestConvexClient } from '~/testing/createTestConvexClient'
 import { createTestQueryClient } from '~/testing/createTestQueryClient'
 import { todayIso } from '~/utils/date'
@@ -46,15 +46,14 @@ export const card: Card = {
 	ownerId: 'user-1',
 	prompt: 'What problem do generics solve?',
 	answer: 'They preserve type safety across reusable code.',
-	notes: '',
 	state: 'LEARNING',
-	lastReview: undefined,
+	lastRep: undefined,
 	searchText:
 		'What problem do generics solve?\nThey preserve type safety across reusable code.',
 }
 
-export const review: Review = {
-	_id: 'review-1' as Id<'reviews'>,
+export const review: Rep = {
+	_id: 'review-1' as Id<'reps'>,
 	_creationTime: 0,
 	cardId,
 	ownerId: 'user-1',
@@ -160,24 +159,16 @@ export function renderRoute(
 	// The review queue fetches each card it lands on by id.
 	for (const card of newCards) {
 		queryClient.setQueryData(cardQueries.detail(card._id).queryKey, card)
-		queryClient.setQueryData(
-			reviewQueries.listByCard(card._id).queryKey,
-			[],
-		)
+		queryClient.setQueryData(repQueries.listByCard(card._id).queryKey, [])
 	}
 	for (const card of flaggedCards) {
 		queryClient.setQueryData(cardQueries.detail(card._id).queryKey, card)
-		queryClient.setQueryData(
-			reviewQueries.listByCard(card._id).queryKey,
-			[],
-		)
+		queryClient.setQueryData(repQueries.listByCard(card._id).queryKey, [])
 	}
 	if (!missingCard) {
 		queryClient.setQueryData(cardQueries.detail(cardId).queryKey, card)
 	}
-	queryClient.setQueryData(reviewQueries.listByCard(cardId).queryKey, [
-		review,
-	])
+	queryClient.setQueryData(repQueries.listByCard(cardId).queryKey, [review])
 	const convexClient = createTestConvexClient()
 
 	const router = createRouter({

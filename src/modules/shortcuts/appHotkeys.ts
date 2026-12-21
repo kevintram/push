@@ -5,7 +5,7 @@ export const HOTKEY_GROUPS = [
 	'General',
 	'Go to',
 	'Card',
-	'Review composer',
+	'Rep composer',
 	'Rating',
 	'Review queue',
 	'Collection',
@@ -30,7 +30,7 @@ export const appHotkeys = defineAppHotkeys({
 	},
 	toggleHideMode: {
 		hotkey: 'Shift+R',
-		meta: { name: 'Hide or show answers and notes', group: 'General' },
+		meta: { name: 'Hide or show answers', group: 'General' },
 	},
 	openShortcuts: {
 		hotkey: 'Mod+/',
@@ -53,10 +53,10 @@ export const appHotkeys = defineAppHotkeys({
 		meta: { name: 'Flagged', group: 'Go to' },
 	},
 
-	newReview: { hotkey: 'C', meta: { name: 'New review', group: 'Card' } },
+	newRep: { hotkey: 'C', meta: { name: 'New rep', group: 'Card' } },
 	openDatePicker: {
 		hotkey: 'S',
-		meta: { name: 'Change review date', group: 'Card' },
+		meta: { name: 'Change rep date', group: 'Card' },
 	},
 	rateMiss: { hotkey: '1', meta: { name: 'Miss', group: 'Rating' } },
 	rateHard: { hotkey: '2', meta: { name: 'Hard', group: 'Rating' } },
@@ -64,7 +64,7 @@ export const appHotkeys = defineAppHotkeys({
 	rateEasy: { hotkey: '4', meta: { name: 'Easy', group: 'Rating' } },
 	reveal: {
 		hotkey: 'R',
-		meta: { name: 'Reveal answer, then notes', group: 'Card' },
+		meta: { name: 'Reveal answer', group: 'Card' },
 	},
 	toggleFlag: {
 		hotkey: 'F',
@@ -83,22 +83,22 @@ export const appHotkeys = defineAppHotkeys({
 		hotkey: '1',
 		meta: { name: 'Show Overview', group: 'Card' },
 	},
-	showReviews: {
+	showReps: {
 		hotkey: '2',
-		meta: { name: 'Show Reviews', group: 'Card' },
+		meta: { name: 'Show Reps', group: 'Card' },
 	},
 	toggleDetails: {
 		hotkey: 'D',
 		meta: { name: 'Show or hide details', group: 'Card' },
 	},
 
-	createReview: {
+	createRep: {
 		hotkey: 'Mod+Enter',
-		meta: { name: 'Create review', group: 'Review composer' },
+		meta: { name: 'Create rep', group: 'Rep composer' },
 	},
 	minimizeComposer: {
 		hotkey: 'Escape',
-		meta: { name: 'Minimize', group: 'Review composer' },
+		meta: { name: 'Minimize', group: 'Rep composer' },
 	},
 
 	nextCard: {

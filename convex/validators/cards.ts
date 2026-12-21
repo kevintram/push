@@ -1,6 +1,6 @@
 import { type Infer, v } from 'convex/values'
 
-import { rating } from './reviewRatings'
+import { rating } from './repRatings'
 
 export const learningState = v.union(
 	v.literal('LEARNING'),
@@ -21,7 +21,6 @@ export const cardBase = v.object({
 	ownerId: v.string(),
 	prompt: v.string(),
 	answer: v.string(),
-	notes: v.string(),
 	flaggedAt: v.optional(v.number()), // epoch ms; absent when unflagged
 	retiredAt: v.optional(v.number()), // epoch ms; absent when active
 	stability: v.optional(v.number()),
@@ -29,7 +28,25 @@ export const cardBase = v.object({
 	state: learningState,
 	step: v.optional(v.number()),
 	dueDate: v.optional(v.string()),
-	// Only the last completed review is stored here, so rating is non-null.
+	// Only the last completed rep is stored here, so rating is non-null.
+	lastRep: v.optional(
+		v.object({
+			date: v.string(),
+			rating,
+			id: v.id('reps'),
+		}),
+	),
+	// Derived from `prompt` and `answer`. Server-owned:
+	// never settable by a client, always recomputed alongside its sources.
+	searchText: v.string(),
+})
+
+// Stored shape while `migrations.dropCardNotes` unsets legacy card `notes` and
+// `migrations.migrateReviewsToReps` moves `lastReview` to `lastRep` across
+// deployments. Once every deployment has run them, narrow `cards` back to
+// `cardBase`.
+export const cardDocument = cardBase.extend({
+	notes: v.optional(v.string()),
 	lastReview: v.optional(
 		v.object({
 			date: v.string(),
@@ -37,9 +54,6 @@ export const cardBase = v.object({
 			id: v.id('reviews'),
 		}),
 	),
-	// Derived from `prompt`, `answer`, and `notes`. Server-owned:
-	// never settable by a client, always recomputed alongside its sources.
-	searchText: v.string(),
 })
 
 export const cardRead = cardBase.extend({
@@ -61,7 +75,7 @@ export const cardCreate = v.object({
 			'state',
 			'step',
 			'dueDate',
-			'lastReview',
+			'lastRep',
 			'searchText', // omit because derived by server
 		)
 		.partial().fields,
@@ -86,7 +100,7 @@ export const cardPatch = cardBase
 		'state',
 		'step',
 		'dueDate',
-		'lastReview',
+		'lastRep',
 		'searchText', // omit because derived by server
 	)
 	.extend({
@@ -127,7 +141,6 @@ export const cardSearchResult = v.object({
 	_id: v.id('cards'),
 	prompt: v.string(),
 	answer: v.string(),
-	notes: v.string(),
 	pathTitles: v.array(v.string()), // the titles of the card's collection path
 })
 

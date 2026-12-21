@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import { Link } from '@tanstack/react-router'
-import { PanelLeft, Settings } from 'lucide-react'
+import { PanelLeft } from 'lucide-react'
 import type { Ref } from 'react'
 
 import { SidebarItem } from '~/components/sidebar'
@@ -10,15 +10,16 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from '~/components/ui'
-import { HideModeButton } from '~/modules/reviews/components/HideModeButton'
-import { useReviewQueueCounts } from '~/modules/reviews/hooks/useReviewQueueCounts'
-import { REVIEW_LINKS } from '~/modules/reviews/reviewLinks'
+import { HideModeButton } from '~/modules/reps/components/HideModeButton'
+import { useReviewQueueCounts } from '~/modules/reps/hooks/useReviewQueueCounts'
+import { REVIEW_LINKS } from '~/modules/reps/reviewLinks'
 import { SearchDialog } from '~/modules/search/components/SearchDialog'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
 import { layout, spacing } from '~/styles/tokens.stylex'
 
 import { CollectionsRailPopover } from './CollectionsRailPopover'
+import { ProfilePopover } from './ProfilePopover'
 
 const styles = stylex.create({
 	// Matches the gap AppShell leaves around the page surface.
@@ -127,24 +128,7 @@ export function CollapsedAppSidebar({
 			<CollectionsRailPopover />
 
 			<div aria-hidden='true' {...stylex.props(styles.spacer)} />
-			<Tooltip>
-				<TooltipTrigger
-					render={
-						<SidebarItem
-							aria-label='Settings'
-							icon={Settings}
-							iconOnly
-							render={
-								<Link
-									activeOptions={{ exact: true }}
-									to='/settings'
-								/>
-							}
-						/>
-					}
-				/>
-				<TooltipContent side='right'>Settings</TooltipContent>
-			</Tooltip>
+			<ProfilePopover collapsed />
 		</div>
 	)
 }

@@ -6,7 +6,7 @@ import { ConvexReactClient } from 'convex/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { dueQueries } from '~/modules/reviews/api/dueQueries'
+import { dueQueries } from '~/modules/reps/api/dueQueries'
 import { todayIso } from '~/utils/date'
 
 import {
@@ -327,11 +327,12 @@ describe('v2 app setup', () => {
 		}
 		renderRoute('/review/new', { newCards: [card, secondCard] })
 
-		await user.click(await screen.findByRole('tab', { name: 'Reviews' }))
+		await user.click(await screen.findByRole('tab', { name: 'Reps' }))
 		await waitFor(() =>
-			expect(
-				screen.getByRole('tab', { name: 'Reviews' }),
-			).toHaveAttribute('aria-selected', 'true'),
+			expect(screen.getByRole('tab', { name: 'Reps' })).toHaveAttribute(
+				'aria-selected',
+				'true',
+			),
 		)
 
 		await user.click(screen.getByRole('button', { name: 'Next card' }))
@@ -400,7 +401,7 @@ describe('v2 app setup', () => {
 		}
 		renderRoute('/review/new', { newCards: [card, secondCard] })
 
-		const reviewsTab = await screen.findByRole('tab', { name: 'Reviews' })
+		const reviewsTab = await screen.findByRole('tab', { name: 'Reps' })
 		await user.click(reviewsTab)
 		await user.keyboard('{ArrowLeft}')
 
@@ -427,13 +428,13 @@ describe('v2 app setup', () => {
 
 		await user.click(
 			await screen.findByRole('button', {
-				name: 'Expand review composer',
+				name: 'Expand rep composer',
 			}),
 		)
-		const dialog = screen.getByRole('dialog', { name: 'New review' })
+		const dialog = screen.getByRole('dialog', { name: 'New rep' })
 		// The dialog focuses its description, and text fields already keep J.
 		within(dialog)
-			.getByRole('button', { name: 'Minimize review composer' })
+			.getByRole('button', { name: 'Minimize rep composer' })
 			.focus()
 		await user.keyboard('j')
 		expect(
@@ -552,33 +553,19 @@ describe('v2 app setup', () => {
 		).not.toBeInTheDocument()
 	})
 
-	it.each([
-		['/review/flagged', 'Flagged'],
-		['/settings', 'Settings'],
-	])('renders the %s route', async (path, heading) => {
-		renderRoute(path)
+	it('renders the /review/flagged route', async () => {
+		renderRoute('/review/flagged')
 
 		expect(
-			await screen.findByRole('heading', { name: heading }),
+			await screen.findByRole('heading', { name: 'Flagged' }),
 		).toBeInTheDocument()
 	})
 
-	it('puts account settings on the settings route', async () => {
-		renderRoute('/settings')
-
-		expect(
-			await screen.findByRole('heading', { name: 'Account' }),
-		).toBeInTheDocument()
-		expect(
-			screen.getByRole('button', { name: 'Sign out' }),
-		).toBeInTheDocument()
-	})
-
-	it('toggles the sidebar presentation on the settings route', async () => {
+	it('toggles the sidebar presentation and opens the profile popover', async () => {
 		const user = userEvent.setup()
-		renderRoute('/settings')
+		renderRoute('/review/flagged')
 
-		await screen.findByRole('heading', { name: 'Account' })
+		await screen.findByRole('heading', { name: 'Flagged' })
 		const primaryNavigation = screen.getByRole('navigation', {
 			name: 'primary',
 		})
@@ -595,7 +582,7 @@ describe('v2 app setup', () => {
 			within(primaryNavigation).getByRole('link', { name: 'Flagged' }),
 		).toBeInTheDocument()
 		expect(
-			within(primaryNavigation).getByRole('link', { name: 'Settings' }),
+			within(primaryNavigation).getByRole('button', { name: 'Profile' }),
 		).toBeInTheDocument()
 		expect(
 			within(primaryNavigation).queryByText('Collections'),
@@ -632,9 +619,9 @@ describe('v2 app setup', () => {
 	})
 
 	it('groups hide mode immediately before search in the sidebar header', async () => {
-		renderRoute('/settings')
+		renderRoute('/review/flagged')
 
-		await screen.findByRole('heading', { name: 'Account' })
+		await screen.findByRole('heading', { name: 'Flagged' })
 		const primaryNavigation = screen.getByRole('navigation', {
 			name: 'primary',
 		})
@@ -651,9 +638,9 @@ describe('v2 app setup', () => {
 
 	it('opens search over the current page without navigating away', async () => {
 		const user = userEvent.setup()
-		renderRoute('/settings')
+		renderRoute('/review/flagged')
 
-		await screen.findByRole('heading', { name: 'Account' })
+		await screen.findByRole('heading', { name: 'Flagged' })
 		await user.click(screen.getByRole('button', { name: 'Search' }))
 
 		expect(
@@ -661,18 +648,18 @@ describe('v2 app setup', () => {
 				name: 'Search collections and cards',
 			}),
 		).toBeInTheDocument()
-		// The settings page stays mounted behind the modal, so it is only
+		// The page stays mounted behind the modal, so it is only
 		// hidden from the accessibility tree rather than unmounted.
 		expect(
-			screen.getByRole('heading', { hidden: true, name: 'Account' }),
+			screen.getByRole('heading', { hidden: true, name: 'Flagged' }),
 		).toBeInTheDocument()
 	})
 
 	it('opens search with the primary-modifier K shortcut', async () => {
 		const user = userEvent.setup()
-		renderRoute('/settings')
+		renderRoute('/review/flagged')
 
-		await screen.findByRole('heading', { name: 'Account' })
+		await screen.findByRole('heading', { name: 'Flagged' })
 		await user.keyboard('{Control>}k{/Control}')
 
 		expect(
@@ -681,11 +668,11 @@ describe('v2 app setup', () => {
 			}),
 		).toBeInTheDocument()
 		expect(
-			screen.getByRole('heading', { hidden: true, name: 'Account' }),
+			screen.getByRole('heading', { hidden: true, name: 'Flagged' }),
 		).toBeInTheDocument()
 	})
 
-	it.each(['/library', '/collection'])(
+	it.each(['/library', '/collection', '/settings'])(
 		'renders the not found route at %s',
 		async path => {
 			renderRoute(path)
@@ -983,7 +970,7 @@ describe('v2 app setup', () => {
 
 			// Focus on another control, like the sidebar link that opened the
 			// page, moves to the selected item.
-			screen.getByRole('link', { name: 'Settings' }).focus()
+			screen.getByRole('link', { name: 'Due' }).focus()
 			await user.keyboard('{ArrowDown}')
 			expect(first).toHaveFocus()
 			expect(screen.getByRole('toolbar')).toHaveTextContent('1 card')
@@ -1009,7 +996,7 @@ describe('v2 app setup', () => {
 			await user.keyboard('{Control>}a{/Control}')
 			expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
 
-			screen.getByRole('link', { name: 'Settings' }).focus()
+			screen.getByRole('link', { name: 'Due' }).focus()
 			await user.keyboard('{Control>}a{/Control}')
 			expect(screen.getByRole('toolbar')).toHaveTextContent(
 				'1 section, 2 cards',
@@ -1154,7 +1141,7 @@ describe('v2 app setup', () => {
 	})
 
 	it('renders review history under the standalone card route', async () => {
-		const { router } = renderRoute(`/cards/${cardId}/reviews`)
+		const { router } = renderRoute(`/cards/${cardId}/reps`)
 
 		expect(
 			await screen.findAllByText('Correctly described generics.'),
@@ -1166,19 +1153,19 @@ describe('v2 app setup', () => {
 			within(sidebar).getByRole('region', { name: 'Properties' }),
 		).toBeInTheDocument()
 		expect(
-			within(sidebar).queryByRole('region', { name: 'Reviews' }),
+			within(sidebar).queryByRole('region', { name: 'Reps' }),
 		).not.toBeInTheDocument()
 		expect(
-			screen.queryByRole('form', { name: 'Add review' }),
+			screen.queryByRole('form', { name: 'Add rep' }),
 		).not.toBeInTheDocument()
 		expect(
-			screen.getByRole('button', { name: 'New review' }),
+			screen.getByRole('button', { name: 'New rep' }),
 		).toBeInTheDocument()
-		expect(screen.getByRole('tab', { name: 'Reviews' })).toHaveAttribute(
+		expect(screen.getByRole('tab', { name: 'Reps' })).toHaveAttribute(
 			'aria-selected',
 			'true',
 		)
-		expect(router.state.location.pathname).toBe(`/cards/${cardId}/reviews`)
+		expect(router.state.location.pathname).toBe(`/cards/${cardId}/reps`)
 	})
 
 	it('renders history in the Overview sidebar and docks the composer', async () => {
@@ -1191,31 +1178,31 @@ describe('v2 app setup', () => {
 			within(sidebar).getByRole('region', { name: 'Properties' }),
 		).toBeInTheDocument()
 		expect(
-			within(sidebar).queryByRole('form', { name: 'Add review' }),
+			within(sidebar).queryByRole('form', { name: 'Add rep' }),
 		).not.toBeInTheDocument()
 		expect(
-			screen.getByRole('button', { name: 'New review' }),
+			screen.getByRole('button', { name: 'New rep' }),
 		).toBeInTheDocument()
 		expect(
-			within(sidebar).getByRole('region', { name: 'Reviews' }),
+			within(sidebar).getByRole('region', { name: 'Reps' }),
 		).toBeInTheDocument()
 	})
 
 	it('updates the standalone URL when changing card tabs', async () => {
 		const user = userEvent.setup()
 		const { router } = renderRoute(`/cards/${cardId}`)
-		const reviewsTab = await screen.findByRole('tab', { name: 'Reviews' })
+		const reviewsTab = await screen.findByRole('tab', { name: 'Reps' })
 
 		expect(reviewsTab.tagName).toBe('A')
-		expect(reviewsTab).toHaveAttribute('href', `/cards/${cardId}/reviews`)
+		expect(reviewsTab).toHaveAttribute('href', `/cards/${cardId}/reps`)
 		await user.click(reviewsTab)
 
 		await waitFor(() =>
 			expect(router.state.location.pathname).toBe(
-				`/cards/${cardId}/reviews`,
+				`/cards/${cardId}/reps`,
 			),
 		)
-		expect(screen.getByRole('tab', { name: 'Reviews' })).toHaveAttribute(
+		expect(screen.getByRole('tab', { name: 'Reps' })).toHaveAttribute(
 			'aria-selected',
 			'true',
 		)

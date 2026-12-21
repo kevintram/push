@@ -2,6 +2,7 @@ import { assertIsoDate } from '../../shared/date'
 import { type QueryCtx } from '../_generated/server'
 import { type Card } from '../validators/cards'
 import { type DueFilters } from '../validators/due'
+import * as Cards from './cards'
 
 export type { DueDateRange, DueFilters } from '../validators/due'
 
@@ -44,7 +45,7 @@ export async function list(
 	}
 
 	// TODO(2): stop using unbounded `collect()`?
-	return await ctx.db
+	const cards = await ctx.db
 		.query('cards')
 		.withIndex('by_ownerId_retiredAt_dueDate', q => {
 			// A retired card is out of the queue entirely, and the index
@@ -75,4 +76,6 @@ export async function list(
 		// order is newest due date first, then newest card first.
 		.order('desc')
 		.collect()
+
+	return cards.map(Cards.toCard)
 }

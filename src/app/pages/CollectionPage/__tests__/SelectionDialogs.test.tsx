@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { Collection } from '~/modules/collections/types/collection.types'
-import type { Card } from '~/modules/reviews/types/review.types'
+import type { Card } from '~/modules/reps/types/rep.types'
 
 import { selectionContents } from '../selectionContents'
 import { SelectionDialogs } from '../SelectionDialogs'
@@ -114,7 +114,7 @@ describe('SelectionDialogs', () => {
 			name: 'Delete 1 section and 2 cards?',
 		})
 		expect(dialog).toHaveTextContent(
-			'This section, all 2 cards, and their reviews will be permanently deleted.',
+			'This section, all 2 cards, and their reps will be permanently deleted.',
 		)
 		expect(within(dialog).getByText('permanently').tagName).toBe('STRONG')
 		const warning = within(dialog).getByText("You can't undo this action.")

@@ -4,7 +4,7 @@ import { Copy } from 'lucide-react'
 import { useRef } from 'react'
 
 import { toast } from '~/components/ui/Toast'
-import { useHideMode } from '~/modules/reviews/hide-mode/useHideMode'
+import { useHideMode } from '~/modules/reps/hide-mode/useHideMode'
 
 const styles = stylex.create({
 	layout: {

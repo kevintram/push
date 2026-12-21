@@ -14,8 +14,8 @@ import {
 	cardQueries,
 	useCreateCard,
 	useMoveCards,
-} from '~/modules/reviews/api/cardQueries'
-import { focusPromptWhenOpened } from '~/modules/reviews/utils/newCardFocus'
+} from '~/modules/reps/api/cardQueries'
+import { focusPromptWhenOpened } from '~/modules/reps/utils/newCardFocus'
 import { buttonSizes, spacing } from '~/styles/tokens.stylex'
 
 import { CardGroup } from './CardGroup'

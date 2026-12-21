@@ -1,19 +1,21 @@
 import * as stylex from '@stylexjs/stylex'
 import { Link } from '@tanstack/react-router'
-import { PanelLeft, Settings } from 'lucide-react'
+import { PanelLeft } from 'lucide-react'
 import type { Ref } from 'react'
 
 import { SidebarItem } from '~/components/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui'
 import { CollectionsNavigation } from '~/modules/collections/components/collections-navigation/CollectionsNavigation'
 import { collectionsNavigationVars } from '~/modules/collections/components/collections-navigation/collectionsNavigation.stylex'
-import { HideModeButton } from '~/modules/reviews/components/HideModeButton'
-import { ReviewNavigation } from '~/modules/reviews/components/review-navigation/ReviewNavigation'
+import { HideModeButton } from '~/modules/reps/components/HideModeButton'
+import { ReviewNavigation } from '~/modules/reps/components/review-navigation/ReviewNavigation'
 import { SearchDialog } from '~/modules/search/components/SearchDialog'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { fontSizes, fontWeights, layout, spacing } from '~/styles/tokens.stylex'
+
+import { ProfilePopover } from './ProfilePopover'
 
 const styles = stylex.create({
 	// Matches the gap AppShell leaves around the page surface.
@@ -108,12 +110,7 @@ export function ExpandedAppSidebar({
 			<div {...stylex.props(styles.collections)}>
 				<CollectionsNavigation />
 			</div>
-			<SidebarItem
-				icon={Settings}
-				render={<Link activeOptions={{ exact: true }} to='/settings' />}
-			>
-				Settings
-			</SidebarItem>
+			<ProfilePopover />
 		</div>
 	)
 }

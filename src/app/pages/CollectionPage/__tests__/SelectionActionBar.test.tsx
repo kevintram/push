@@ -8,7 +8,7 @@ import { Archive, Flag } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { cardStatusStyles } from '~/modules/reviews/components/cardStatusStyles'
+import { cardStatusStyles } from '~/modules/reps/components/cardStatusStyles'
 import { toastTitleText } from '~/testing/toastTitleText'
 
 import { SelectionActionBar } from '../SelectionActionBar'
@@ -17,7 +17,7 @@ const updateMutate = vi.fn()
 const convertMutate = vi.fn()
 const deleteItemsMutate = vi.fn()
 
-vi.mock('~/modules/reviews/api/cardQueries', () => ({
+vi.mock('~/modules/reps/api/cardQueries', () => ({
 	useUpdateCards: () => ({ mutate: updateMutate, isPending: false }),
 	useDeleteCards: () => ({ mutate: vi.fn(), isPending: false }),
 }))
@@ -302,7 +302,7 @@ describe('SelectionActionBar', () => {
 			name: 'Delete 1 section and 2 cards?',
 		})
 		expect(dialog).toHaveTextContent(
-			'This section, all 2 cards, and their reviews will be permanently deleted.',
+			'This section, all 2 cards, and their reps will be permanently deleted.',
 		)
 		expect(deleteItemsMutate).not.toHaveBeenCalled()
 		await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
