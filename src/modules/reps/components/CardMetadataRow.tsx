@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
+import { useRef } from 'react'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { buttonSizes, fontSizes, spacing } from '~/styles/tokens.stylex'
@@ -8,7 +9,7 @@ import type { Card, CardSrsState } from '../types/rep.types'
 import { CardDueDate } from './CardDueDate'
 import { CardMenu } from './CardMenu'
 import { CardStatusToggles } from './CardStatusToggles'
-import { RepCount } from './RepCount'
+import { RepsPopover } from './RepsPopover'
 import { StrengthSignal } from './StrengthSignal'
 
 const styles = stylex.create({
@@ -25,7 +26,7 @@ const styles = stylex.create({
 	},
 	end: {
 		alignItems: 'center',
-		columnGap: spacing.s12,
+		columnGap: spacing.s8,
 		display: 'flex',
 	},
 	controls: {
@@ -48,11 +49,12 @@ type CardMetadataRowProps = {
 
 /** A card's due date, strength, rep count, and actions on one line. */
 export function CardMetadataRow({ card, srs, today }: CardMetadataRowProps) {
+	const rowRef = useRef<HTMLDivElement>(null)
 	const isNew = srs.lastRepAt === null
 	const isRetired = card.retiredAt !== undefined
 
 	return (
-		<div {...stylex.props(styles.row)}>
+		<div ref={rowRef} {...stylex.props(styles.row)}>
 			{isNew && !isRetired ? (
 				<span>New</span>
 			) : (
@@ -67,7 +69,7 @@ export function CardMetadataRow({ card, srs, today }: CardMetadataRowProps) {
 				{srs.stability !== null ? (
 					<StrengthSignal stability={srs.stability} />
 				) : null}
-				<RepCount count={card.repCount} />
+				<RepsPopover card={card} today={today} anchor={rowRef} />
 				<div {...stylex.props(styles.controls)}>
 					<CardStatusToggles card={card} size='micro' />
 					<CardMenu card={card} triggerXstyle={styles.menuTrigger} />
