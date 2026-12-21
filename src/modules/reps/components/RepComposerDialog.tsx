@@ -68,7 +68,7 @@ export function RepComposerDialog({
 					titleId={titleId}
 				/>
 				<div {...stylex.props(styles.body)}>
-					<RepComposer autoFocus='description' hotkeyTarget={popup} />
+					<RepComposer autoFocus='guess' hotkeyTarget={popup} />
 				</div>
 				{children}
 			</DialogContent>

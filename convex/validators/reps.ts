@@ -12,13 +12,13 @@ export const repBase = v.object({
 	// calendar day it happened on.
 	rating,
 	date: v.string(), // YYYY-MM-DD
-	// Optional so this deployment still accepts reps written once `guess`
-	// replaces them. Reads default them to empty.
+	// What the user guessed before rating. Optional until every deployment has
+	// run `migrations.backfillRepGuesses`; reads default it to empty.
+	guess: v.optional(v.string()),
+	// Replaced by `guess`. Nothing reads or writes them, but stored reps still
+	// have them.
 	description: v.optional(v.string()),
 	notes: v.optional(v.string()),
-	// Replaces `description` and `notes`. Optional until every deployment has
-	// run `migrations.backfillRepGuesses`.
-	guess: v.optional(v.string()),
 	stabilityBefore: v.optional(v.number()),
 	difficultyBefore: v.optional(v.number()),
 	stateBefore: v.optional(learningState),
@@ -31,24 +31,19 @@ export const repBase = v.object({
 	dueDateAfter: v.optional(v.string()),
 })
 
-export const repRead = repBase.extend({
-	description: v.string(),
-	notes: v.string(),
+export const repRead = repBase.omit('description', 'notes').extend({
+	guess: v.string(),
 	_id: v.id('reps'),
 	_creationTime: v.number(),
 })
 
-// The text fields start empty when omitted. `ownerId` comes from the caller's
+// The guess starts empty when omitted. `ownerId` comes from the caller's
 // identity and the SRS snapshots from replay.
-export const repCreate = repBase
-	.pick('cardId', 'rating', 'date')
-	.extend(repBase.pick('description', 'notes').partial().fields)
+export const repCreate = repBase.pick('cardId', 'rating', 'date', 'guess')
 
 // A rep can be re-rated or re-dated but never reopened, so no field is
 // clearable and every field is optional.
-export const repPatch = repBase
-	.pick('rating', 'date', 'description', 'notes')
-	.partial()
+export const repPatch = repBase.pick('rating', 'date', 'guess').partial()
 
 // A new rep and its card, both as they stand once SRS has run.
 export const repCreated = v.object({

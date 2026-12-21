@@ -21,8 +21,7 @@ export function toRep(rep: Doc<'reps'>): Rep {
 		cardId: rep.cardId,
 		rating: rep.rating,
 		date: rep.date,
-		description: rep.description ?? '',
-		notes: rep.notes ?? '',
+		guess: rep.guess ?? '',
 		stabilityBefore: rep.stabilityBefore,
 		difficultyBefore: rep.difficultyBefore,
 		stateBefore: rep.stateBefore,
@@ -96,8 +95,7 @@ export async function create(
 		cardId: fields.cardId,
 		rating,
 		date,
-		description: fields.description ?? '',
-		notes: fields.notes ?? '',
+		guess: fields.guess ?? '',
 	})
 
 	await updateCardSrs(ctx, card, date)

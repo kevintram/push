@@ -17,8 +17,7 @@ const rep: Rep = {
 	_creationTime: 0,
 	cardId: 'card-1' as Rep['cardId'],
 	date: '2026-08-08',
-	description: '',
-	notes: '',
+	guess: '',
 	ownerId: 'user-1',
 	rating: 'good',
 }
