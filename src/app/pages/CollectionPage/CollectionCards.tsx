@@ -211,7 +211,6 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 			<CardGroup
 				cards={grouped.unsectioned}
 				today={today}
-				title='Cards'
 				addLabel='Add to cards'
 				isAdding={isAdding}
 				onAddCard={() => handleCreateCard()}
