@@ -12,8 +12,13 @@ export const repBase = v.object({
 	// calendar day it happened on.
 	rating,
 	date: v.string(), // YYYY-MM-DD
-	description: v.string(),
-	notes: v.string(),
+	// Optional so this deployment still accepts reps written once `guess`
+	// replaces them. Reads default them to empty.
+	description: v.optional(v.string()),
+	notes: v.optional(v.string()),
+	// Replaces `description` and `notes`. Optional until every deployment has
+	// run `migrations.backfillRepGuesses`.
+	guess: v.optional(v.string()),
 	stabilityBefore: v.optional(v.number()),
 	difficultyBefore: v.optional(v.number()),
 	stateBefore: v.optional(learningState),
@@ -27,6 +32,8 @@ export const repBase = v.object({
 })
 
 export const repRead = repBase.extend({
+	description: v.string(),
+	notes: v.string(),
 	_id: v.id('reps'),
 	_creationTime: v.number(),
 })
