@@ -64,7 +64,7 @@ function toReplayRep(rep: Doc<'reps'>): Rep {
 		cardId: rep.cardId,
 		rating: rep.rating,
 		date: rep.date,
-		guess: rep.guess ?? '',
+		guess: rep.guess,
 		stabilityBefore: rep.stabilityBefore,
 		difficultyBefore: rep.difficultyBefore,
 		stateBefore: rep.stateBefore,
