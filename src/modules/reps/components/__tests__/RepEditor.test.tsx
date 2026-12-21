@@ -2,7 +2,7 @@ import type { Id } from '@convex/_generated/dataModel'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TooltipProvider } from '~/components/ui'
 
@@ -64,11 +64,13 @@ function Harness({ openId }: { openId: string }) {
 }
 
 const guess = () => screen.getByRole('textbox', { name: 'Guess' })
-// Happy DOM evaluates no media queries, so the buttons count as hidden.
-const button = (name: string) =>
-	screen.getByRole('button', { name, hidden: true })
+const button = (name: string) => screen.getByRole('button', { name })
 
 describe('RepEditor', () => {
+	afterEach(() => {
+		vi.restoreAllMocks()
+	})
+
 	beforeEach(() => {
 		data.update.mockReset()
 		data.remove.mockReset()
@@ -100,17 +102,31 @@ describe('RepEditor', () => {
 		expect(guess()).toHaveValue('Guess middle')
 	})
 
-	it('steps with its buttons, and the keys still work after the last one', async () => {
-		const user = userEvent.setup()
-		render(<Harness openId='middle' />)
+	it.each([
+		['beside the dialog', true],
+		['in its header', false],
+	])(
+		'steps with its buttons %s, and the keys still work after the last one',
+		async (_, isDesktop) => {
+			vi.spyOn(window, 'matchMedia').mockImplementation(
+				query =>
+					({
+						matches: query.startsWith('(min-width') === isDesktop,
+						addEventListener: vi.fn(),
+						removeEventListener: vi.fn(),
+					}) as unknown as MediaQueryList,
+			)
+			const user = userEvent.setup()
+			render(<Harness openId='middle' />)
 
-		await user.click(button('Older rep'))
-		expect(guess()).toHaveValue('Guess oldest')
-		await user.keyboard('k')
-		expect(guess()).toHaveValue('Guess middle')
-		await user.click(button('Newer rep'))
-		expect(guess()).toHaveValue('Guess newest')
-	})
+			await user.click(button('Older rep'))
+			expect(guess()).toHaveValue('Guess oldest')
+			await user.keyboard('k')
+			expect(guess()).toHaveValue('Guess middle')
+			await user.click(button('Newer rep'))
+			expect(guess()).toHaveValue('Guess newest')
+		},
+	)
 
 	it('types J and K in the guess, and saves it to its own rep on stepping', async () => {
 		const user = userEvent.setup()
