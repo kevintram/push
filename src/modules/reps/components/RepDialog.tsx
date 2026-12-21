@@ -15,6 +15,7 @@ import {
 	DropdownMenuTrigger,
 	Textarea,
 } from '~/components/ui'
+import { useMediaQuery } from '~/hooks/useMediaQuery'
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
 import { cardQueries } from '~/modules/reps/api/cardQueries'
 import { a11y } from '~/styles/a11y'
@@ -27,6 +28,7 @@ import {
 	fontWeights,
 	iconSizes,
 	lineHeights,
+	radii,
 	spacing,
 } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
@@ -46,19 +48,19 @@ const styles = stylex.create({
 		display: 'flex',
 		justifyContent: 'center',
 		paddingBlockEnd: {
-			default: `max(${spacing.s8}, env(safe-area-inset-bottom))`,
+			default: 0,
 			[breakpoints.tablet]: '13dvh',
 		},
 		paddingBlockStart: {
-			default: `max(${spacing.s8}, env(safe-area-inset-top))`,
+			default: 0,
 			[breakpoints.tablet]: '13dvh',
 		},
 		paddingInlineEnd: {
-			default: `max(${spacing.s8}, env(safe-area-inset-right))`,
+			default: 0,
 			[breakpoints.tablet]: spacing.s12,
 		},
 		paddingInlineStart: {
-			default: `max(${spacing.s8}, env(safe-area-inset-left))`,
+			default: 0,
 			[breakpoints.tablet]: spacing.s12,
 		},
 		overflowX: 'hidden',
@@ -73,15 +75,24 @@ const styles = stylex.create({
 	},
 	expandedViewport: {
 		paddingBlockEnd: {
-			default: `max(${spacing.s8}, env(safe-area-inset-bottom))`,
+			default: 0,
 			[breakpoints.tablet]: '6dvh',
 		},
 		paddingBlockStart: {
-			default: `max(${spacing.s8}, env(safe-area-inset-top))`,
+			default: 0,
 			[breakpoints.tablet]: '6dvh',
 		},
 	},
 	popup: {
+		// Fills a phone's screen, with nothing around it.
+		borderRadius: {
+			default: 0,
+			[breakpoints.tablet]: radii.s16,
+		},
+		borderWidth: {
+			default: 0,
+			[breakpoints.tablet]: '1px',
+		},
 		gap: spacing.s8,
 		paddingBlock: spacing.s12,
 		paddingInline: spacing.s12,
@@ -223,6 +234,10 @@ const styles = stylex.create({
 	},
 })
 
+// Matches `breakpoints.desktop`, where the expanded dialog leaves room beside it
+// for the step buttons.
+const DESKTOP_VIEWPORT = '(min-width: 1024px)'
+
 type RepDialogProps = Pick<
 	ComponentProps<typeof RepStepButtons>,
 	'onNewer' | 'onOlder'
@@ -254,6 +269,7 @@ export function RepDialog({
 	onSetRating,
 	rep,
 }: RepDialogProps) {
+	const hasRoomBeside = useMediaQuery(DESKTOP_VIEWPORT)
 	const [isExpanded, setIsExpanded] = useState(false)
 	// State, not a ref, so the rating keys register once the popup mounts.
 	const [popup, setPopup] = useState<HTMLDivElement | null>(null)
@@ -273,6 +289,17 @@ export function RepDialog({
 		}),
 		enabled: isOpen && collectionId !== undefined,
 	})
+
+	const renderSteps = (
+		placement: ComponentProps<typeof RepStepButtons>['placement'],
+	) => (
+		<RepStepButtons
+			hotkeyTarget={popup}
+			onNewer={onNewer}
+			onOlder={onOlder}
+			placement={placement}
+		/>
+	)
 
 	return (
 		<DialogContent
@@ -313,13 +340,14 @@ export function RepDialog({
 							<Maximize2 aria-hidden='true' size={iconSizes.sm} />
 						)}
 					</Button>
+					{!hasRoomBeside && renderSteps('header')}
 					<DialogClose
 						render={
 							<Button
 								aria-label='Close rep'
 								iconOnly
 								shape='round'
-								size='micro'
+								size={hasRoomBeside ? 'micro' : 'small'}
 								variant='ghost'
 							/>
 						}
@@ -399,11 +427,7 @@ export function RepDialog({
 					</DropdownMenu>
 				</div>
 			</footer>
-			<RepStepButtons
-				hotkeyTarget={popup}
-				onNewer={onNewer}
-				onOlder={onOlder}
-			/>
+			{hasRoomBeside && renderSteps('beside')}
 		</DialogContent>
 	)
 }

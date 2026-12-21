@@ -98,6 +98,21 @@ describe('RepDialogBreadcrumbs', () => {
 		expect(trail()).toEqual(expected)
 	})
 
+	it('shows only the card on a narrow screen', () => {
+		vi.spyOn(window, 'matchMedia').mockReturnValue({
+			matches: true,
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+		} as unknown as MediaQueryList)
+		const onNavigate = vi.fn()
+		renderBreadcrumbs(collectionDetail(['collection']), onNavigate)
+
+		expect(screen.getAllByRole('link')).toHaveLength(1)
+		fireEvent.click(screen.getByRole('link', { name: 'Card' }))
+		expect(onNavigate).toHaveBeenCalledOnce()
+		vi.restoreAllMocks()
+	})
+
 	it('calls onNavigate from every link, including hidden collections', () => {
 		const onNavigate = vi.fn()
 		renderBreadcrumbs(
