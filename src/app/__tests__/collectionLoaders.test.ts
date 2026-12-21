@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { Route as CollectionRoute } from '~/app/routes/collection/$collectionId'
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
 import { sectionQueries } from '~/modules/collections/api/sectionQueries'
-import { cardQueries } from '~/modules/reviews/api/cardQueries'
+import { cardQueries } from '~/modules/reps/api/cardQueries'
 
 type LoaderContext = {
 	auth: {

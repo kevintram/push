@@ -44,7 +44,7 @@ describe('collectionItems', () => {
 		).rejects.toMatchObject({ data: "You've been signed out" })
 	})
 
-	it('deletes the sections with their cards and reviews, and the other cards', async () => {
+	it('deletes the sections with their cards and reps, and the other cards', async () => {
 		const t = convexTest(schema, modules)
 		const asUserA = t.withIdentity(userAIdentity)
 		const collectionId = await asUserA.mutation(api.collections.create, {})
@@ -68,14 +68,14 @@ describe('collectionItems', () => {
 			collectionId,
 			sectionId: keptSectionId,
 		})
-		await asUserA.mutation(api.reviews.create, {
+		await asUserA.mutation(api.reps.create, {
 			date: '2026-01-01',
 			rating: 'good',
 			cardId: inRemovedSectionId,
 		})
 		const {
-			review: { _id: keptReviewId },
-		} = await asUserA.mutation(api.reviews.create, {
+			rep: { _id: keptRepId },
+		} = await asUserA.mutation(api.reps.create, {
 			date: '2026-01-01',
 			rating: 'good',
 			cardId: keptCardId,
@@ -91,15 +91,13 @@ describe('collectionItems', () => {
 		const remaining = await t.run(async ctx => ({
 			sections: await ctx.db.query('sections').collect(),
 			cards: await ctx.db.query('cards').collect(),
-			reviews: await ctx.db.query('reviews').collect(),
+			reps: await ctx.db.query('reps').collect(),
 		}))
 		expect(remaining.sections.map(section => section._id)).toEqual([
 			keptSectionId,
 		])
 		expect(remaining.cards.map(card => card._id)).toEqual([keptCardId])
-		expect(remaining.reviews.map(review => review._id)).toEqual([
-			keptReviewId,
-		])
+		expect(remaining.reps.map(rep => rep._id)).toEqual([keptRepId])
 	})
 
 	it('moves sections with their cards, and the other cards, to the bottom of another collection', async () => {

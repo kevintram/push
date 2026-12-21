@@ -6,9 +6,9 @@ import type { ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { TooltipProvider } from '~/components/ui'
-import { cardQueries } from '~/modules/reviews/api/cardQueries'
-import { dueQueries } from '~/modules/reviews/api/dueQueries'
-import { HideModeProvider } from '~/modules/reviews/hide-mode/HideModeProvider'
+import { cardQueries } from '~/modules/reps/api/cardQueries'
+import { dueQueries } from '~/modules/reps/api/dueQueries'
+import { HideModeProvider } from '~/modules/reps/hide-mode/HideModeProvider'
 import { createTestQueryClient } from '~/testing/createTestQueryClient'
 import { todayIso } from '~/utils/date'
 
@@ -31,7 +31,7 @@ vi.mock('@tanstack/react-router', async importOriginal => ({
 	),
 }))
 
-vi.mock('~/modules/reviews/components/HideModeButton', () => ({
+vi.mock('~/modules/reps/components/HideModeButton', () => ({
 	HideModeButton: () => <button aria-label='Hide mode' type='button' />,
 }))
 

@@ -10,9 +10,9 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from '~/components/ui'
-import { HideModeButton } from '~/modules/reviews/components/HideModeButton'
-import { useReviewQueueCounts } from '~/modules/reviews/hooks/useReviewQueueCounts'
-import { REVIEW_LINKS } from '~/modules/reviews/reviewLinks'
+import { HideModeButton } from '~/modules/reps/components/HideModeButton'
+import { useReviewQueueCounts } from '~/modules/reps/hooks/useReviewQueueCounts'
+import { REVIEW_LINKS } from '~/modules/reps/reviewLinks'
 import { SearchDialog } from '~/modules/search/components/SearchDialog'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'

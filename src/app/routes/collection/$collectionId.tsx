@@ -4,7 +4,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { CollectionPage } from '~/app/pages/CollectionPage/CollectionPage'
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
 import { sectionQueries } from '~/modules/collections/api/sectionQueries'
-import { cardQueries } from '~/modules/reviews/api/cardQueries'
+import { cardQueries } from '~/modules/reps/api/cardQueries'
 
 export const Route = createFileRoute('/collection/$collectionId')({
 	component: CollectionPage,

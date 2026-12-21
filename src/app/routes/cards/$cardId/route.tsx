@@ -3,8 +3,8 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { CardPage } from '~/app/pages/CardPage'
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
-import { cardQueries } from '~/modules/reviews/api/cardQueries'
-import { reviewQueries } from '~/modules/reviews/api/reviewQueries'
+import { cardQueries } from '~/modules/reps/api/cardQueries'
+import { repQueries } from '~/modules/reps/api/repQueries'
 
 export const Route = createFileRoute('/cards/$cardId')({
 	component: CardPage,
@@ -27,9 +27,7 @@ export const Route = createFileRoute('/cards/$cardId')({
 
 		await Promise.all([
 			card,
-			queryClient.ensureQueryData(
-				reviewQueries.listByCard(params.cardId),
-			),
+			queryClient.ensureQueryData(repQueries.listByCard(params.cardId)),
 			// The breadcrumb trail is keyed by the card's collection id, so it can
 			// only be fired once the card lands. That second hop buys not
 			// shipping the user's whole collection list to a route outside

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { Route as ReviewRoute } from '~/app/routes/review/route'
-import { cardQueries } from '~/modules/reviews/api/cardQueries'
-import { dueQueries } from '~/modules/reviews/api/dueQueries'
+import { cardQueries } from '~/modules/reps/api/cardQueries'
+import { dueQueries } from '~/modules/reps/api/dueQueries'
 import { todayIso } from '~/utils/date'
 
 type LoaderContext = {

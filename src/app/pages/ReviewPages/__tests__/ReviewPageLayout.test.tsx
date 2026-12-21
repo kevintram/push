@@ -14,7 +14,7 @@ vi.mock('@tanstack/react-router', async importOriginal => ({
 	Outlet: () => <div data-testid='outlet' />,
 }))
 
-vi.mock('~/modules/reviews/hide-mode/useHideMode', () => ({
+vi.mock('~/modules/reps/hide-mode/useHideMode', () => ({
 	useHideMode: mockUseHideMode,
 }))
 

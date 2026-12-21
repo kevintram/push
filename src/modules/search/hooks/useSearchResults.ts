@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { useDebouncedValue } from '~/hooks/useDebouncedValue'
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
-import { cardQueries } from '~/modules/reviews/api/cardQueries'
+import { cardQueries } from '~/modules/reps/api/cardQueries'
 
 const SEARCH_DEBOUNCE_MS = 250
 

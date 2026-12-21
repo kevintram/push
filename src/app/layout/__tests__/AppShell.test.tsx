@@ -4,8 +4,8 @@ import type { Ref } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
-import { HideModeProvider } from '~/modules/reviews/hide-mode/HideModeProvider'
-import { useHideMode } from '~/modules/reviews/hide-mode/useHideMode'
+import { HideModeProvider } from '~/modules/reps/hide-mode/HideModeProvider'
+import { useHideMode } from '~/modules/reps/hide-mode/useHideMode'
 import { createTestQueryClient } from '~/testing/createTestQueryClient'
 
 import { AppShell } from '../AppShell'

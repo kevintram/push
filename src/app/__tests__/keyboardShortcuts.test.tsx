@@ -135,12 +135,12 @@ describe('keyboard shortcuts', () => {
 		// A rating key does nothing on the page; it belongs to the ratings.
 		await user.keyboard('3')
 		expect(
-			screen.queryByRole('form', { name: 'Add review' }),
+			screen.queryByRole('form', { name: 'Add rep' }),
 		).not.toBeInTheDocument()
 
 		// C opens the composer on its ratings, the first while unrated.
 		await user.keyboard('c')
-		const composer = screen.getByRole('region', { name: 'New review' })
+		const composer = screen.getByRole('region', { name: 'New rep' })
 		expect(
 			within(composer).getByRole('radio', { name: 'Miss' }),
 		).toHaveFocus()
@@ -148,10 +148,10 @@ describe('keyboard shortcuts', () => {
 		// Escape minimizes it, leaving focus on the button that restores it.
 		await user.keyboard('{Escape}')
 		expect(
-			within(composer).queryByRole('form', { name: 'Add review' }),
+			within(composer).queryByRole('form', { name: 'Add rep' }),
 		).not.toBeInTheDocument()
 		expect(
-			within(composer).getByRole('button', { name: 'New review' }),
+			within(composer).getByRole('button', { name: 'New rep' }),
 		).toHaveFocus()
 
 		await user.keyboard('c')
@@ -166,7 +166,7 @@ describe('keyboard shortcuts', () => {
 		await screen.findByDisplayValue(card.prompt)
 
 		await user.keyboard('c')
-		const composer = screen.getByRole('region', { name: 'New review' })
+		const composer = screen.getByRole('region', { name: 'New rep' })
 		// 2 also shows the Reviews tab, but the composer around focus keeps it.
 		await user.keyboard('2')
 		expect(
@@ -182,7 +182,7 @@ describe('keyboard shortcuts', () => {
 
 		await user.keyboard('s')
 		expect(
-			screen.getByRole('region', { name: 'New review' }),
+			screen.getByRole('region', { name: 'New rep' }),
 		).toBeInTheDocument()
 		expect(await screen.findByRole('grid')).toBeInTheDocument()
 	})
@@ -261,7 +261,7 @@ describe('keyboard shortcuts', () => {
 		await user.keyboard('2')
 		await waitFor(() =>
 			expect(router.state.location.pathname).toBe(
-				`/cards/${cardId}/reviews`,
+				`/cards/${cardId}/reps`,
 			),
 		)
 		await user.keyboard('1')
@@ -322,7 +322,7 @@ describe('keyboard shortcuts', () => {
 			'General',
 			'Go to',
 			'Card',
-			'Review composer',
+			'Rep composer',
 			// Its keys register whenever the composer shows its ratings.
 			'Rating',
 			'Review queue',
