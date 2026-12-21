@@ -60,6 +60,8 @@ const styles = stylex.create({
 			borderRadius: radii.s12,
 			backgroundColor: {
 				default: colorsSemantic.surfaceTransparent,
+				// Marks the card whose reps or menu are open.
+				':has([data-popup-open])': colorsSemantic.surfaceTertiary,
 				':hover': colorsSemantic.surfaceTertiary,
 			},
 		},
