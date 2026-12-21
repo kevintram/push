@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
-import { Ellipsis } from 'lucide-react'
+import { Ellipsis, Trash2 } from 'lucide-react'
 
 import {
 	Button,
@@ -50,7 +50,13 @@ export function RepRowMenu({ onDelete }: RepRowMenuProps) {
 				<Ellipsis aria-hidden='true' size={iconSizes.sm} />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align='end'>
-				<DropdownMenuItem onClick={onDelete}>Delete</DropdownMenuItem>
+				<DropdownMenuItem
+					icon={<Trash2 aria-hidden='true' size={iconSizes.sm} />}
+					onClick={onDelete}
+					variant='danger'
+				>
+					Delete
+				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
 	)

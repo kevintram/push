@@ -14,6 +14,8 @@ export interface DropdownMenuItemProps extends Omit<
 	// Leading glyph. When any item in the menu has one, every item's label
 	// starts past the icon column.
 	icon?: React.ReactNode
+	/** `danger` marks an action that destroys something. */
+	variant?: 'default' | 'danger'
 	/** Content in the trailing column, aligned across the menu's rows. */
 	trailing?: React.ReactNode
 }
@@ -45,6 +47,13 @@ const styles = stylex.create({
 		userSelect: 'none',
 		whiteSpace: 'nowrap',
 	},
+	danger: {
+		color: {
+			default: colorsSemantic.textDanger,
+			':is([data-highlighted])': colorsSemantic.textDanger,
+			':active': colorsSemantic.textDanger,
+		},
+	},
 	innerContainer: {
 		gap: spacing.s8,
 		alignItems: 'center',
@@ -74,12 +83,17 @@ export function DropdownMenuItem({
 	children,
 	icon,
 	trailing,
+	variant = 'default',
 	...props
 }: DropdownMenuItemProps) {
 	return (
 		<Menu.Item
 			disabled={disabled}
-			{...stylex.props(styles.item, disabled && styles.disabled)}
+			{...stylex.props(
+				styles.item,
+				variant === 'danger' && styles.danger,
+				disabled && styles.disabled,
+			)}
 			{...props}
 		>
 			{icon && (

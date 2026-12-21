@@ -90,6 +90,7 @@ function RepDialogHarness({
 			<Dialog open={isOpen} onOpenChange={setIsOpen}>
 				<RepDialog
 					guessField={guessField}
+					isDeleting={false}
 					isOpen={isOpen}
 					onClose={() => setIsOpen(false)}
 					onDelete={onDelete}
