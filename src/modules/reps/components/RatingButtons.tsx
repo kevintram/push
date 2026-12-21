@@ -18,16 +18,13 @@ import {
 } from '~/styles/tokens.stylex'
 
 import type { Rating } from '../types/rep.types'
+import { RatingIcon } from './RatingIcon'
 import { RatingMenu } from './RatingMenu'
 import { getRating, ratingChoices, unrated } from './repRatings'
 
 // The tray's height (a 32px segment plus 4px padding on each side), so the
 // badge's well and the collapsed pill match it.
 const TRAY_BLOCK_SIZE = '40px'
-// A status dot rather than a glyph beside text, so it sits outside the
-// iconSizes scale.
-const BADGE_SIZE = '18px'
-const BADGE_ICON_SIZE = '0.75rem' // 12px
 
 // Measured on the whole control, the well included, so the dock, the
 // composer, and the dialog share them. As it narrows, the keys go first, then
@@ -93,16 +90,6 @@ const styles = stylex.create({
 			'@media (prefers-reduced-motion: reduce)': '1ms',
 		},
 		transitionProperty: 'background-color',
-	},
-	badge: {
-		borderRadius: radii.full,
-		alignItems: 'center',
-		backgroundColor: colorsSemantic.surfaceInteractiveInverse,
-		blockSize: BADGE_SIZE,
-		color: colorsSemantic.textOnInverse,
-		display: 'flex',
-		inlineSize: BADGE_SIZE,
-		justifyContent: 'center',
 	},
 	// The collapsed tray: the current rating, opening a menu of every choice.
 	pill: {
@@ -228,7 +215,7 @@ const styles = stylex.create({
 		userSelect: 'none',
 		whiteSpace: 'nowrap',
 	},
-	// A raised chip, so the badge stays the only dark mark.
+	// A raised chip.
 	checked: {
 		backgroundColor: {
 			default: colorsSemantic.surfacePrimary,
@@ -248,7 +235,7 @@ const styles = stylex.create({
 	},
 	icon: {
 		display: {
-			default: null,
+			default: 'block',
 			[noIcons]: 'none',
 		},
 	},
@@ -320,10 +307,8 @@ export function RatingButtons({
 	}))
 
 	// Shown both in the well and in the collapsed pill.
-	const badge = current ? (
-		<span aria-hidden='true' {...stylex.props(styles.badge)}>
-			<current.Icon size={BADGE_ICON_SIZE} strokeWidth={2.5} />
-		</span>
+	const badge = rating ? (
+		<RatingIcon rating={rating} />
 	) : (
 		<unrated.Icon aria-hidden='true' size={iconSizes.sm} />
 	)
@@ -366,10 +351,7 @@ export function RatingButtons({
 					{...stylex.props(styles.tray)}
 				>
 					{ratingChoices.map(
-						(
-							{ value: optionValue, label, Icon, hotkey },
-							index,
-						) => {
+						({ value: optionValue, label, hotkey }, index) => {
 							const checked = optionValue === rating
 							const previousChecked =
 								ratingChoices[index - 1]?.value === rating
@@ -400,10 +382,9 @@ export function RatingButtons({
 									)}
 								>
 									<span {...stylex.props(styles.label)}>
-										<Icon
-											aria-hidden='true'
-											size={iconSizes.sm}
-											{...stylex.props(styles.icon)}
+										<RatingIcon
+											rating={optionValue}
+											xstyle={styles.icon}
 										/>
 										{label}
 									</span>
