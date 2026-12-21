@@ -16,6 +16,11 @@ export interface PopoverPopupProps extends Omit<
 	collisionAvoidance?: React.ComponentProps<
 		typeof Popover.Positioner
 	>['collisionAvoidance']
+	/**
+	 * Fills the bottom of a narrow screen instead of sitting by the anchor.
+	 * Pass the same value as the popover's `modal`.
+	 */
+	sheet?: boolean
 	side?: React.ComponentProps<typeof Popover.Positioner>['side']
 	sideOffset?: React.ComponentProps<typeof Popover.Positioner>['sideOffset']
 	xstyle?: stylex.StyleXStyles
@@ -23,6 +28,13 @@ export interface PopoverPopupProps extends Omit<
 
 const styles = stylex.create({
 	positioner: { zIndex: 50 },
+	// Important, to beat the inline position worked out from the anchor.
+	sheetPositioner: {
+		insetInline: '0 !important',
+		insetBlockEnd: '0 !important',
+		insetBlockStart: 'auto !important',
+		transform: 'none !important',
+	},
 	popup: {
 		padding: spacing.s16,
 
@@ -50,6 +62,24 @@ const styles = stylex.create({
 		transitionProperty: 'opacity, transform',
 		transitionTimingFunction: 'ease-out',
 	},
+	sheet: {
+		borderInlineWidth: 0,
+		borderBlockEndWidth: 0,
+		borderEndEndRadius: 0,
+		borderEndStartRadius: 0,
+		borderStartEndRadius: radii.s16,
+		borderStartStartRadius: radii.s16,
+		boxSizing: 'border-box',
+		inlineSize: '100%',
+		maxInlineSize: 'none',
+		// Clears the phone's home indicator.
+		paddingBlockEnd: spacing.s32,
+		transform: {
+			default: 'translateY(0)',
+			':is([data-starting-style], [data-ending-style])':
+				'translateY(100%)',
+		},
+	},
 })
 
 /**
@@ -65,6 +95,7 @@ export function PopoverPopup({
 	alignOffset,
 	anchor,
 	collisionAvoidance,
+	sheet = false,
 	side = 'bottom',
 	sideOffset = 4,
 	xstyle,
@@ -82,12 +113,20 @@ export function PopoverPopup({
 				alignOffset={alignOffset}
 				anchor={anchor}
 				collisionAvoidance={collisionAvoidance}
+				positionMethod={sheet ? 'fixed' : 'absolute'}
 				side={side}
 				sideOffset={sideOffset}
-				{...stylex.props(styles.positioner)}
+				{...stylex.props(
+					styles.positioner,
+					sheet && styles.sheetPositioner,
+				)}
 			>
 				<Popover.Popup
-					{...stylex.props(styles.popup, xstyle)}
+					{...stylex.props(
+						styles.popup,
+						xstyle,
+						sheet && styles.sheet,
+					)}
 					{...props}
 					onFocus={event => {
 						setHasFocus(true)

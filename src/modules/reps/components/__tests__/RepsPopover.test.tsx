@@ -214,6 +214,24 @@ describe('RepsPopover', () => {
 		expect(screen.getByRole('listitem')).toHaveTextContent('Dec 8')
 	})
 
+	it('shows the same list and form as a sheet on a narrow screen', async () => {
+		vi.spyOn(window, 'matchMedia').mockReturnValue({
+			matches: true,
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+		} as unknown as MediaQueryList)
+		const { user, popover } = await openReps([
+			rep('rep-1', { date: '2026-12-08' }),
+		])
+
+		expect(await within(popover).findByRole('listitem')).toHaveTextContent(
+			'Dec 8',
+		)
+		await user.click(screen.getByRole('button', { name: 'New rep' }))
+		expect(screen.getByRole('form', { name: 'New rep' })).toBeVisible()
+		vi.restoreAllMocks()
+	})
+
 	it('returns to the list without creating on Escape or the back arrow', async () => {
 		const { user } = await openReps([])
 

@@ -11,6 +11,7 @@ import {
 	PopoverTitle,
 	PopoverTrigger,
 } from '~/components/ui'
+import { useMediaQuery } from '~/hooks/useMediaQuery'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import {
 	fontSizes,
@@ -64,11 +65,15 @@ const styles = stylex.create({
 		marginBlockStart: spacing.s8,
 	},
 	list: { marginBlockStart: spacing.s4 },
+	sheetList: { maxBlockSize: '282px' },
 })
 
 // In px for the positioner. Matches `layout.rowBleed`, so the popover ends where
 // the card's highlight does.
 const ROW_BLEED = 8
+
+// Below `breakpoints.tablet`, where the reps open as a bottom sheet.
+const NARROW_VIEWPORT = '(width < 768px)'
 
 type RepsPopoverProps = {
 	card: Card
@@ -80,6 +85,7 @@ type RepsPopoverProps = {
 /** A card's rep count, which opens its reps and a form to add one. */
 export function RepsPopover({ card, today, anchor }: RepsPopoverProps) {
 	const [isOpen, setIsOpen] = useState(false)
+	const isNarrow = useMediaQuery(NARROW_VIEWPORT)
 	const triggerRef = useRef<HTMLButtonElement>(null)
 	const [openRepId, setOpenRepId] = useState<Id<'reps'> | null>(null)
 	const [isCreating, setIsCreating] = useState(false)
@@ -93,6 +99,7 @@ export function RepsPopover({ card, today, anchor }: RepsPopoverProps) {
 	return (
 		<>
 			<Popover
+				modal={isNarrow}
 				open={isOpen}
 				onOpenChange={(open, details) => {
 					// Escape steps back to the list before it closes the popover.
@@ -123,6 +130,7 @@ export function RepsPopover({ card, today, anchor }: RepsPopoverProps) {
 					align='end'
 					alignOffset={-ROW_BLEED}
 					anchor={anchor}
+					sheet={isNarrow}
 					sideOffset={8}
 					xstyle={styles.popup}
 				>
@@ -189,7 +197,10 @@ export function RepsPopover({ card, today, anchor }: RepsPopoverProps) {
 										setIsOpen(false)
 										setOpenRepId(repId)
 									}}
-									xstyle={styles.list}
+									xstyle={[
+										styles.list,
+										isNarrow && styles.sheetList,
+									]}
 								/>
 							) : null}
 						</>
