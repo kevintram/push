@@ -41,21 +41,6 @@ export const cardBase = v.object({
 	searchText: v.string(),
 })
 
-// Stored shape while `migrations.dropCardNotes` unsets legacy card `notes` and
-// `migrations.migrateReviewsToReps` moves `lastReview` to `lastRep` across
-// deployments. Once every deployment has run them, narrow `cards` back to
-// `cardBase`.
-export const cardDocument = cardBase.extend({
-	notes: v.optional(v.string()),
-	lastReview: v.optional(
-		v.object({
-			date: v.string(),
-			rating,
-			id: v.id('reviews'),
-		}),
-	),
-})
-
 export const cardRead = cardBase.extend({
 	_id: v.id('cards'),
 	_creationTime: v.number(),

@@ -1,6 +1,6 @@
 import { defineSchema, defineTable } from 'convex/server'
 
-import { cardDocument } from './validators/cards'
+import { cardBase } from './validators/cards'
 import { collectionBase } from './validators/collections'
 import { repBase } from './validators/reps'
 import { sectionBase } from './validators/sections'
@@ -19,7 +19,7 @@ export default defineSchema({
 		'rank',
 	]),
 
-	cards: defineTable(cardDocument)
+	cards: defineTable(cardBase)
 		.index('by_collectionId_ownerId', ['collectionId', 'ownerId'])
 		// One list per section, plus the unsectioned cards under an
 		// `undefined` sectionId, each in display order.
@@ -44,12 +44,6 @@ export default defineSchema({
 		}),
 
 	reps: defineTable(repBase)
-		.index('by_cardId_ownerId', ['cardId', 'ownerId'])
-		.index('by_cardId_date', ['cardId', 'date']),
-
-	// Legacy table kept until `migrations.migrateReviewsToReps` has run on
-	// every deployment, then dropped.
-	reviews: defineTable(repBase)
 		.index('by_cardId_ownerId', ['cardId', 'ownerId'])
 		.index('by_cardId_date', ['cardId', 'date']),
 })
