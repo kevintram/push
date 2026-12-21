@@ -102,7 +102,9 @@ export const backfillRepGuesses = internalMutation({
 
 		for (const rep of page.page) {
 			if (rep.guess === undefined) {
-				await ctx.db.patch('reps', rep._id, { guess: rep.notes })
+				await ctx.db.patch('reps', rep._id, {
+					guess: rep.notes ?? '',
+				})
 			}
 		}
 
