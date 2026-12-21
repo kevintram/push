@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { PlayingCardsFan } from 'lucide-react'
+import { LayoutGrid } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
 import {
@@ -89,7 +89,7 @@ export function SubcollectionItem({ collection }: SubcollectionItemProps) {
 							/>
 						}
 					>
-						<PlayingCardsFan
+						<LayoutGrid
 							aria-hidden='true'
 							size={iconSizes.md}
 							{...stylex.props(styles.icon)}
