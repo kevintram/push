@@ -21,6 +21,11 @@ import {
 } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
+	// Keep the trigger's box steady while pressed so Base UI anchors the
+	// popover to the button's resting edge instead of a scaled-down rect.
+	noScale: {
+		transform: 'none',
+	},
 	trigger: {
 		inlineSize: '100%',
 	},
@@ -137,9 +142,13 @@ export function ProfilePopover({ collapsed = false }: ProfilePopoverProps) {
 							aria-label='Profile'
 							icon={User}
 							iconOnly
+							xstyle={styles.noScale}
 						/>
 					) : (
-						<SidebarItem icon={User} xstyle={styles.trigger}>
+						<SidebarItem
+							icon={User}
+							xstyle={[styles.noScale, styles.trigger]}
+						>
 							<span {...stylex.props(styles.triggerLabel)}>
 								{email ?? 'Profile'}
 							</span>
