@@ -8,7 +8,6 @@ import { useCallback, useState } from 'react'
 import {
 	BreadcrumbItem,
 	BreadcrumbPage,
-	Button,
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
@@ -33,6 +32,7 @@ import {
 	fontWeights,
 	iconSizes,
 	layout,
+	radii,
 	spacing,
 } from '~/styles/tokens.stylex'
 
@@ -62,7 +62,6 @@ const styles = stylex.create({
 		flexShrink: 1,
 		minWidth: 0,
 	},
-	toolbarActions: { flexShrink: 0 },
 	body: {
 		gap: spacing.lg,
 		overflow: 'hidden',
@@ -108,9 +107,71 @@ const styles = stylex.create({
 		display: 'flex',
 		flexDirection: 'column',
 	},
-	title: {
+	titleRow: {
+		position: 'relative',
+	},
+	// Shared by the field and its invisible copy, so both wrap identically.
+	titleText: {
 		fontSize: fontSizes['2xl'],
 		fontWeight: fontWeights.semibold,
+		lineHeight: '2rem',
+		overflowWrap: 'break-word',
+		whiteSpace: 'pre-wrap',
+	},
+	titleField: {
+		fieldSizing: 'fixed',
+		borderWidth: 0,
+		overflow: 'hidden',
+		blockSize: '100%',
+		inlineSize: '100%',
+		insetBlockStart: 0,
+		insetInlineStart: 0,
+		position: 'absolute',
+	},
+	// Holds the "⋯" right after the last word and gives the row its height,
+	// including a line the "⋯" wraps to.
+	titleCopy: {
+		pointerEvents: 'none',
+		position: 'relative',
+	},
+	titleCopyText: {
+		visibility: 'hidden',
+	},
+	titleMenu: {
+		alignItems: 'center',
+		blockSize: '2rem',
+		display: 'inline-flex',
+		marginInlineStart: spacing.sm,
+		pointerEvents: 'auto',
+		verticalAlign: 'top',
+	},
+	menuTrigger: {
+		padding: 0,
+		borderRadius: radii.sm,
+		borderWidth: 0,
+		alignItems: 'center',
+		backgroundColor: {
+			default: 'transparent',
+			':is([data-popup-open])': colorsSemantic.surfaceTransparentHover,
+			':hover': colorsSemantic.surfaceTransparentHover,
+		},
+		blockSize: buttonSizes.tiny,
+		color: {
+			default: colorsSemantic.textTertiary,
+			':is([data-popup-open])': colorsSemantic.textPrimary,
+			':hover': colorsSemantic.textPrimary,
+		},
+		cursor: 'pointer',
+		display: 'flex',
+		inlineSize: buttonSizes.tiny,
+		justifyContent: 'center',
+		outlineColor: {
+			default: colorsSemantic.surfaceTransparent,
+			':focus-visible': colorsSemantic.borderFocus,
+		},
+		outlineOffset: '2px',
+		outlineStyle: 'solid',
+		outlineWidth: '2px',
 	},
 	description: {
 		color: colorsSemantic.textSecondary,
@@ -170,35 +231,6 @@ export function CollectionPage() {
 						</BreadcrumbItem>
 					</CollectionPathBreadcrumbs>
 				</div>
-				<div {...stylex.props(styles.toolbarActions)}>
-					<DropdownMenu>
-						<DropdownMenuTrigger
-							render={
-								<Button
-									aria-label='Collection actions'
-									iconOnly
-									shape='round'
-									size='small'
-									variant='ghost'
-								/>
-							}
-						>
-							<Ellipsis aria-hidden='true' size={iconSizes.sm} />
-						</DropdownMenuTrigger>
-						<DropdownMenuContent align='end'>
-							<DropdownMenuItem
-								onClick={() => setIsMoveDialogOpen(true)}
-							>
-								Move
-							</DropdownMenuItem>
-							<DropdownMenuItem
-								onClick={() => setIsDeleteDialogOpen(true)}
-							>
-								Delete
-							</DropdownMenuItem>
-						</DropdownMenuContent>
-					</DropdownMenu>
-				</div>
 			</header>
 
 			{isMoveDialogOpen ? (
@@ -220,14 +252,68 @@ export function CollectionPage() {
 				<div {...stylex.props(styles.scrollArea, scrollFade.y)}>
 					<div {...stylex.props(styles.content)}>
 						<section {...stylex.props(styles.collectionDetails)}>
-							<Textarea
-								placeholder='Title'
-								aria-label='Collection title'
-								onCommit={title.flush}
-								onChange={title.onChange}
-								value={title.value}
-								xstyle={styles.title}
-							/>
+							<div {...stylex.props(styles.titleRow)}>
+								<Textarea
+									placeholder='Title'
+									aria-label='Collection title'
+									onCommit={title.flush}
+									onChange={title.onChange}
+									value={title.value}
+									xstyle={[
+										styles.titleText,
+										styles.titleField,
+									]}
+								/>
+								<div
+									{...stylex.props(
+										styles.titleText,
+										styles.titleCopy,
+									)}
+								>
+									<span
+										aria-hidden='true'
+										{...stylex.props(styles.titleCopyText)}
+									>
+										{title.value || 'Title'}
+									</span>
+									<span {...stylex.props(styles.titleMenu)}>
+										<DropdownMenu>
+											<DropdownMenuTrigger
+												aria-label='Collection actions'
+												{...stylex.props(
+													styles.menuTrigger,
+												)}
+											>
+												<Ellipsis
+													aria-hidden='true'
+													size={iconSizes.sm}
+													strokeWidth={2}
+												/>
+											</DropdownMenuTrigger>
+											<DropdownMenuContent align='start'>
+												<DropdownMenuItem
+													onClick={() =>
+														setIsMoveDialogOpen(
+															true,
+														)
+													}
+												>
+													Move
+												</DropdownMenuItem>
+												<DropdownMenuItem
+													onClick={() =>
+														setIsDeleteDialogOpen(
+															true,
+														)
+													}
+												>
+													Delete
+												</DropdownMenuItem>
+											</DropdownMenuContent>
+										</DropdownMenu>
+									</span>
+								</div>
+							</div>
 							<Textarea
 								placeholder='Add description...'
 								aria-label='Collection description'
