@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Folder } from 'lucide-react'
+import { Layers } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
 import {
@@ -89,7 +89,7 @@ export function SubcollectionItem({ collection }: SubcollectionItemProps) {
 							/>
 						}
 					>
-						<Folder
+						<Layers
 							aria-hidden='true'
 							size={iconSizes.md}
 							{...stylex.props(styles.icon)}
