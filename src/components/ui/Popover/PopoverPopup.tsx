@@ -12,6 +12,7 @@ export interface PopoverPopupProps extends Omit<
 > {
 	align?: React.ComponentProps<typeof Popover.Positioner>['align']
 	alignOffset?: React.ComponentProps<typeof Popover.Positioner>['alignOffset']
+	anchor?: React.ComponentProps<typeof Popover.Positioner>['anchor']
 	collisionAvoidance?: React.ComponentProps<
 		typeof Popover.Positioner
 	>['collisionAvoidance']
@@ -62,6 +63,7 @@ const styles = stylex.create({
 export function PopoverPopup({
 	align = 'center',
 	alignOffset,
+	anchor,
 	collisionAvoidance,
 	side = 'bottom',
 	sideOffset = 4,
@@ -78,6 +80,7 @@ export function PopoverPopup({
 			<Popover.Positioner
 				align={align}
 				alignOffset={alignOffset}
+				anchor={anchor}
 				collisionAvoidance={collisionAvoidance}
 				side={side}
 				sideOffset={sideOffset}

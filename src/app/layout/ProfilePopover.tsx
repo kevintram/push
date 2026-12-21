@@ -21,11 +21,6 @@ import {
 } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
-	// Keep the trigger's box steady while pressed so Base UI anchors the
-	// popover to the button's resting edge instead of a scaled-down rect.
-	noScale: {
-		transform: 'none',
-	},
 	trigger: {
 		inlineSize: '100%',
 	},
@@ -123,6 +118,9 @@ export function ProfilePopover({ collapsed = false }: ProfilePopoverProps) {
 	const { signOut } = useClerk()
 	const { user } = useUser()
 	const [isSigningOut, setIsSigningOut] = useState(false)
+	// Anchor to an unscaled wrapper so SidebarItem's :active scale(0.97)
+	// stays on the button without shifting the popover's alignment.
+	const [anchor, setAnchor] = useState<HTMLDivElement | null>(null)
 	const email = user?.primaryEmailAddress?.emailAddress
 
 	const handleSignOut = () => {
@@ -135,34 +133,33 @@ export function ProfilePopover({ collapsed = false }: ProfilePopoverProps) {
 
 	return (
 		<Popover>
-			<PopoverTrigger
-				render={
-					collapsed ? (
-						<SidebarItem
-							aria-label='Profile'
-							icon={User}
-							iconOnly
-							xstyle={styles.noScale}
-						/>
-					) : (
-						<SidebarItem
-							icon={User}
-							xstyle={[styles.noScale, styles.trigger]}
-						>
-							<span {...stylex.props(styles.triggerLabel)}>
-								{email ?? 'Profile'}
-							</span>
-							<ChevronsUpDown
-								aria-hidden='true'
-								size={14}
-								strokeWidth={2}
-								{...stylex.props(styles.chevrons)}
+			<div ref={setAnchor}>
+				<PopoverTrigger
+					render={
+						collapsed ? (
+							<SidebarItem
+								aria-label='Profile'
+								icon={User}
+								iconOnly
 							/>
-						</SidebarItem>
-					)
-				}
-			/>
+						) : (
+							<SidebarItem icon={User} xstyle={styles.trigger}>
+								<span {...stylex.props(styles.triggerLabel)}>
+									{email ?? 'Profile'}
+								</span>
+								<ChevronsUpDown
+									aria-hidden='true'
+									size={14}
+									strokeWidth={2}
+									{...stylex.props(styles.chevrons)}
+								/>
+							</SidebarItem>
+						)
+					}
+				/>
+			</div>
 			<PopoverContent
+				anchor={anchor}
 				side='top'
 				align='start'
 				sideOffset={8}
