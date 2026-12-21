@@ -181,3 +181,62 @@ describe('migrations.replayAllCardSrs', () => {
 		})
 	})
 })
+
+describe('migrations.backfillRepGuesses', () => {
+	afterEach(() => {
+		vi.useRealTimers()
+		vi.restoreAllMocks()
+	})
+
+	it('copies notes into missing guesses across pages, keeping existing guesses', async () => {
+		vi.useFakeTimers()
+		vi.spyOn(console, 'log').mockImplementation(() => {})
+		const t = convexTest(schema, modules)
+		await t.run(async ctx => {
+			const collectionId = await ctx.db.insert('collections', {
+				title: 'Collection',
+				description: '',
+				ownerId,
+				path: [],
+				searchText: 'Collection',
+			})
+			const cardId = await ctx.db.insert('cards', {
+				collectionId,
+				ownerId,
+				prompt: 'Card',
+				answer: '',
+				state: 'LEARNING',
+				searchText: 'Card',
+			})
+			const insertRep = (notes: string, guess?: string) =>
+				ctx.db.insert('reps', {
+					ownerId,
+					cardId,
+					rating: 'good',
+					date: '2024-01-01',
+					description: 'Dropped',
+					notes,
+					...(guess !== undefined && { guess }),
+				})
+
+			await insertRep('')
+			await insertRep('Old notes', 'Edited guess')
+			await insertRep('Old notes', '')
+			// More than one page of reps.
+			for (let index = 0; index < 120; index++) {
+				await insertRep(`Notes ${index}`)
+			}
+		})
+
+		await t.mutation(internal.migrations.backfillRepGuesses, {})
+		await t.finishAllScheduledFunctions(vi.runAllTimers)
+
+		const reps = await t.run(ctx => ctx.db.query('reps').collect())
+		expect(reps.map(rep => rep.guess)).toEqual([
+			'',
+			'Edited guess',
+			'',
+			...Array.from({ length: 120 }, (_, index) => `Notes ${index}`),
+		])
+	})
+})

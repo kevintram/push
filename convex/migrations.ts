@@ -80,3 +80,40 @@ export const backfillRanks = internalMutation({
 		}
 	},
 })
+
+/**
+ * Copies `notes` into `guess` on every rep that has no guess yet. Safe to
+ * re-run: a rep that already has a guess is left alone. Run it once this
+ * deploys, and again once clients write `guess`, to catch reps created in
+ * between:
+ *
+ *   npx convex run migrations:backfillRepGuesses
+ *   npx convex run --prod migrations:backfillRepGuesses
+ */
+export const backfillRepGuesses = internalMutation({
+	args: {
+		cursor: v.optional(v.string()),
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const page = await ctx.db
+			.query('reps')
+			.paginate({ cursor: args.cursor ?? null, numItems: 100 })
+
+		for (const rep of page.page) {
+			if (rep.guess === undefined) {
+				await ctx.db.patch('reps', rep._id, { guess: rep.notes })
+			}
+		}
+
+		if (!page.isDone) {
+			await ctx.scheduler.runAfter(
+				0,
+				internal.migrations.backfillRepGuesses,
+				{ cursor: page.continueCursor },
+			)
+			return
+		}
+		console.log('backfillRepGuesses done')
+	},
+})

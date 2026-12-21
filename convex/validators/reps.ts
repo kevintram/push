@@ -14,6 +14,9 @@ export const repBase = v.object({
 	date: v.string(), // YYYY-MM-DD
 	description: v.string(),
 	notes: v.string(),
+	// Replaces `description` and `notes`. Optional until every deployment has
+	// run `migrations.backfillRepGuesses`.
+	guess: v.optional(v.string()),
 	stabilityBefore: v.optional(v.number()),
 	difficultyBefore: v.optional(v.number()),
 	stateBefore: v.optional(learningState),
