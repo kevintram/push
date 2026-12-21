@@ -114,6 +114,7 @@ const card: Card = {
 	answer: 'Answer',
 	state: 'LEARNING',
 	lastRep: undefined,
+	repCount: 0,
 	searchText: 'Question\nAnswer',
 }
 

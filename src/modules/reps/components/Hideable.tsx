@@ -18,6 +18,8 @@ type HideableProps = {
 	revealed?: boolean
 	/** A key that also reveals, shown beside the Reveal button's label. */
 	revealHotkey?: AppHotkey
+	/** Styles for the cover, such as letting it bleed past the content. */
+	overlayXstyle?: stylex.StyleXStyles
 	xstyle?: stylex.StyleXStyles
 }
 
@@ -65,6 +67,7 @@ export function Hideable({
 	onRevealedChange,
 	revealed,
 	revealHotkey,
+	overlayXstyle,
 	xstyle,
 }: HideableProps) {
 	const [uncontrolledRevealed, setUncontrolledRevealed] = useState(
@@ -94,7 +97,7 @@ export function Hideable({
 				<Button
 					onClick={reveal}
 					variant='outline'
-					xstyle={styles.overlay}
+					xstyle={[styles.overlay, overlayXstyle]}
 					aria-keyshortcuts={
 						revealHotkey
 							? ariaKeyShortcuts(revealHotkey)

@@ -1,21 +1,33 @@
 import type { Id } from '@convex/_generated/dataModel'
+import * as stylex from '@stylexjs/stylex'
 import type { ReactNode } from 'react'
 
-import { CardItem } from '~/modules/reps/components/CardItem'
-import { CardList } from '~/modules/reps/components/CardList'
+import { CollectionCard } from '~/modules/reps/components/CollectionCard'
+// StyleX's dev server only resolves shared constants through the `~` alias.
+import { tableMarker } from '~/modules/reps/components/table.stylex'
 import type { Card } from '~/modules/reps/types/rep.types'
 import { deriveCardSrsState } from '~/modules/reps/utils/cardSrs'
 import type { DateString } from '~/types/date'
 
 import { AddToCollectionMenu } from './AddToCollectionMenu'
+import { CardGroupHeader } from './CardGroupHeader'
 import { type SelectMode, selectModeFor } from './collectionSelection'
+
+const styles = stylex.create({
+	// Cards lay themselves out against this width.
+	group: { containerType: 'inline-size' },
+	list: {
+		margin: 0,
+		padding: 0,
+		listStyle: 'none',
+	},
+})
 
 type CardGroupProps = {
 	cards: ReadonlyArray<Card>
 	today: DateString
+	/** The section's title. The unsectioned cards have none. */
 	title?: ReactNode
-	/** The title's heading level. Defaults to 2. */
-	headingLevel?: 2 | 3
 	actions?: ReactNode
 	/** Names the group's "Add" menu for assistive technology. */
 	addLabel: string
@@ -31,7 +43,6 @@ export function CardGroup({
 	cards,
 	today,
 	title,
-	headingLevel,
 	actions,
 	addLabel,
 	isAdding,
@@ -41,14 +52,11 @@ export function CardGroup({
 	onSelectCard,
 }: CardGroupProps) {
 	return (
-		<div>
-			<CardList
-				title={title}
-				headingLevel={headingLevel}
-				actions={actions}
-			>
+		<div {...stylex.props(styles.group, tableMarker)}>
+			{title ? <CardGroupHeader title={title} actions={actions} /> : null}
+			<ul {...stylex.props(styles.list)}>
 				{cards.map(card => (
-					<CardItem
+					<CollectionCard
 						key={card._id}
 						card={card}
 						srs={deriveCardSrsState(card, today)}
@@ -59,7 +67,7 @@ export function CardGroup({
 						}
 					/>
 				))}
-			</CardList>
+			</ul>
 			<AddToCollectionMenu
 				label={addLabel}
 				disabled={isAdding}

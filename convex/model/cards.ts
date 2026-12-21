@@ -19,7 +19,7 @@ export async function requireUserOwns(
 	ctx: QueryCtx,
 	userId: string,
 	cardId: Id<'cards'>,
-): Promise<Card> {
+): Promise<Doc<'cards'>> {
 	const card = await ctx.db.get('cards', cardId)
 
 	if (!card || card.ownerId !== userId) {
@@ -27,6 +27,27 @@ export async function requireUserOwns(
 	}
 
 	return card
+}
+
+/** How many reps `card` has, counting them if it doesn't store a count yet. */
+export async function countReps(
+	ctx: QueryCtx,
+	card: Doc<'cards'>,
+): Promise<number> {
+	if (card.repCount !== undefined) return card.repCount
+
+	const reps = await ctx.db
+		.query('reps')
+		.withIndex('by_cardId_ownerId', q =>
+			q.eq('cardId', card._id).eq('ownerId', card.ownerId),
+		)
+		.collect()
+	return reps.length
+}
+
+/** Project a storage row into the Card API shape. */
+export async function toCard(ctx: QueryCtx, card: Doc<'cards'>): Promise<Card> {
+	return { ...card, repCount: await countReps(ctx, card) }
 }
 
 /**
@@ -65,25 +86,27 @@ export async function listByCollection(
 ): Promise<Array<Card>> {
 	await Collections.requireUserOwns(ctx, userId, collectionId)
 
-	return await ctx.db
+	const cards = await ctx.db
 		.query('cards')
 		.withIndex('by_collectionId_ownerId', q =>
 			q.eq('collectionId', collectionId).eq('ownerId', userId),
 		)
 		.collect()
+	return await Promise.all(cards.map(card => toCard(ctx, card)))
 }
 
 export async function listFlagged(
 	ctx: QueryCtx,
 	userId: string,
 ): Promise<Array<Card>> {
-	return await ctx.db
+	const cards = await ctx.db
 		.query('cards')
 		.withIndex('by_ownerId_flaggedAt', q =>
 			q.eq('ownerId', userId).gt('flaggedAt', undefined),
 		)
 		.order('desc')
 		.collect()
+	return await Promise.all(cards.map(card => toCard(ctx, card)))
 }
 
 export async function get(
@@ -91,7 +114,7 @@ export async function get(
 	userId: string,
 	cardId: Id<'cards'>,
 ): Promise<Card> {
-	return await requireUserOwns(ctx, userId, cardId)
+	return await toCard(ctx, await requireUserOwns(ctx, userId, cardId))
 }
 
 export async function create(
@@ -123,6 +146,7 @@ export async function create(
 		...(fields.flaggedAt !== undefined && { flaggedAt: fields.flaggedAt }),
 		...(fields.retiredAt !== undefined && { retiredAt: fields.retiredAt }),
 		state: 'LEARNING',
+		repCount: 0,
 		// Newline-separated so the last word of one field cannot fuse to the
 		// first word of the next into a single bogus token. Nothing is
 		// normalized: Convex tokenizes and case-folds while indexing.
@@ -310,9 +334,7 @@ export async function remove(
 ): Promise<Array<Card>> {
 	// A card named twice is deleted once.
 	const cards = await Promise.all(
-		[...new Set(cardIds)].map(cardId =>
-			requireUserOwns(ctx, userId, cardId),
-		),
+		[...new Set(cardIds)].map(cardId => get(ctx, userId, cardId)),
 	)
 	// TODO(3): each card's reps are deleted in this same mutation, so
 	// deleting many cards with long histories can exceed the write limit.

@@ -65,6 +65,62 @@ describe('reps', () => {
 		expect(reps.map(rep => rep._id)).toEqual([latestRepId, firstRepId])
 	})
 
+	it('counts a card’s reps as they come and go', async () => {
+		const t = convexTest(schema, modules)
+		const asUserA = t.withIdentity(userAIdentity)
+		const collectionId = await asUserA.mutation(api.collections.create, {})
+		const cardId = await asUserA.mutation(api.cards.create, {
+			collectionId,
+		})
+		const repCount = async () =>
+			(await asUserA.query(api.cards.get, { cardId })).repCount
+		expect(await repCount()).toBe(0)
+
+		const { rep } = await asUserA.mutation(api.reps.create, {
+			cardId,
+			date: '2026-01-01',
+			rating: 'good',
+		})
+		await asUserA.mutation(api.reps.create, {
+			cardId,
+			date: '2026-01-02',
+			rating: 'good',
+		})
+		expect(await repCount()).toBe(2)
+
+		await asUserA.mutation(api.reps.remove, { repId: rep._id })
+		expect(await repCount()).toBe(1)
+	})
+
+	it('counts the reps of a card that predates the stored count', async () => {
+		const t = convexTest(schema, modules)
+		const asUserA = t.withIdentity(userAIdentity)
+		const collectionId = await asUserA.mutation(api.collections.create, {})
+		const cardId = await asUserA.mutation(api.cards.create, {
+			collectionId,
+		})
+		await t.run(async ctx => {
+			await ctx.db.patch('cards', cardId, { repCount: undefined })
+			await ctx.db.insert('reps', {
+				cardId,
+				date: '2026-01-01',
+				ownerId: userAIdentity.subject,
+				rating: 'good',
+				guess: '',
+			})
+		})
+		const repCount = async () =>
+			(await asUserA.query(api.cards.get, { cardId })).repCount
+		expect(await repCount()).toBe(1)
+
+		await asUserA.mutation(api.reps.create, {
+			cardId,
+			date: '2026-01-02',
+			rating: 'good',
+		})
+		expect(await repCount()).toBe(2)
+	})
+
 	it('reads a rep that has no guess yet as an empty guess', async () => {
 		const t = convexTest(schema, modules)
 		const asUserA = t.withIdentity(userAIdentity)
