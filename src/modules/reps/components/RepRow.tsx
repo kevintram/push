@@ -57,14 +57,14 @@ const styles = stylex.create({
 	},
 
 	cell: {
-		paddingBlock: spacing.xs,
+		paddingBlock: spacing.s4,
 		paddingInline: 0,
 	},
 	// Every cell after the rating's.
 	gap: {
 		paddingInlineStart: {
-			default: spacing.sm,
-			[wide]: spacing.lg,
+			default: spacing.s8,
+			[wide]: spacing.s16,
 		},
 	},
 	// Stacked, the rating and actions sit on the description's line.
@@ -109,7 +109,7 @@ const styles = stylex.create({
 			content: '""',
 			position: 'absolute',
 
-			borderRadius: radii.lg,
+			borderRadius: radii.s12,
 			backgroundColor: {
 				default: colorsSemantic.surfaceTransparent,
 				[stylex.when.ancestor(':hover')]:
@@ -130,7 +130,7 @@ const styles = stylex.create({
 	// description. It runs out of the description cell and under the actions.
 	details: {
 		alignItems: 'center',
-		columnGap: spacing.sm,
+		columnGap: spacing.s8,
 		display: {
 			default: 'flex',
 			[wide]: 'none',
@@ -143,7 +143,7 @@ const styles = stylex.create({
 	// Sets the details line off from the description above it. Without a
 	// description, the details line is the row's only line and needs no gap.
 	secondLine: {
-		marginBlockStart: spacing.xs,
+		marginBlockStart: spacing.s4,
 	},
 	detailsStrength: {
 		display: {

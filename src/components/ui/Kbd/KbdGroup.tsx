@@ -12,7 +12,7 @@ export interface KbdGroupProps extends Omit<
 const styles = stylex.create({
 	root: {
 		alignItems: 'center',
-		columnGap: spacing.xs,
+		columnGap: spacing.s4,
 		display: 'inline-flex',
 	},
 })

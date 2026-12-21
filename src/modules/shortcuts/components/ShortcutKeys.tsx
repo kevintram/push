@@ -3,6 +3,7 @@ import { type AppHotkey, formatForDisplay } from '@tanstack/react-hotkeys'
 import { Fragment } from 'react'
 
 import { Kbd, KbdGroup } from '~/components/ui'
+import { currentColorTints } from '~/styles/colors/colorsSemantic.stylex'
 import { fontSizes, fontWeights } from '~/styles/tokens.stylex'
 
 type ShortcutKeysProps = {
@@ -18,7 +19,7 @@ const styles = stylex.create({
 	// Tinted from the surrounding text color, like `Kbd`, so it sits a step
 	// quieter than the keys on any surface.
 	then: {
-		color: 'color-mix(in srgb, currentColor 60%, transparent)',
+		color: currentColorTints.textTertiary,
 		fontFamily: 'inherit',
 		fontSize: fontSizes.xs,
 		fontWeight: fontWeights.regular,

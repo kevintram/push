@@ -1,7 +1,7 @@
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
 import * as stylex from '@stylexjs/stylex'
 
-import { fontSizes, fontWeights } from '~/styles/tokens.stylex'
+import { fontSizes, fontWeights, lineHeights } from '~/styles/tokens.stylex'
 
 export interface DialogTitleProps extends Omit<
 	DialogPrimitive.Title.Props,
@@ -14,7 +14,7 @@ const styles = stylex.create({
 	title: {
 		fontSize: fontSizes.lg,
 		fontWeight: fontWeights.semibold,
-		lineHeight: 1.25,
+		lineHeight: lineHeights.heading,
 	},
 })
 

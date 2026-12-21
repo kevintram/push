@@ -48,9 +48,9 @@ const styles = stylex.create({
 		width: '100%',
 	},
 	toolbar: {
-		gap: spacing.md,
+		gap: spacing.s12,
 		paddingBlock: layout.topBarInset,
-		paddingInline: spacing.lg,
+		paddingInline: spacing.s16,
 		alignItems: 'center',
 		display: 'flex',
 		flexShrink: 0,
@@ -63,14 +63,14 @@ const styles = stylex.create({
 		minWidth: 0,
 	},
 	body: {
-		gap: spacing.lg,
+		gap: spacing.s16,
 		overflow: 'hidden',
-		paddingInline: spacing.lg,
+		paddingInline: spacing.s16,
 		display: 'flex',
 		flexBasis: 0,
 		flexGrow: 1,
 		flexShrink: 1,
-		paddingBlockEnd: spacing.lg,
+		paddingBlockEnd: spacing.s16,
 		// Anchors the selected cards' action bar, which floats over the
 		// scroll area rather than scrolling with it.
 		position: 'relative',
@@ -87,23 +87,23 @@ const styles = stylex.create({
 		// Focus follows the selection and scrolls the focused item into view.
 		// This keeps it above the selection's action bar, which floats over
 		// the bottom of this area whenever something is selected.
-		scrollPaddingBlockEnd: `calc(${buttonSizes.small} + ${spacing['4xl']})`,
+		scrollPaddingBlockEnd: `calc(${buttonSizes.small} + ${spacing.s64})`,
 		minHeight: 0,
 		minWidth: 0,
 	},
 	content: {
-		gap: spacing.xl,
-		paddingInline: spacing.lg,
+		gap: spacing.s24,
+		paddingInline: spacing.s16,
 		display: 'flex',
 		flexDirection: 'column',
 		flexShrink: 1,
-		marginBlockStart: spacing.xl,
-		maxWidth: `calc(${layout.contentColumnMaxWidth} + (${spacing.lg} * 2))`,
+		marginBlockStart: spacing.s24,
+		maxWidth: `calc(${layout.contentColumnMaxWidth} + (${spacing.s16} * 2))`,
 		minWidth: 0,
 		width: '100%',
 	},
 	collectionDetails: {
-		gap: spacing.xs,
+		gap: spacing.s4,
 		display: 'flex',
 		flexDirection: 'column',
 	},
@@ -114,7 +114,7 @@ const styles = stylex.create({
 	titleText: {
 		fontSize: fontSizes['2xl'],
 		fontWeight: fontWeights.semibold,
-		lineHeight: '2rem',
+		lineHeight: buttonSizes.small,
 		overflowWrap: 'break-word',
 		whiteSpace: 'pre-wrap',
 	},
@@ -139,15 +139,15 @@ const styles = stylex.create({
 	},
 	titleMenu: {
 		alignItems: 'center',
-		blockSize: '2rem',
+		blockSize: buttonSizes.small,
 		display: 'inline-flex',
-		marginInlineStart: spacing.sm,
+		marginInlineStart: spacing.s8,
 		pointerEvents: 'auto',
 		verticalAlign: 'top',
 	},
 	menuTrigger: {
 		padding: 0,
-		borderRadius: radii.sm,
+		borderRadius: radii.s8,
 		borderWidth: 0,
 		alignItems: 'center',
 		backgroundColor: {

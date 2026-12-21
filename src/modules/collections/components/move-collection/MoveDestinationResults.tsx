@@ -16,14 +16,14 @@ const styles = stylex.create({
 	},
 	// Matches the search dialog's result links, as a choice rather than a link.
 	result: {
-		gap: '3px',
-		paddingBlock: spacing.md,
-		paddingInline: spacing.md,
+		gap: spacing.s4,
+		paddingBlock: spacing.s12,
+		paddingInline: spacing.s12,
 		display: 'flex',
 		flexDirection: 'column',
 		inlineSize: '100%',
 
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		borderWidth: 0,
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,
@@ -49,8 +49,8 @@ const styles = stylex.create({
 	},
 	status: {
 		margin: 0,
-		paddingBlock: spacing['2xl'],
-		paddingInline: spacing.xl,
+		paddingBlock: spacing.s32,
+		paddingInline: spacing.s24,
 		color: colorsSemantic.textSecondary,
 		fontSize: fontSizes.sm,
 		textAlign: 'center',

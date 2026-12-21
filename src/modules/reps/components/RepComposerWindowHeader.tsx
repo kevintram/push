@@ -10,24 +10,28 @@ import {
 	TooltipTrigger,
 } from '~/components/ui'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
-import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import {
+	colorsSemantic,
+	currentColorTints,
+} from '~/styles/colors/colorsSemantic.stylex'
 import {
 	fontSizes,
 	fontWeights,
 	iconSizes,
+	lineHeights,
 	spacing,
 } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
 	header: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 		alignItems: 'center',
 		display: 'flex',
 		flexShrink: 0,
 		justifyContent: 'space-between',
 		minInlineSize: 0,
-		paddingInlineEnd: spacing.xs,
-		paddingInlineStart: spacing.sm,
+		paddingInlineEnd: spacing.s4,
+		paddingInlineStart: spacing.s8,
 	},
 	title: {
 		margin: 0,
@@ -37,7 +41,7 @@ const styles = stylex.create({
 		flexShrink: 1,
 		fontSize: fontSizes.md,
 		fontWeight: fontWeights.medium,
-		lineHeight: 1.3,
+		lineHeight: lineHeights.heading,
 		minInlineSize: 0,
 		textAlign: 'start',
 		textOverflow: 'ellipsis',
@@ -65,7 +69,7 @@ const styles = stylex.create({
 		},
 	},
 	actions: {
-		gap: spacing.xs,
+		gap: spacing.s4,
 		alignItems: 'center',
 		display: 'flex',
 		flexShrink: 0,
@@ -77,8 +81,8 @@ const styles = stylex.create({
 	control: {
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,
-			':hover': 'color-mix(in srgb, currentColor 15%, transparent)',
-			':active': 'color-mix(in srgb, currentColor 22%, transparent)',
+			':hover': currentColorTints.surfaceHover,
+			':active': currentColorTints.surfaceActive,
 		},
 		color: {
 			default: 'inherit',

@@ -12,6 +12,7 @@ import {
 	fontSizes,
 	fontWeights,
 	iconSizes,
+	lineHeights,
 	radii,
 	spacing,
 } from '~/styles/tokens.stylex'
@@ -43,7 +44,7 @@ const styles = stylex.create({
 		flexShrink: 0,
 	},
 	expanded: {
-		gap: '6px',
+		gap: spacing.s6,
 		alignItems: 'center',
 		display: {
 			[collapsed]: 'none',
@@ -108,10 +109,9 @@ const styles = stylex.create({
 		borderRadius: radii.full,
 		borderStyle: 'none',
 		paddingBlock: 0,
-		paddingInlineEnd: '12px',
-		paddingInlineStart: '11px',
+		paddingInline: spacing.s12,
 
-		gap: spacing.sm,
+		gap: spacing.s8,
 		alignItems: 'center',
 		blockSize: TRAY_BLOCK_SIZE,
 		display: {
@@ -146,11 +146,11 @@ const styles = stylex.create({
 		color: colorsSemantic.textPrimary,
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.medium,
-		lineHeight: 1,
+		lineHeight: lineHeights.single,
 		whiteSpace: 'nowrap',
 	},
 	tray: {
-		padding: spacing.xs,
+		padding: spacing.s4,
 
 		borderRadius: radii.full,
 		alignItems: 'center',
@@ -163,7 +163,7 @@ const styles = stylex.create({
 	// Between every pair of segments, like tabs. It hides beside the checked
 	// segment but keeps its space, so the segments never shift.
 	separator: {
-		marginInline: '2px',
+		marginInline: spacing.s2,
 		backgroundColor: colorsSemantic.borderPrimary,
 		blockSize: '20px',
 		flexShrink: 0,
@@ -181,10 +181,10 @@ const styles = stylex.create({
 		borderRadius: radii.full,
 		paddingBlock: 0,
 		paddingInlineEnd: {
-			default: '6px',
-			[noKeys]: '10px',
+			default: spacing.s6,
+			[noKeys]: spacing.s10,
 		},
-		paddingInlineStart: '10px',
+		paddingInlineStart: spacing.s10,
 
 		alignItems: 'center',
 		blockSize: '32px',
@@ -211,7 +211,7 @@ const styles = stylex.create({
 		},
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.regular,
-		lineHeight: 1,
+		lineHeight: lineHeights.single,
 		outlineColor: {
 			default: colorsSemantic.surfaceTransparent,
 			':focus-visible': colorsSemantic.borderFocus,
@@ -242,7 +242,7 @@ const styles = stylex.create({
 		fontWeight: fontWeights.medium,
 	},
 	label: {
-		gap: '6px',
+		gap: spacing.s6,
 		alignItems: 'center',
 		display: 'inline-flex',
 	},

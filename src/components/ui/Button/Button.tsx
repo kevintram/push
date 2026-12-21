@@ -6,18 +6,19 @@ import {
 	buttonSizes,
 	fontSizes,
 	fontWeights,
+	lineHeights,
 	radii,
 	spacing,
 } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
 	base: {
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		borderStyle: 'solid',
 		borderWidth: '1px',
 
-		gap: spacing.sm,
-		paddingBlock: spacing.none,
+		gap: spacing.s8,
+		paddingBlock: spacing.s0,
 
 		alignItems: 'center',
 		display: 'inline-flex',
@@ -27,7 +28,7 @@ const styles = stylex.create({
 		textDecoration: 'none',
 		fontSize: fontSizes.md,
 		fontWeight: fontWeights.regular,
-		lineHeight: 1.5,
+		lineHeight: lineHeights.body,
 		whiteSpace: 'nowrap',
 
 		cursor: 'pointer',
@@ -58,7 +59,7 @@ const styles = stylex.create({
 		userSelect: 'none',
 	},
 	iconButton: {
-		paddingInline: spacing.none,
+		paddingInline: spacing.s0,
 		aspectRatio: '1 / 1',
 	},
 	disabled: {
@@ -211,30 +212,30 @@ const disabledVariants = stylex.create({
 
 const sizeVariants = stylex.create({
 	micro: {
-		borderRadius: radii.sm,
-		gap: spacing.xs,
-		paddingInline: spacing.sm,
+		borderRadius: radii.s8,
+		gap: spacing.s4,
+		paddingInline: spacing.s8,
 		blockSize: buttonSizes.micro,
 		fontSize: fontSizes.sm,
 	},
 	tiny: {
-		borderRadius: radii.sm,
-		gap: spacing.xs,
-		paddingInline: spacing.sm,
+		borderRadius: radii.s8,
+		gap: spacing.s4,
+		paddingInline: spacing.s8,
 		blockSize: buttonSizes.tiny,
 		fontSize: fontSizes.sm,
 	},
 	small: {
-		gap: spacing.xs,
-		paddingInline: spacing.sm,
+		gap: spacing.s4,
+		paddingInline: spacing.s8,
 		blockSize: buttonSizes.small,
 	},
 	medium: {
-		paddingInline: spacing.md,
+		paddingInline: spacing.s12,
 		blockSize: buttonSizes.medium,
 	},
 	large: {
-		paddingInline: spacing.md,
+		paddingInline: spacing.s12,
 		blockSize: buttonSizes.large,
 	},
 })

@@ -16,7 +16,7 @@ export interface TreeItemProps extends Omit<
 
 const styles = stylex.create({
 	root: {
-		borderRadius: radii.md,
+		borderRadius: radii.s10,
 		gap: 0,
 		display: 'flex',
 		flexDirection: 'column',

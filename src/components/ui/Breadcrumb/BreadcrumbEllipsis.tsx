@@ -17,7 +17,7 @@ const styles = stylex.create({
 	// Pulls the hitbox partway into the list gap so the glyph sits closer to
 	// its separators while the focus ring still clears them.
 	ellipsis: {
-		marginInline: `calc(${spacing['2xs']} * -1)`,
+		marginInline: `calc(${spacing.s2} * -1)`,
 	},
 	icon: {
 		blockSize: iconSizes.sm,

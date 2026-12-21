@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { spacing } from '~/styles/tokens.stylex'
+
 import { Button } from '../../Button'
 import {
 	Dialog,
@@ -18,7 +20,7 @@ import {
 
 const testStyles = stylex.create({
 	viewport: {
-		paddingBlockStart: '2px',
+		paddingBlockStart: spacing.s2,
 	},
 })
 

@@ -53,7 +53,7 @@ const styles = stylex.create({
 		flexDirection: 'column',
 		listStyleType: 'none',
 		paddingInlineEnd: 0,
-		paddingInlineStart: spacing.md,
+		paddingInlineStart: spacing.s12,
 	},
 })
 

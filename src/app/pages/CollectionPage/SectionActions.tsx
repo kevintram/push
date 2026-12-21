@@ -15,21 +15,20 @@ import { toastName } from '~/components/ui/Toast'
 import { useDeleteCollectionItems } from '~/modules/collections/api/collectionItemQueries'
 import { useConvertSectionsToCollections } from '~/modules/collections/api/sectionQueries'
 import { MoveCollectionItemsDialog } from '~/modules/collections/components/MoveCollectionItemsDialog'
-import { iconSizes, radii } from '~/styles/tokens.stylex'
+import { iconSizes, radii, spacing } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
 	// A short, wide pill that sits on the title's line, as in Things, rather
-	// than a full-height button towering over the title. The margin centers it
-	// on the column labels' 21px line, which sits 1px above the bottom of the
-	// row to share the title's baseline, so its dots line up with the labels
+	// than a full-height button towering over the title. The margin nudges it
+	// onto the column labels' 21px line so its dots align with the labels
 	// beside it.
 	trigger: {
-		borderRadius: radii.xs,
+		borderRadius: radii.s6,
 
 		aspectRatio: 'auto',
 		blockSize: '20px',
 		inlineSize: '28px',
-		marginBlockEnd: '1.5px',
+		marginBlockEnd: spacing.s2,
 	},
 })
 

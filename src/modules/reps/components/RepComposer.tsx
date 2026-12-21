@@ -9,7 +9,12 @@ import { ariaKeyShortcuts } from '~/modules/shortcuts/ariaKeyShortcuts'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
 import { scrollFade } from '~/styles/scrollFade'
 import { scrollFadeVars } from '~/styles/scrollFade.stylex'
-import { fontSizes, fontWeights, spacing } from '~/styles/tokens.stylex'
+import {
+	fontSizes,
+	fontWeights,
+	lineHeights,
+	spacing,
+} from '~/styles/tokens.stylex'
 
 import { RatingButtons } from './RatingButtons'
 import { useRepComposerState } from './repComposerContext'
@@ -17,7 +22,7 @@ import { RepDatePicker } from './RepDatePicker'
 
 const styles = stylex.create({
 	composer: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 
 		padding: 0,
 		marginInline: 0,
@@ -31,7 +36,7 @@ const styles = stylex.create({
 	// Unclipped, so the ratings' focus rings show; the editor below scrolls
 	// on its own.
 	body: {
-		gap: spacing.md,
+		gap: spacing.s12,
 		display: 'flex',
 		flexBasis: 0,
 		flexDirection: 'column',
@@ -43,10 +48,10 @@ const styles = stylex.create({
 	editor: {
 		// Room for a focused field's ring, which this scroll area would
 		// otherwise clip: its 2px offset plus its 2px width.
-		margin: '-4px',
-		padding: '4px',
+		margin: `calc(${spacing.s4} * -1)`,
+		padding: spacing.s4,
 
-		gap: spacing.sm,
+		gap: spacing.s8,
 		display: 'flex',
 		flexBasis: 0,
 		flexDirection: 'column',
@@ -61,8 +66,8 @@ const styles = stylex.create({
 		flexShrink: 0,
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.medium,
-		lineHeight: 1.4,
-		marginBlockStart: '4px',
+		lineHeight: lineHeights.body,
+		marginBlockStart: spacing.s4,
 		overflowWrap: 'anywhere',
 	},
 	notes: {
@@ -71,27 +76,27 @@ const styles = stylex.create({
 		flexShrink: 0,
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.regular,
-		lineHeight: 1.4,
+		lineHeight: lineHeights.body,
 		minBlockSize: '5rem',
 		overflowWrap: 'anywhere',
 	},
 	footer: {
 		alignItems: 'center',
-		columnGap: spacing.sm,
+		columnGap: spacing.s8,
 		display: 'flex',
 		flexShrink: 0,
 		justifyContent: 'space-between',
-		minBlockSize: spacing.xl,
+		minBlockSize: spacing.s24,
 	},
 	footerMetadata: {
 		alignItems: 'center',
-		columnGap: spacing.md,
+		columnGap: spacing.s12,
 		display: 'flex',
 		flexGrow: 1,
 		flexShrink: 1,
 		flexWrap: 'wrap',
 		minInlineSize: 0,
-		rowGap: spacing.xs,
+		rowGap: spacing.s4,
 	},
 })
 

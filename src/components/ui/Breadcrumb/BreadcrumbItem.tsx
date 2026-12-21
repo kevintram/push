@@ -11,7 +11,7 @@ export interface BreadcrumbItemProps extends Omit<
 
 const styles = stylex.create({
 	item: {
-		gap: spacing.xs,
+		gap: spacing.s4,
 
 		alignItems: 'center',
 		display: 'inline-flex',

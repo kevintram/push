@@ -13,13 +13,13 @@ const styles = stylex.create({
 		listStyle: 'none',
 	},
 	link: {
-		gap: '3px',
-		paddingBlock: spacing.md,
-		paddingInline: spacing.md,
+		gap: spacing.s4,
+		paddingBlock: spacing.s12,
+		paddingInline: spacing.s12,
 		display: 'flex',
 		flexDirection: 'column',
 
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		textDecoration: 'none',
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,

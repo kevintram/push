@@ -39,8 +39,8 @@ const styles = stylex.create({
 		outlineOffset: '-2px',
 		outlineStyle: 'solid',
 		outlineWidth: '2px',
-		paddingInlineEnd: spacing.xs,
-		paddingInlineStart: spacing.none,
+		paddingInlineEnd: spacing.s4,
+		paddingInlineStart: spacing.s0,
 		textAlign: 'start',
 	},
 	selected: {

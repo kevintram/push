@@ -1,6 +1,13 @@
 import * as stylex from '@stylexjs/stylex'
 
-import { fontSizes, fontWeights, radii, spacing } from '~/styles/tokens.stylex'
+import { currentColorTints } from '~/styles/colors/colorsSemantic.stylex'
+import {
+	fontSizes,
+	fontWeights,
+	lineHeights,
+	radii,
+	spacing,
+} from '~/styles/tokens.stylex'
 
 export interface KbdProps extends Omit<
 	React.ComponentProps<'kbd'>,
@@ -13,21 +20,21 @@ const styles = stylex.create({
 	// Tinted from the surrounding text color, so a key reads the same on any
 	// surface: a tooltip, a highlighted menu row, or an inverse toolbar.
 	root: {
-		paddingInline: spacing.xs,
+		paddingInline: spacing.s4,
 
-		borderRadius: radii.xs,
+		borderRadius: radii.s6,
 		alignItems: 'center',
-		backgroundColor: 'color-mix(in srgb, currentColor 12%, transparent)',
+		backgroundColor: currentColorTints.surfaceSubtle,
 		blockSize: '20px',
-		color: 'color-mix(in srgb, currentColor 75%, transparent)',
-		columnGap: spacing.xs,
+		color: currentColorTints.textSecondary,
+		columnGap: spacing.s4,
 		display: 'inline-flex',
 		fontFamily: 'inherit',
 		fontSize: fontSizes.xs,
 		fontWeight: fontWeights.medium,
 		inlineSize: 'fit-content',
 		justifyContent: 'center',
-		lineHeight: 1,
+		lineHeight: lineHeights.single,
 		minInlineSize: '20px',
 		pointerEvents: 'none',
 		userSelect: 'none',

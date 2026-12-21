@@ -24,7 +24,7 @@ const styles = stylex.create({
 		// Lets the collection scrollbar reach through the end padding.
 		[collectionsNavigationVars.edgeInset]: layout.appShellInset,
 		// Separates the header and each section.
-		gap: spacing.md,
+		gap: spacing.s12,
 		blockSize: '100%',
 		display: 'flex',
 		flexDirection: 'column',
@@ -48,7 +48,7 @@ const styles = stylex.create({
 		display: 'flex',
 		fontSize: fontSizes.lg,
 		fontWeight: fontWeights.semibold,
-		marginInlineStart: spacing['2xs'],
+		marginInlineStart: spacing.s2,
 	},
 	actions: {
 		display: 'flex',

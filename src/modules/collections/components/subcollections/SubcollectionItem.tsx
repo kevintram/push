@@ -28,10 +28,10 @@ const styles = stylex.create({
 		maxInlineSize: '240px',
 		minInlineSize: 0,
 		// The title's fade takes the end padding, per `textFade`.
-		paddingInlineEnd: spacing.none,
+		paddingInlineEnd: spacing.s0,
 	},
 	title: {
-		[textFadeVars.size]: spacing.md,
+		[textFadeVars.size]: spacing.s12,
 	},
 	icon: {
 		flexShrink: 0,

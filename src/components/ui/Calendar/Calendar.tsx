@@ -8,9 +8,9 @@ import { CalendarChevron } from './CalendarChevron'
 import { CalendarDayButton } from './CalendarDayButton'
 
 const styles = stylex.create({
-	root: { padding: spacing.md, inlineSize: 'fit-content' },
+	root: { padding: spacing.s12, inlineSize: 'fit-content' },
 	months: { display: 'flex', position: 'relative' },
-	month: { display: 'flex', flexDirection: 'column', rowGap: spacing.md },
+	month: { display: 'flex', flexDirection: 'column', rowGap: spacing.s12 },
 	monthCaption: {
 		alignItems: 'center',
 		blockSize: '32px',
@@ -30,9 +30,9 @@ const styles = stylex.create({
 		position: 'absolute',
 	},
 	navButton: {
-		padding: spacing.none,
+		padding: spacing.s0,
 		borderColor: colorsSemantic.surfaceTransparent,
-		borderRadius: radii.sm,
+		borderRadius: radii.s8,
 		borderStyle: 'solid',
 		borderWidth: '1px',
 		alignItems: 'center',
@@ -65,7 +65,7 @@ const styles = stylex.create({
 		textAlign: 'center',
 		userSelect: 'none',
 	},
-	week: { display: 'flex', marginBlockStart: spacing.xs },
+	week: { display: 'flex', marginBlockStart: spacing.s4 },
 	day: {
 		blockSize: '32px',
 		inlineSize: '32px',

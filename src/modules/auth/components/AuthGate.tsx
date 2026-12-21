@@ -9,6 +9,7 @@ import {
 	fontSizes,
 	fontWeights,
 	iconSizes,
+	lineHeights,
 	spacing,
 } from '~/styles/tokens.stylex'
 
@@ -22,7 +23,7 @@ const AUTH_PENDING_VISIBLE_AFTER_MS = 500
 
 const styles = stylex.create({
 	page: {
-		padding: spacing.xl,
+		padding: spacing.s24,
 
 		alignItems: 'center',
 		display: 'flex',
@@ -30,7 +31,7 @@ const styles = stylex.create({
 		minHeight: '100svh',
 	},
 	content: {
-		gap: spacing.lg,
+		gap: spacing.s16,
 
 		alignItems: 'center',
 		display: 'flex',
@@ -38,12 +39,12 @@ const styles = stylex.create({
 		textAlign: 'center',
 	},
 	title: {
-		margin: spacing.none,
+		margin: spacing.s0,
 
 		fontSize: fontSizes.xl,
 		fontWeight: fontWeights.semibold,
 		letterSpacing: '-0.02em',
-		lineHeight: 1.3,
+		lineHeight: lineHeights.heading,
 	},
 })
 

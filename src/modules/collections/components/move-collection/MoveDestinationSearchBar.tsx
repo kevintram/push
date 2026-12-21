@@ -4,17 +4,22 @@ import { useRef } from 'react'
 
 import { Button } from '~/components/ui'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { fontSizes, iconSizes, spacing } from '~/styles/tokens.stylex'
+import {
+	fontSizes,
+	iconSizes,
+	lineHeights,
+	spacing,
+} from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
 	bar: {
-		gap: spacing.sm,
-		paddingBlock: spacing.sm,
+		gap: spacing.s8,
+		paddingBlock: spacing.s8,
 		alignItems: 'center',
 		display: 'flex',
 		// Puts the search icon on the tree's chevron column.
-		paddingInlineEnd: spacing.sm,
-		paddingInlineStart: spacing.lg,
+		paddingInlineEnd: spacing.s8,
+		paddingInlineStart: spacing.s16,
 
 		borderBlockEndColor: colorsSemantic.borderSubtle,
 		borderBlockEndStyle: 'solid',
@@ -39,7 +44,7 @@ const styles = stylex.create({
 		color: colorsSemantic.textPrimary,
 		fontFamily: 'inherit',
 		fontSize: fontSizes.sm,
-		lineHeight: 1.4,
+		lineHeight: lineHeights.body,
 		// `appearance: none` on the input does not remove Chrome's clear button.
 		'::-webkit-search-cancel-button': { display: 'none' },
 		'::placeholder': {

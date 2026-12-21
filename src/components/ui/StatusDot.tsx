@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { radii } from '~/styles/tokens.stylex'
 
 export interface StatusDotProps {
 	xstyle?: stylex.StyleXStyles
@@ -8,7 +9,7 @@ export interface StatusDotProps {
 
 const styles = stylex.create({
 	dot: {
-		borderRadius: '50%',
+		borderRadius: radii.full,
 		backgroundColor: colorsSemantic.textPrimary,
 		blockSize: '6px',
 		flexShrink: 0,

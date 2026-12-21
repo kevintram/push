@@ -11,7 +11,7 @@ import { CardStatusToggles } from './CardStatusToggles'
 
 const styles = stylex.create({
 	container: {
-		gap: spacing.xs,
+		gap: spacing.s4,
 		alignItems: 'center',
 		display: 'flex',
 		flexShrink: 0,

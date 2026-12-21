@@ -12,7 +12,7 @@ export interface BreadcrumbListProps extends Omit<
 
 const styles = stylex.create({
 	list: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 
 		listStyle: 'none',
 		alignItems: 'center',
@@ -21,7 +21,7 @@ const styles = stylex.create({
 		flexWrap: 'wrap',
 		fontSize: fontSizes.sm,
 		overflowWrap: 'break-word',
-		paddingInlineStart: spacing.none,
+		paddingInlineStart: spacing.s0,
 	},
 })
 

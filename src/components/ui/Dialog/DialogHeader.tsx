@@ -11,7 +11,7 @@ export interface DialogHeaderProps extends Omit<
 
 const styles = stylex.create({
 	header: {
-		gap: spacing.sm,
+		gap: spacing.s8,
 		display: 'flex',
 		inlineSize: '100%',
 	},

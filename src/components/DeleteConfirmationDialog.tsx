@@ -14,7 +14,7 @@ import { spacing } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
 	header: {
-		gap: spacing.lg,
+		gap: spacing.s16,
 		flexDirection: 'column',
 	},
 	title: {
@@ -23,7 +23,6 @@ const styles = stylex.create({
 	description: {
 		display: 'flex',
 		flexDirection: 'column',
-		lineHeight: '20px',
 	},
 })
 

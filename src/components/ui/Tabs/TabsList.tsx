@@ -4,6 +4,7 @@ import * as stylex from '@stylexjs/stylex'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { radii } from '~/styles/tokens.stylex'
 
+import { tabsConsts } from './tabs.stylex'
 import { type TabsVariant, TabsVariantContext } from './TabsContext'
 
 export interface TabsListProps extends Omit<
@@ -29,7 +30,7 @@ const styles = stylex.create({
 		justifyContent: 'center',
 	},
 	default: {
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		backgroundColor: colorsSemantic.surfaceSecondary,
 		color: colorsSemantic.textSecondary,
 	},
@@ -40,13 +41,13 @@ const styles = stylex.create({
 				colorsSemantic.surfaceTransparent,
 		},
 		borderBlockEndStyle: 'solid',
-		borderBlockEndWidth: '1px',
+		borderBlockEndWidth: tabsConsts.borderWidth,
 		borderInlineEndColor: {
 			default: colorsSemantic.surfaceTransparent,
 			':is([data-orientation="vertical"])': colorsSemantic.borderSubtle,
 		},
 		borderInlineEndStyle: 'solid',
-		borderInlineEndWidth: '1px',
+		borderInlineEndWidth: tabsConsts.borderWidth,
 	},
 })
 

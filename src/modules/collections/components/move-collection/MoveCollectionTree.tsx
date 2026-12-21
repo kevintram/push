@@ -27,7 +27,7 @@ const styles = stylex.create({
 	// Holds the header and the tree so choosing the top level highlights both,
 	// as dragging onto the sidebar's Collections section does.
 	root: {
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		display: 'flex',
 		flexDirection: 'column',
 		minBlockSize: '100%',
@@ -37,14 +37,14 @@ const styles = stylex.create({
 	},
 	// Matches the sidebar's Collections header.
 	header: {
-		gap: spacing.xs,
+		gap: spacing.s4,
 		alignItems: 'center',
 		blockSize: appSidebar.rowHeight,
 		display: 'flex',
-		paddingInlineEnd: spacing['2xs'],
+		paddingInlineEnd: spacing.s2,
 	},
 	headerLabel: {
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		borderWidth: 0,
 		paddingBlock: 0,
 		paddingInline: appSidebar.rowInset,

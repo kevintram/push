@@ -6,9 +6,9 @@ import { fontSizes, fontWeights, radii, spacing } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
 	container: {
-		padding: spacing.lg,
+		padding: spacing.s16,
 		borderColor: colorsSemantic.borderSubtle,
-		borderRadius: radii.xl,
+		borderRadius: radii.s16,
 		borderStyle: 'solid',
 		borderWidth: 1,
 		backgroundColor: colorsSemantic.surfaceSecondary,
@@ -16,7 +16,7 @@ const styles = stylex.create({
 	header: {
 		alignItems: 'center',
 		display: 'flex',
-		paddingBlockEnd: spacing.sm,
+		paddingBlockEnd: spacing.s8,
 	},
 	title: {
 		margin: 0,

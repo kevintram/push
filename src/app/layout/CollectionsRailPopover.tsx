@@ -15,7 +15,7 @@ import { appSidebar, spacing } from '~/styles/tokens.stylex'
 const styles = stylex.create({
 	// Runs from the trigger to the bottom of the viewport.
 	content: {
-		padding: spacing.xs,
+		padding: spacing.s4,
 
 		blockSize: 'var(--available-height)',
 		display: 'flex',

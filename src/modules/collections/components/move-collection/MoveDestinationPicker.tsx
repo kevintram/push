@@ -19,7 +19,7 @@ const styles = stylex.create({
 	// doesn't resize as the tree, results, and messages swap in.
 	frame: {
 		borderColor: colorsSemantic.borderSubtle,
-		borderRadius: radii.lg,
+		borderRadius: radii.s12,
 		borderStyle: 'solid',
 		borderWidth: '1px',
 		overflow: 'hidden',
@@ -44,20 +44,20 @@ const styles = stylex.create({
 		overflowY: 'auto',
 	},
 	treePadding: {
-		padding: spacing.sm,
+		padding: spacing.s8,
 	},
 	// Lines result text up with the search icon, as in the search dialog.
 	resultsPadding: {
-		paddingBlock: spacing.xs,
-		paddingInline: spacing.xs,
+		paddingBlock: spacing.s4,
+		paddingInline: spacing.s4,
 	},
 	// Lets the last row scroll above the reveal pill.
 	treeWithPill: {
-		paddingBlockEnd: spacing['3xl'],
+		paddingBlockEnd: spacing.s48,
 	},
 	status: {
 		margin: 0,
-		padding: spacing.sm,
+		padding: spacing.s8,
 		color: colorsSemantic.textSecondary,
 		fontSize: fontSizes.sm,
 	},

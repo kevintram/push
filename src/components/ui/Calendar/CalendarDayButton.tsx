@@ -9,7 +9,7 @@ const DARK = '@media (prefers-color-scheme: dark)'
 
 const styles = stylex.create({
 	button: {
-		padding: spacing.none,
+		padding: spacing.s0,
 		borderColor: colorsSemantic.surfaceTransparent,
 		borderRadius: radii.full,
 		borderStyle: 'solid',

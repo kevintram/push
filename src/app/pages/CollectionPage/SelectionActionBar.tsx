@@ -47,7 +47,7 @@ const styles = stylex.create({
 	dock: {
 		insetInline: 0,
 		display: 'flex',
-		insetBlockEnd: spacing['4xl'],
+		insetBlockEnd: spacing.s64,
 		justifyContent: 'center',
 		pointerEvents: 'none',
 		position: 'absolute',
@@ -55,10 +55,10 @@ const styles = stylex.create({
 	},
 	// Contrast-reversed, like the library's reveal pill.
 	bar: {
-		padding: spacing.xs,
+		padding: spacing.s4,
 		borderRadius: radii.full,
-		gap: spacing['2xs'],
-		paddingInlineStart: spacing.md,
+		gap: spacing.s2,
+		paddingInlineStart: spacing.s12,
 		pointerEvents: 'auto',
 
 		alignItems: 'center',
@@ -75,7 +75,7 @@ const styles = stylex.create({
 		animationTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
 	},
 	count: {
-		paddingInlineEnd: spacing.sm,
+		paddingInlineEnd: spacing.s8,
 
 		color: colorsSemantic.textOnInverseSecondary,
 		fontSize: fontSizes.sm,

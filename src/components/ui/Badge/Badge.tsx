@@ -3,17 +3,23 @@ import { useRender } from '@base-ui/react/use-render'
 import * as stylex from '@stylexjs/stylex'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { fontSizes, fontWeights, radii, spacing } from '~/styles/tokens.stylex'
+import {
+	fontSizes,
+	fontWeights,
+	lineHeights,
+	radii,
+	spacing,
+} from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
 	base: {
-		paddingInline: spacing.sm,
+		paddingInline: spacing.s8,
 
-		borderRadius: radii.xs,
+		borderRadius: radii.s6,
 		borderStyle: 'solid',
 		borderWidth: '1px',
 
-		gap: spacing.xs,
+		gap: spacing.s4,
 
 		alignItems: 'center',
 		display: 'inline-flex',
@@ -24,7 +30,7 @@ const styles = stylex.create({
 		fontSize: fontSizes.xs,
 		fontWeight: fontWeights.medium,
 		inlineSize: 'fit-content',
-		lineHeight: 1,
+		lineHeight: lineHeights.single,
 		whiteSpace: 'nowrap',
 
 		outlineColor: {

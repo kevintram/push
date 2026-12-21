@@ -18,9 +18,9 @@ const PREVIEW_COUNT = 3
 
 const styles = stylex.create({
 	section: {
-		paddingInline: spacing.xs,
-		paddingBlockEnd: spacing.sm,
-		paddingBlockStart: spacing.lg,
+		paddingInline: spacing.s4,
+		paddingBlockEnd: spacing.s8,
+		paddingBlockStart: spacing.s16,
 	},
 	// An expanded group fills the results area and scrolls only its list, so
 	// the header stays put above the scroll fade instead of under it.
@@ -30,10 +30,10 @@ const styles = stylex.create({
 		flexDirection: 'column',
 	},
 	header: {
-		paddingBlock: spacing.xs,
+		paddingBlock: spacing.s4,
 		// Matches the inline padding of a result link so the heading sits on
 		// the same text edge as the titles below it.
-		paddingInline: spacing.md,
+		paddingInline: spacing.s12,
 		alignItems: 'center',
 		display: 'flex',
 		minBlockSize: '32px',
