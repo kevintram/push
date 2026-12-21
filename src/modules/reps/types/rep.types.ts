@@ -8,7 +8,7 @@ export type { Card }
 /** Client-derived scheduling metadata displayed alongside a card. */
 export type CardSrsState = {
 	stability: number | null
-	lastReviewedAt: DateString | null
+	lastRepAt: DateString | null
 	lastRating: Rating | null
 	nextDueAt: DateString | null
 	/** Recall probability today, between zero and one. */

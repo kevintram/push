@@ -29,7 +29,7 @@ function card(overrides: Partial<Card> = {}): Card {
 describe('deriveCardSrsState', () => {
 	it('represents a card without SRS state as unreviewed', () => {
 		expect(deriveCardSrsState(card(), '2026-02-16')).toEqual({
-			lastReviewedAt: null,
+			lastRepAt: null,
 			lastRating: null,
 			nextDueAt: null,
 			retrievability: null,
@@ -51,7 +51,7 @@ describe('deriveCardSrsState', () => {
 			'2026-02-16',
 		)
 
-		expect(srs.lastReviewedAt).toBe('2026-02-11')
+		expect(srs.lastRepAt).toBe('2026-02-11')
 		expect(srs.lastRating).toBe('good')
 		expect(srs.nextDueAt).toBe('2026-02-20')
 		expect(srs.stability).toBe(10)

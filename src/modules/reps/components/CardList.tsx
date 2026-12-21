@@ -116,7 +116,7 @@ const styles = stylex.create({
 	},
 })
 
-const LABELS = ['Due', 'Last reviewed', 'Strength']
+const LABELS = ['Due', 'Last rep', 'Strength']
 
 type CardListProps = {
 	/** A visible heading over the title column, such as text or an editable title. */

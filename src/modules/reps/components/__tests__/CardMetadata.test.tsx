@@ -15,7 +15,7 @@ describe('CardMetadata', () => {
 	it('shows the persisted SRS due date for a reviewed card', () => {
 		render(
 			<CardMetadata
-				lastReviewedAt='2026-08-01'
+				lastRepAt='2026-08-01'
 				lastRating='good'
 				nextDueAt='2026-08-10'
 				retrievability={0.85}
@@ -34,7 +34,7 @@ describe('CardMetadata', () => {
 	it('tones a review from today like a date due today', () => {
 		render(
 			<CardMetadata
-				lastReviewedAt='2026-08-09'
+				lastRepAt='2026-08-09'
 				lastRating='good'
 				nextDueAt='2026-08-09'
 				retrievability={0.85}
@@ -43,7 +43,7 @@ describe('CardMetadata', () => {
 			/>,
 		)
 
-		expect(classesOf('Good, reviewed Aug 9, 2026')).toEqual(
+		expect(classesOf('Good, last rep Aug 9, 2026')).toEqual(
 			expect.arrayContaining(
 				screen.getByText('Due Today').className.split(' '),
 			),
@@ -53,7 +53,7 @@ describe('CardMetadata', () => {
 	it('leaves an earlier review untoned while the card is due today', () => {
 		render(
 			<CardMetadata
-				lastReviewedAt='2026-08-01'
+				lastRepAt='2026-08-01'
 				lastRating='good'
 				nextDueAt='2026-08-09'
 				retrievability={0.85}
@@ -62,7 +62,7 @@ describe('CardMetadata', () => {
 			/>,
 		)
 
-		expect(classesOf('Good, reviewed Aug 1, 2026')).not.toEqual(
+		expect(classesOf('Good, last rep Aug 1, 2026')).not.toEqual(
 			expect.arrayContaining(
 				screen.getByText('Due Today').className.split(' '),
 			),
@@ -79,7 +79,7 @@ describe('CardMetadata', () => {
 		(lastRating, ratingLabel, iconName) => {
 			render(
 				<CardMetadata
-					lastReviewedAt='2026-08-01'
+					lastRepAt='2026-08-01'
 					lastRating={lastRating}
 					nextDueAt={null}
 					retrievability={null}
@@ -92,7 +92,7 @@ describe('CardMetadata', () => {
 				document.querySelector(`svg.lucide-${iconName}`),
 			).toBeInTheDocument()
 			expect(
-				screen.getByLabelText(`${ratingLabel}, reviewed Aug 1, 2026`),
+				screen.getByLabelText(`${ratingLabel}, last rep Aug 1, 2026`),
 			).toBeInTheDocument()
 		},
 	)
@@ -103,7 +103,7 @@ describe('CardMetadata', () => {
 		render(
 			<TooltipProvider delay={0}>
 				<CardMetadata
-					lastReviewedAt={null}
+					lastRepAt={null}
 					lastRating={null}
 					nextDueAt={null}
 					retrievability={null}
@@ -121,7 +121,7 @@ describe('CardMetadata', () => {
 		await user.hover(newItem)
 
 		expect(await screen.findByRole('tooltip')).toHaveTextContent(
-			'Not reviewed yet',
+			'No reps yet',
 		)
 	})
 
@@ -131,7 +131,7 @@ describe('CardMetadata', () => {
 		render(
 			<TooltipProvider delay={0}>
 				<CardMetadata
-					lastReviewedAt='2026-08-01'
+					lastRepAt='2026-08-01'
 					lastRating='good'
 					nextDueAt={null}
 					retrievability={null}

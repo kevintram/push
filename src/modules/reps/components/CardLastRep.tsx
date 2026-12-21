@@ -9,7 +9,7 @@ import type { DateString } from '~/types/date'
 import { formatRelativeDate } from '~/utils/date'
 
 import type { Rating } from '../types/rep.types'
-import { getLastReviewedDetails } from './repRatings'
+import { getLastRepDetails } from './repRatings'
 
 const styles = stylex.create({
 	item: {
@@ -24,8 +24,8 @@ const styles = stylex.create({
 	empty: { color: colorsSemantic.textTertiary },
 })
 
-type CardLastReviewedProps = {
-	lastReviewedAt: DateString | null
+type CardLastRepProps = {
+	lastRepAt: DateString | null
 	lastRating: Rating | null
 	today: DateString
 	/**
@@ -36,13 +36,13 @@ type CardLastReviewedProps = {
 }
 
 /** When a card was last reviewed and how, or that it is new. */
-export function CardLastReviewed({
-	lastReviewedAt,
+export function CardLastRep({
+	lastRepAt,
 	lastRating,
 	today,
 	variant,
-}: CardLastReviewedProps) {
-	if (lastReviewedAt === null) {
+}: CardLastRepProps) {
+	if (lastRepAt === null) {
 		return variant === 'column' ? (
 			<span {...stylex.props(styles.empty)}>
 				<span aria-hidden='true'>—</span>
@@ -56,13 +56,13 @@ export function CardLastReviewed({
 					<Sparkles aria-hidden='true' size={iconSizes.sm} />
 					New
 				</TooltipTrigger>
-				<TooltipContent>Not reviewed yet</TooltipContent>
+				<TooltipContent>No reps yet</TooltipContent>
 			</Tooltip>
 		)
 	}
 
-	const { Icon, ariaLabel, tooltip } = getLastReviewedDetails(
-		lastReviewedAt,
+	const { Icon, ariaLabel, tooltip } = getLastRepDetails(
+		lastRepAt,
 		lastRating,
 	)
 
@@ -74,13 +74,13 @@ export function CardLastReviewed({
 						aria-label={ariaLabel}
 						{...stylex.props(
 							styles.item,
-							lastReviewedAt === today && styles.today,
+							lastRepAt === today && styles.today,
 						)}
 					/>
 				}
 			>
 				{Icon ? <Icon aria-hidden='true' size={iconSizes.sm} /> : null}
-				{formatRelativeDate(lastReviewedAt, today)}
+				{formatRelativeDate(lastRepAt, today)}
 			</TooltipTrigger>
 			<TooltipContent>{tooltip}</TooltipContent>
 		</Tooltip>

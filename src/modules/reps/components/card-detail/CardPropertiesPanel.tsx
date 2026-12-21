@@ -17,7 +17,7 @@ import {
 } from '~/utils/date'
 
 import type { CardSrsState } from '../../types/rep.types'
-import { getLastReviewedDetails } from '../repRatings'
+import { getLastRepDetails } from '../repRatings'
 import { StrengthSignal } from '../StrengthSignal'
 
 const styles = stylex.create({
@@ -66,17 +66,15 @@ type CardPropertiesPanelProps = CardSrsState & {
 }
 
 export function CardPropertiesPanel({
-	lastReviewedAt,
+	lastRepAt,
 	lastRating,
 	nextDueAt,
 	stability,
 	today,
 }: CardPropertiesPanelProps) {
 	const dueTone = getDueDateTone(nextDueAt, today)
-	const lastReviewed =
-		lastReviewedAt === null
-			? null
-			: getLastReviewedDetails(lastReviewedAt, lastRating)
+	const lastRep =
+		lastRepAt === null ? null : getLastRepDetails(lastRepAt, lastRating)
 
 	return (
 		<Panel title='Properties' xstyle={styles.container}>
@@ -108,38 +106,32 @@ export function CardPropertiesPanel({
 					)}
 				</div>
 				<div {...stylex.props(styles.row)}>
-					<span {...stylex.props(styles.label)}>Last reviewed</span>
-					{lastReviewedAt === null || lastReviewed === null ? (
+					<span {...stylex.props(styles.label)}>Last rep</span>
+					{lastRepAt === null || lastRep === null ? (
 						<span {...stylex.props(styles.value)}>—</span>
 					) : (
 						<Tooltip>
 							<TooltipTrigger
 								render={
 									<span
-										aria-label={lastReviewed.ariaLabel}
+										aria-label={lastRep.ariaLabel}
 										{...stylex.props(
 											styles.value,
 											styles.valueWithIcon,
-											lastReviewedAt === today &&
-												styles.today,
+											lastRepAt === today && styles.today,
 										)}
 									>
-										{lastReviewed.Icon ? (
-											<lastReviewed.Icon
+										{lastRep.Icon ? (
+											<lastRep.Icon
 												aria-hidden='true'
 												size={iconSizes.sm}
 											/>
 										) : null}
-										{formatRelativeDate(
-											lastReviewedAt,
-											today,
-										)}
+										{formatRelativeDate(lastRepAt, today)}
 									</span>
 								}
 							/>
-							<TooltipContent>
-								{lastReviewed.tooltip}
-							</TooltipContent>
+							<TooltipContent>{lastRep.tooltip}</TooltipContent>
 						</Tooltip>
 					)}
 				</div>
