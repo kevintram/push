@@ -790,8 +790,8 @@ describe('v2 app setup', () => {
 			HTMLElement,
 		]
 		expect(
-			within(unsectioned).getByRole('heading', { name: 'Cards' }),
-		).toBeInTheDocument()
+			within(unsectioned).queryByRole('heading', { name: 'Cards' }),
+		).not.toBeInTheDocument()
 		expect(within(unsectioned).getByText(card.prompt)).toBeInTheDocument()
 		expect(
 			within(typeParameters).getByRole('button', {
