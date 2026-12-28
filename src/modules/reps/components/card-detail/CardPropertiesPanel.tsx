@@ -3,12 +3,7 @@ import * as stylex from '@stylexjs/stylex'
 import { Panel } from '~/components/Panel'
 import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import {
-	fontSizes,
-	fontWeights,
-	iconSizes,
-	spacing,
-} from '~/styles/tokens.stylex'
+import { fontSizes, fontWeights, spacing } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 import {
 	formatAbsoluteDate,
@@ -17,6 +12,7 @@ import {
 } from '~/utils/date'
 
 import type { CardSrsState } from '../../types/rep.types'
+import { RatingIcon } from '../RatingIcon'
 import { getLastRepDetails } from '../repRatings'
 import { StrengthSignal } from '../StrengthSignal'
 
@@ -121,11 +117,8 @@ export function CardPropertiesPanel({
 											lastRepAt === today && styles.today,
 										)}
 									>
-										{lastRep.Icon ? (
-											<lastRep.Icon
-												aria-hidden='true'
-												size={iconSizes.sm}
-											/>
+										{lastRating ? (
+											<RatingIcon rating={lastRating} />
 										) : null}
 										{formatRelativeDate(lastRepAt, today)}
 									</span>
