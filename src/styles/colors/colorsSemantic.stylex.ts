@@ -77,6 +77,12 @@ export const colorsSemantic = stylex.defineVars({
 		[DARK]: whiteAlpha.s5,
 	},
 
+	// Raised interactive surfaces
+	// The resting surface for an opaque control lifted off what it sits on, such
+	// as a picked choice. In dark mode it is lighter than its surroundings, since
+	// a shadow barely shows there.
+	surfaceInteractiveRaised: { default: neutral.s50, [DARK]: neutral.s750 },
+
 	// Danger interactive surfaces
 	// The resting surface for an action with destructive or hazardous consequences.
 	surfaceInteractiveDanger: { default: red.s500, [DARK]: red.s800 },
@@ -181,11 +187,6 @@ export const colorsSemantic = stylex.defineVars({
 	textDanger: { default: rose.s600, [DARK]: rose.s300 },
 	// High-emphasis text or iconography placed on a danger surface.
 	textOnDanger: { default: baseColors.white, [DARK]: baseColors.white },
-
-	// Choice
-	// A picked choice, raised off the tray or menu it sits in. In dark mode it is
-	// lighter than its surroundings, since a shadow alone barely shows there.
-	surfacePicked: { default: neutral.s50, [DARK]: neutral.s700 },
 
 	// Rating
 	// The fill behind each rating's glyph. Easy keeps the light success green in
