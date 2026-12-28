@@ -25,8 +25,7 @@ const styles = stylex.create({
 
 		[menuVars.labelInsetStart]: {
 			default: spacing.s8,
-			':has([data-menu-icon], [role="menuitemcheckbox"], [role="menuitemradio"])':
-				spacing.s32,
+			':has([data-menu-icon], [role="menuitemcheckbox"])': spacing.s32,
 		},
 
 		borderColor: colorsSemantic.borderPrimary,
