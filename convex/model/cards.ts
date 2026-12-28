@@ -45,7 +45,11 @@ export async function countReps(
 	return reps.length
 }
 
-/** Project a storage row into the Card API shape. */
+/**
+ * A card as the API returns it: the stored card, with its reps counted if it
+ * has no stored count. Temporary: once `migrations.backfillRepCounts` has run
+ * everywhere, `repCount` can be required and stored cards returned as they are.
+ */
 export async function toCard(ctx: QueryCtx, card: Doc<'cards'>): Promise<Card> {
 	return { ...card, repCount: await countReps(ctx, card) }
 }
