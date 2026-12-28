@@ -15,6 +15,7 @@ import {
 import type { DateString } from '~/types/date'
 
 import { useHideMode } from '../hide-mode/useHideMode'
+import { useIsCurrentCard } from '../hooks/useCurrentCard'
 import type { Card, CardSrsState } from '../types/rep.types'
 import { isOwnControl } from '../utils/isOwnControl'
 import { AnswerToggle } from './AnswerToggle'
@@ -139,6 +140,18 @@ const styles = stylex.create({
 		},
 	},
 	answer: { color: colorsSemantic.textSecondary },
+	// Quiet on a card not in use, unless it holds keyboard focus or has its reps
+	// or menu open. Always shown on touch, where no card is hovered.
+	quietToggle: {
+		opacity: {
+			default: null,
+			'@media (hover: hover)': {
+				default: 0,
+				[stylex.when.ancestor(':has(:focus-visible)')]: 1,
+				[stylex.when.ancestor(':has([data-popup-open])')]: 1,
+			},
+		},
+	},
 	// Above the stretched target. Its buttons take their own clicks, and a click
 	// between them is forwarded to the card.
 	raised: {
@@ -172,6 +185,7 @@ export function CollectionCard({
 	onSelect,
 }: CollectionCardProps) {
 	const navigate = useNavigate()
+	const isCurrent = useIsCurrentCard(card._id)
 	const { hideMode } = useHideMode()
 	// Turning hide mode off and on again hides the answer again.
 	const [answer, setAnswer] = useState({ hideMode, isShown: false })
@@ -208,6 +222,7 @@ export function CollectionCard({
 				styles.card,
 				active && styles.active,
 				card.retiredAt !== undefined && retiredTheme,
+				stylex.defaultMarker(),
 			)}
 		>
 			<div {...stylex.props(styles.sides)}>
@@ -248,6 +263,7 @@ export function CollectionCard({
 						<AnswerToggle
 							isShown={isAnswerShown}
 							onToggle={canHide ? toggleAnswer : undefined}
+							xstyle={!isCurrent && !active && styles.quietToggle}
 						/>
 					}
 				/>
