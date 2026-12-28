@@ -28,6 +28,7 @@ describe('migrations.backfillRanks', () => {
 				rank?: string,
 			) =>
 				ctx.db.insert('cards', {
+					repCount: 0,
 					collectionId,
 					...(sectionId && { sectionId }),
 					...(rank && { rank }),
@@ -77,70 +78,6 @@ describe('migrations.backfillRanks', () => {
 	})
 })
 
-describe('migrations.backfillRepCounts', () => {
-	afterEach(() => {
-		vi.useRealTimers()
-		vi.restoreAllMocks()
-	})
-
-	it('stores a count on cards without one, across pages', async () => {
-		vi.useFakeTimers()
-		vi.spyOn(console, 'log').mockImplementation(() => {})
-		const t = convexTest(schema, modules)
-		const ids = await t.run(async ctx => {
-			const collectionId = await ctx.db.insert('collections', {
-				title: 'Collection',
-				description: '',
-				ownerId,
-				path: [],
-				searchText: 'Collection',
-			})
-			const insertCard = async (reps: number, repCount?: number) => {
-				const cardId = await ctx.db.insert('cards', {
-					collectionId,
-					ownerId,
-					prompt: '',
-					answer: '',
-					state: 'LEARNING',
-					searchText: '',
-					...(repCount !== undefined && { repCount }),
-				})
-				for (let index = 0; index < reps; index++) {
-					await ctx.db.insert('reps', {
-						ownerId,
-						cardId,
-						rating: 'good',
-						date: '2024-01-01',
-						guess: '',
-					})
-				}
-				return cardId
-			}
-
-			// More than one page, so the last cards need a second run.
-			const uncounted: Array<Id<'cards'>> = []
-			for (let index = 0; index < 60; index++) {
-				uncounted.push(await insertCard(index % 3))
-			}
-			// Counted already, so its reps aren't read again.
-			return { uncounted, counted: await insertCard(1, 7) }
-		})
-
-		await t.mutation(internal.migrations.backfillRepCounts, {})
-		await t.finishAllScheduledFunctions(vi.runAllTimers)
-
-		await t.run(async ctx => {
-			const cards = await Promise.all(
-				ids.uncounted.map(cardId => ctx.db.get('cards', cardId)),
-			)
-			expect(cards.map(card => card?.repCount)).toEqual(
-				ids.uncounted.map((_, index) => index % 3),
-			)
-			expect((await ctx.db.get('cards', ids.counted))?.repCount).toBe(7)
-		})
-	})
-})
-
 describe('migrations.replayAllCardSrs', () => {
 	afterEach(() => {
 		vi.useRealTimers()
@@ -167,6 +104,7 @@ describe('migrations.replayAllCardSrs', () => {
 			// Derived fields left over from an older retention target.
 			const insertCard = (prompt: string) =>
 				ctx.db.insert('cards', {
+					repCount: 0,
 					collectionId,
 					ownerId,
 					prompt,

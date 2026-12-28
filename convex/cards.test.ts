@@ -24,6 +24,7 @@ describe('cards', () => {
 				searchText: 'Collection',
 			})
 			const cardId = await ctx.db.insert('cards', {
+				repCount: 0,
 				collectionId,
 				ownerId: userAIdentity.subject,
 				prompt: '',
@@ -173,6 +174,7 @@ describe('cards', () => {
 		// that invariant holding.
 		await t.run(async ctx => {
 			await ctx.db.insert('cards', {
+				repCount: 0,
 				collectionId,
 				ownerId: userBIdentity.subject,
 				prompt: 'Not user A’s',
@@ -950,6 +952,7 @@ describe('cards', () => {
 
 		await t.run(async ctx => {
 			await ctx.db.insert('cards', {
+				repCount: 0,
 				ownerId: userAIdentity.subject,
 				prompt: 'Findme orphan',
 				answer: '',
@@ -1286,6 +1289,7 @@ describe('cards', () => {
 				for (const prompt of ['a', 'b', 'c']) {
 					ids.push(
 						await ctx.db.insert('cards', {
+							repCount: 0,
 							collectionId,
 							ownerId: userAIdentity.subject,
 							prompt,
