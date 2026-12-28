@@ -108,6 +108,7 @@ export function ReviewQueueItem({
 			>
 				<CardMetadataRow
 					card={card}
+					layout='spread'
 					srs={deriveCardSrsState(card, today)}
 					today={today}
 				/>

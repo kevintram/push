@@ -15,16 +15,16 @@ import { StrengthSignal } from './StrengthSignal'
 const styles = stylex.create({
 	row: {
 		alignItems: 'center',
-		columnGap: spacing.s16,
+		columnGap: spacing.s12,
 		display: 'flex',
-		justifyContent: 'space-between',
 
 		color: colorsSemantic.textSecondary,
 		fontSize: fontSizes.sm,
 		fontVariantNumeric: 'tabular-nums',
 		whiteSpace: 'nowrap',
 	},
-	end: {
+	spread: { justifyContent: 'space-between' },
+	stats: {
 		alignItems: 'center',
 		columnGap: spacing.s8,
 		display: 'flex',
@@ -47,6 +47,8 @@ type CardMetadataRowProps = {
 	today: DateString
 	/** Also binds the menu's keys while it is closed, for the open card. */
 	hasHotkeys?: boolean
+	/** `spread` pushes everything but the due date to the end of the row. */
+	layout?: 'start' | 'spread'
 }
 
 /** A card's due date, strength, rep count, and actions on one line. */
@@ -55,13 +57,17 @@ export function CardMetadataRow({
 	srs,
 	today,
 	hasHotkeys,
+	layout = 'start',
 }: CardMetadataRowProps) {
 	const rowRef = useRef<HTMLDivElement>(null)
 	const isNew = srs.lastRepAt === null
 	const isRetired = card.retiredAt !== undefined
 
 	return (
-		<div ref={rowRef} {...stylex.props(styles.row)}>
+		<div
+			ref={rowRef}
+			{...stylex.props(styles.row, layout === 'spread' && styles.spread)}
+		>
 			{isNew && !isRetired ? (
 				<span>New</span>
 			) : (
@@ -71,11 +77,16 @@ export function CardMetadataRow({
 					retired={isRetired}
 				/>
 			)}
-			<div {...stylex.props(styles.end)}>
+			<div {...stylex.props(styles.stats)}>
 				{srs.stability !== null ? (
 					<StrengthSignal stability={srs.stability} />
 				) : null}
-				<RepsPopover card={card} today={today} anchor={rowRef} />
+				<RepsPopover
+					card={card}
+					today={today}
+					anchor={rowRef}
+					align={layout === 'spread' ? 'end' : 'start'}
+				/>
 				<div {...stylex.props(styles.controls)}>
 					<CardStatusToggles card={card} size='micro' />
 					<CardMenu
