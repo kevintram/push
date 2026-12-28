@@ -119,3 +119,49 @@ export const backfillRepGuesses = internalMutation({
 		console.log('backfillRepGuesses done')
 	},
 })
+
+/**
+ * Removes `description` and `notes` from every rep, so the schema can drop
+ * them. There is no way back, so export a backup first:
+ *
+ *   npx convex run migrations:clearRepDescriptionsAndNotes
+ *   npx convex run --prod migrations:clearRepDescriptionsAndNotes
+ *
+ * A rep without a guess is left alone, since its notes were never copied. If
+ * the log counts any, run `backfillRepGuesses` and then this again.
+ */
+export const clearRepDescriptionsAndNotes = internalMutation({
+	args: {
+		cursor: v.optional(v.string()),
+		skipped: v.optional(v.number()),
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const page = await ctx.db
+			.query('reps')
+			.paginate({ cursor: args.cursor ?? null, numItems: 100 })
+
+		let skipped = args.skipped ?? 0
+		for (const rep of page.page) {
+			if (rep.guess === undefined) skipped++
+			else if (rep.description !== undefined || rep.notes !== undefined) {
+				await ctx.db.patch('reps', rep._id, {
+					description: undefined,
+					notes: undefined,
+				})
+			}
+		}
+
+		if (!page.isDone) {
+			await ctx.scheduler.runAfter(
+				0,
+				internal.migrations.clearRepDescriptionsAndNotes,
+				{ cursor: page.continueCursor, skipped },
+			)
+			return
+		}
+		console.log(
+			`clearRepDescriptionsAndNotes done, skipped ${skipped} without a guess`,
+		)
+	},
+})

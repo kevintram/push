@@ -240,3 +240,71 @@ describe('migrations.backfillRepGuesses', () => {
 		])
 	})
 })
+
+describe('migrations.clearRepDescriptionsAndNotes', () => {
+	afterEach(() => {
+		vi.useRealTimers()
+		vi.restoreAllMocks()
+	})
+
+	it('clears both fields across pages, except on reps without a guess', async () => {
+		vi.useFakeTimers()
+		const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+		const t = convexTest(schema, modules)
+		const { uncopiedId } = await t.run(async ctx => {
+			const collectionId = await ctx.db.insert('collections', {
+				title: 'Collection',
+				description: '',
+				ownerId,
+				path: [],
+				searchText: 'Collection',
+			})
+			const cardId = await ctx.db.insert('cards', {
+				collectionId,
+				ownerId,
+				prompt: 'Card',
+				answer: '',
+				state: 'LEARNING',
+				searchText: 'Card',
+			})
+			const insertRep = (guess?: string) =>
+				ctx.db.insert('reps', {
+					ownerId,
+					cardId,
+					rating: 'good',
+					date: '2024-01-01',
+					description: 'Old description',
+					notes: 'Old notes',
+					...(guess !== undefined && { guess }),
+				})
+
+			const uncopiedId = await insertRep()
+			// More than one page of reps.
+			for (let index = 0; index < 120; index++) {
+				await insertRep(`Guess ${index}`)
+			}
+			return { uncopiedId }
+		})
+
+		await t.mutation(internal.migrations.clearRepDescriptionsAndNotes, {})
+		await t.finishAllScheduledFunctions(vi.runAllTimers)
+
+		const reps = await t.run(ctx => ctx.db.query('reps').collect())
+		const [uncopied, ...cleared] = reps
+		expect(uncopied).toMatchObject({
+			_id: uncopiedId,
+			description: 'Old description',
+			notes: 'Old notes',
+		})
+		expect(cleared.map(rep => rep.guess)).toEqual(
+			Array.from({ length: 120 }, (_, index) => `Guess ${index}`),
+		)
+		for (const rep of cleared) {
+			expect(rep).not.toHaveProperty('description')
+			expect(rep).not.toHaveProperty('notes')
+		}
+		expect(log).toHaveBeenLastCalledWith(
+			'clearRepDescriptionsAndNotes done, skipped 1 without a guess',
+		)
+	})
+})
