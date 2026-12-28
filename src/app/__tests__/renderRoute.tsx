@@ -48,6 +48,7 @@ export const card: Card = {
 	answer: 'They preserve type safety across reusable code.',
 	state: 'LEARNING',
 	lastRep: undefined,
+	repCount: 0,
 	searchText:
 		'What problem do generics solve?\nThey preserve type safety across reusable code.',
 }

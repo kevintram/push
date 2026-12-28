@@ -36,6 +36,9 @@ export const cardBase = v.object({
 			id: v.id('reps'),
 		}),
 	),
+	// How many reps the card has. Absent on a card whose reps haven't changed
+	// since this was added; reads count those reps instead.
+	repCount: v.optional(v.number()),
 	// Derived from `prompt` and `answer`. Server-owned:
 	// never settable by a client, always recomputed alongside its sources.
 	searchText: v.string(),
@@ -44,6 +47,7 @@ export const cardBase = v.object({
 export const cardRead = cardBase.extend({
 	_id: v.id('cards'),
 	_creationTime: v.number(),
+	repCount: v.number(),
 })
 
 // Cards are created from an empty "add" button, so everything the user
@@ -61,6 +65,7 @@ export const cardCreate = v.object({
 			'step',
 			'dueDate',
 			'lastRep',
+			'repCount', // omit because the server counts reps
 			'searchText', // omit because derived by server
 		)
 		.partial().fields,
@@ -86,6 +91,7 @@ export const cardPatch = cardBase
 		'step',
 		'dueDate',
 		'lastRep',
+		'repCount', // omit because the server counts reps
 		'searchText', // omit because derived by server
 	)
 	.extend({

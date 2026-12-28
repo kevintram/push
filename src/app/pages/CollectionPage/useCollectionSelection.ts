@@ -21,12 +21,12 @@ export const SELECTABLE_SELECTOR = '[data-card-id], [data-section-id]'
 // Rows, controls, the selection's action bar, and anything layered above the
 // page keep the selection.
 const INTERACTIVE_SELECTOR =
-	'tr, a, button, input, textarea, [role="toolbar"], [role="menu"], [role="dialog"]'
+	'[data-collection-row], a, button, input, textarea, [role="toolbar"], [role="menu"], [role="dialog"]'
 
 /** The card or section whose row the pointer is over, if any. */
 function hoveredItem(): SelectableItem | null {
 	const target = document.querySelector<HTMLElement>(
-		`tr:hover :is(${SELECTABLE_SELECTOR})`,
+		`[data-collection-row]:hover :is(${SELECTABLE_SELECTOR})`,
 	)
 	const { cardId, sectionId } = target?.dataset ?? {}
 	if (cardId) return { kind: 'card', id: cardId as Id<'cards'> }

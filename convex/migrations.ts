@@ -80,3 +80,41 @@ export const backfillRanks = internalMutation({
 		}
 	},
 })
+
+/**
+ * Stores `repCount` on every card that has none yet. Safe to re-run: a card
+ * that already has a count is left alone. Run once per deployment, then
+ * `repCount` can become required and `Cards.toCard` can go:
+ *
+ *   npx convex run migrations:backfillRepCounts
+ *   npx convex run --prod migrations:backfillRepCounts
+ */
+export const backfillRepCounts = internalMutation({
+	args: {
+		cursor: v.optional(v.string()),
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const page = await ctx.db
+			.query('cards')
+			.paginate({ cursor: args.cursor ?? null, numItems: 50 })
+
+		for (const card of page.page) {
+			if (card.repCount === undefined) {
+				await ctx.db.patch('cards', card._id, {
+					repCount: await Cards.countReps(ctx, card),
+				})
+			}
+		}
+
+		if (!page.isDone) {
+			await ctx.scheduler.runAfter(
+				0,
+				internal.migrations.backfillRepCounts,
+				{ cursor: page.continueCursor },
+			)
+			return
+		}
+		console.log('backfillRepCounts done')
+	},
+})

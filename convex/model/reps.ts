@@ -90,6 +90,7 @@ export async function create(
 	const { date, rating } = fields
 	assertCompletionDateIsValid(date)
 
+	const repCount = await Cards.countReps(ctx, card)
 	const repId = await ctx.db.insert('reps', {
 		ownerId: userId,
 		cardId: fields.cardId,
@@ -98,6 +99,7 @@ export async function create(
 		guess: fields.guess ?? '',
 	})
 
+	await ctx.db.patch('cards', card._id, { repCount: repCount + 1 })
 	await updateCardSrs(ctx, card, date)
 
 	// Read back after SRS, which fills in both.
@@ -144,9 +146,11 @@ export async function remove(
 	const rep = await requireUserOwns(ctx, userId, repId)
 	const card =
 		rep.cardId === undefined ? null : await ctx.db.get('cards', rep.cardId)
+	const repCount = card ? await Cards.countReps(ctx, card) : 0
 	await ctx.db.delete('reps', repId)
 
 	if (card?.ownerId === userId) {
+		await ctx.db.patch('cards', card._id, { repCount: repCount - 1 })
 		await updateCardSrs(ctx, card, rep.date)
 	}
 

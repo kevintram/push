@@ -18,6 +18,7 @@ function card(overrides: Partial<Card> = {}): Card {
 		lastRep: undefined,
 		ownerId: 'user-id',
 		prompt: '',
+		repCount: 0,
 		searchText: '',
 		answer: '',
 		state: 'LEARNING',

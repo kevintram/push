@@ -24,11 +24,16 @@ const styles = stylex.create({
 
 type CardStatusTogglesProps = {
 	card: Card
+	size?: 'small' | 'micro'
 	xstyle?: stylex.StyleXStyles
 }
 
 /** A button for each of a card's active statuses, which turns it off. */
-export function CardStatusToggles({ card, xstyle }: CardStatusTogglesProps) {
+export function CardStatusToggles({
+	card,
+	size = 'small',
+	xstyle,
+}: CardStatusTogglesProps) {
 	const { toggleFlag, toggleRetire } = useCardActions()
 
 	const isFlagged = card.flaggedAt !== undefined
@@ -46,7 +51,7 @@ export function CardStatusToggles({ card, xstyle }: CardStatusTogglesProps) {
 								iconOnly
 								shape='round'
 								variant='ghost'
-								size='small'
+								size={size}
 								onClick={() => toggleFlag([card])}
 							>
 								<Flag
@@ -69,7 +74,7 @@ export function CardStatusToggles({ card, xstyle }: CardStatusTogglesProps) {
 								iconOnly
 								shape='round'
 								variant='ghost'
-								size='small'
+								size={size}
 								onClick={() => toggleRetire([card])}
 							>
 								<Archive

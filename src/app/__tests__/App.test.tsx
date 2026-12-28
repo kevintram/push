@@ -769,28 +769,16 @@ describe('v2 app setup', () => {
 			sections: [section, emptySection],
 		})
 
-		const tables = await screen.findAllByRole('table')
-		expect(tables).toHaveLength(3)
-		const [unsectioned, typeParameters, untitled] = tables as [
-			HTMLElement,
-			HTMLElement,
-			HTMLElement,
-		]
-		expect(
-			within(unsectioned).queryByRole('heading', { name: 'Cards' }),
-		).not.toBeInTheDocument()
-		expect(within(unsectioned).getByText(card.prompt)).toBeInTheDocument()
-		expect(
-			within(typeParameters).getByRole('button', {
-				name: 'Type parameters',
-			}),
-		).toBeInTheDocument()
-		expect(
-			within(typeParameters).getByText(sectionedCard.prompt),
-		).toBeInTheDocument()
-		expect(
-			within(untitled).getByRole('button', { name: 'Untitled section' }),
-		).toBeInTheDocument()
+		await screen.findByRole('link', { name: card.prompt })
+		const outline = [
+			...document.querySelectorAll('[data-card-id], [data-section-id]'),
+		].map(item => item.textContent)
+		expect(outline).toEqual([
+			card.prompt,
+			'Type parameters',
+			sectionedCard.prompt,
+			'Untitled section',
+		])
 		expect(
 			screen.getByRole('button', { name: 'Add to Type parameters' }),
 		).toBeInTheDocument()
