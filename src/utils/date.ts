@@ -42,6 +42,16 @@ export function formatRelativeDate(
 		return difference < 0 ? `${-difference}d ago` : `in ${difference}d`
 	}
 
+	return formatShortDate(value, today)
+}
+
+/** `Today`, or the month and day, plus the year when it differs from today's. */
+export function formatShortDate(
+	value: DateString,
+	today: DateString = todayIso(),
+): string {
+	if (value === today) return 'Today'
+
 	const date = parseDate(value)
 	return date.hasSame(parseDate(today), 'year')
 		? date.toFormat('LLL d')
@@ -68,6 +78,9 @@ export function getDueDateTone(
  * Luxon's day diff is calendar-aware rather than a 24-hour division, so this
  * stays a whole number even across a DST transition between the two days.
  */
-function calendarDaysBetween(start: DateString, end: DateString): number {
+export function calendarDaysBetween(
+	start: DateString,
+	end: DateString,
+): number {
 	return parseDate(end).diff(parseDate(start), 'days').days
 }

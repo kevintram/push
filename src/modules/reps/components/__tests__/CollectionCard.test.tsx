@@ -35,6 +35,12 @@ vi.mock('../CardMenu', () => ({
 	CardMenu: () => <button type='button'>Card actions</button>,
 }))
 
+vi.mock('../RepsPopover', () => ({
+	RepsPopover: ({ card }: { card: Card }) => (
+		<span>{card.repCount} reps</span>
+	),
+}))
+
 vi.mock('../CardStatusToggles', () => ({
 	CardStatusToggles: () => null,
 }))
