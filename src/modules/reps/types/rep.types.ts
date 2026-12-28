@@ -1,9 +1,9 @@
-import type { Doc } from '@convex/_generated/dataModel'
 import type { Card } from '@convex/validators/cards'
+import type { Rep } from '@convex/validators/reps'
 
 import type { DateString } from '~/types/date'
 
-export type { Card }
+export type { Card, Rep }
 
 /** Client-derived scheduling metadata displayed alongside a card. */
 export type CardSrsState = {
@@ -14,7 +14,5 @@ export type CardSrsState = {
 	/** Recall probability today, between zero and one. */
 	retrievability: number | null
 }
-
-export type Rep = Doc<'reps'>
 
 export type Rating = NonNullable<Rep['rating']>
