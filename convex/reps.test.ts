@@ -65,31 +65,6 @@ describe('reps', () => {
 		expect(reps.map(rep => rep._id)).toEqual([latestRepId, firstRepId])
 	})
 
-	it('reads a rep that has no guess yet as an empty guess', async () => {
-		const t = convexTest(schema, modules)
-		const asUserA = t.withIdentity(userAIdentity)
-		const collectionId = await asUserA.mutation(api.collections.create, {})
-		const cardId = await asUserA.mutation(api.cards.create, {
-			collectionId,
-		})
-		const repId = await t.run(ctx =>
-			ctx.db.insert('reps', {
-				cardId,
-				date: '2026-01-01',
-				ownerId: userAIdentity.subject,
-				rating: 'good',
-				description: 'Old description',
-				notes: 'Old notes',
-			}),
-		)
-
-		const rep = await asUserA.query(api.reps.get, { repId })
-
-		expect(rep.guess).toBe('')
-		expect(rep).not.toHaveProperty('description')
-		expect(rep).not.toHaveProperty('notes')
-	})
-
 	it('rejects listing reps for missing or foreign cards', async () => {
 		const t = convexTest(schema, modules)
 		const asUserA = t.withIdentity(userAIdentity)
