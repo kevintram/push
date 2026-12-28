@@ -58,8 +58,7 @@ export const review: Rep = {
 	cardId,
 	ownerId: 'user-1',
 	rating: 'good',
-	description: 'Correctly described generics.',
-	notes: '',
+	guess: 'Correctly described generics.',
 	date: '2026-07-28',
 }
 

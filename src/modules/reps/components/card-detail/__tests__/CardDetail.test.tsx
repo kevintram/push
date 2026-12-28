@@ -86,16 +86,12 @@ function detail(tab: CardTab, cardId = firstCard, showGoToCard = false) {
 	)
 }
 
-function description() {
-	return screen.getByRole('textbox', { name: 'Rep description' })
+function guess() {
+	return screen.getByRole('textbox', { name: 'Guess' })
 }
 
 function ratingPicker() {
 	return screen.getByRole('button', { name: /^Rating / })
-}
-
-function notes() {
-	return screen.getByRole('textbox', { name: 'Rep notes' })
 }
 
 // The minimized dock's title shares this name, and comes after the toolbar.
@@ -302,7 +298,7 @@ describe('CardDetail rep composer', () => {
 
 		// Creating a review closes the dock without hiding it for later cards.
 		onDockChange.mockClear()
-		fireEvent.change(description(), { target: { value: 'Submit me' } })
+		fireEvent.change(guess(), { target: { value: 'Submit me' } })
 		fireEvent.click(ratingPicker())
 		fireEvent.click(submitButton())
 		act(() => mutation.mutate.mock.calls[0]?.[1].onSuccess())
@@ -313,13 +309,13 @@ describe('CardDetail rep composer', () => {
 	it('keeps the draft while minimized and restores from the title', () => {
 		render(detail('overview'))
 		openDock()
-		fireEvent.change(description(), { target: { value: 'Keep me' } })
+		fireEvent.change(guess(), { target: { value: 'Keep me' } })
 
 		fireEvent.click(
 			screen.getByRole('button', { name: 'Minimize rep composer' }),
 		)
 		expect(
-			screen.queryByRole('textbox', { name: 'Rep description' }),
+			screen.queryByRole('textbox', { name: 'Guess' }),
 		).not.toBeInTheDocument()
 		// The minimize button is gone, so focus moves to the restoring title.
 		const title = within(
@@ -328,7 +324,7 @@ describe('CardDetail rep composer', () => {
 		expect(title).toHaveFocus()
 
 		fireEvent.click(title)
-		expect(description()).toHaveValue('Keep me')
+		expect(guess()).toHaveValue('Keep me')
 	})
 
 	it('cycles Tab within the open dock', async () => {
@@ -374,24 +370,24 @@ describe('CardDetail rep composer', () => {
 		expect(newRepToggle()).toHaveAttribute('aria-expanded', 'false')
 		openDock()
 		expect(newRepToggle()).toHaveAttribute('aria-expanded', 'true')
-		fireEvent.change(description(), { target: { value: 'Keep me' } })
+		fireEvent.change(guess(), { target: { value: 'Keep me' } })
 
 		fireEvent.click(newRepToggle())
 		expect(
-			screen.queryByRole('textbox', { name: 'Rep description' }),
+			screen.queryByRole('textbox', { name: 'Guess' }),
 		).not.toBeInTheDocument()
 		expect(queryDock()).toBeInTheDocument()
 		expect(newRepToggle()).toHaveAttribute('aria-expanded', 'false')
 
 		fireEvent.click(newRepToggle())
-		expect(description()).toHaveValue('Keep me')
+		expect(guess()).toHaveValue('Keep me')
 		expect(newRepToggle()).toHaveAttribute('aria-expanded', 'true')
 	})
 
 	it('restores a minimized dialog to the dialog', () => {
 		render(detail('overview'))
 		openDock()
-		fireEvent.change(description(), { target: { value: 'Big draft' } })
+		fireEvent.change(guess(), { target: { value: 'Big draft' } })
 		fireEvent.click(
 			screen.getByRole('button', { name: 'Expand rep composer' }),
 		)
@@ -410,7 +406,7 @@ describe('CardDetail rep composer', () => {
 		)
 		const dialog = screen.getByRole('dialog', { name: 'New rep' })
 		expect(
-			within(dialog).getByRole('textbox', { name: 'Rep description' }),
+			within(dialog).getByRole('textbox', { name: 'Guess' }),
 		).toHaveValue('Big draft')
 
 		fireEvent.click(
@@ -460,7 +456,7 @@ describe('CardDetail rep composer', () => {
 	it('collapses the dialog to the dock on Escape', () => {
 		render(detail('overview'))
 		openDock()
-		fireEvent.change(description(), { target: { value: 'Stay docked' } })
+		fireEvent.change(guess(), { target: { value: 'Stay docked' } })
 		fireEvent.click(
 			screen.getByRole('button', { name: 'Expand rep composer' }),
 		)
@@ -472,7 +468,7 @@ describe('CardDetail rep composer', () => {
 			screen.queryByRole('dialog', { name: 'New rep' }),
 		).not.toBeInTheDocument()
 		expect(queryDock()).toBeInTheDocument()
-		expect(description()).toHaveValue('Stay docked')
+		expect(guess()).toHaveValue('Stay docked')
 	})
 
 	it('opens docked again after closing the dialog', () => {
@@ -506,12 +502,12 @@ describe('CardDetail rep composer', () => {
 	it('asks before discarding a draft on close', () => {
 		render(detail('overview'))
 		openDock()
-		fireEvent.change(description(), { target: { value: 'Maybe keep' } })
+		fireEvent.change(guess(), { target: { value: 'Maybe keep' } })
 
 		closeDock()
 		const prompt = screen.getByRole('dialog', { name: 'Discard rep?' })
 		fireEvent.click(within(prompt).getByRole('button', { name: 'Cancel' }))
-		expect(description()).toHaveValue('Maybe keep')
+		expect(guess()).toHaveValue('Maybe keep')
 
 		closeDock()
 		fireEvent.click(
@@ -521,20 +517,20 @@ describe('CardDetail rep composer', () => {
 		)
 		expect(queryDock()).not.toBeInTheDocument()
 		openDock()
-		expect(description()).toHaveValue('')
+		expect(guess()).toHaveValue('')
 	})
 
 	it('moves the draft between the dock and the expanded dialog', () => {
 		render(detail('overview'))
 		openDock()
-		fireEvent.change(description(), { target: { value: 'Grow me' } })
+		fireEvent.change(guess(), { target: { value: 'Grow me' } })
 
 		fireEvent.click(
 			screen.getByRole('button', { name: 'Expand rep composer' }),
 		)
 		const dialog = screen.getByRole('dialog', { name: 'New rep' })
 		expect(
-			within(dialog).getByRole('textbox', { name: 'Rep description' }),
+			within(dialog).getByRole('textbox', { name: 'Guess' }),
 		).toHaveValue('Grow me')
 
 		fireEvent.click(
@@ -545,13 +541,13 @@ describe('CardDetail rep composer', () => {
 		expect(
 			screen.queryByRole('dialog', { name: 'New rep' }),
 		).not.toBeInTheDocument()
-		expect(description()).toHaveValue('Grow me')
+		expect(guess()).toHaveValue('Grow me')
 	})
 
 	it('asks before discarding from the expanded dialog', () => {
 		render(detail('overview'))
 		openDock()
-		fireEvent.change(description(), { target: { value: 'Expanded draft' } })
+		fireEvent.change(guess(), { target: { value: 'Expanded draft' } })
 		fireEvent.click(
 			screen.getByRole('button', { name: 'Expand rep composer' }),
 		)
@@ -571,7 +567,7 @@ describe('CardDetail rep composer', () => {
 	it('closes the dock after a successful create', () => {
 		render(detail('overview'))
 		openDock()
-		fireEvent.change(description(), { target: { value: 'Submit me' } })
+		fireEvent.change(guess(), { target: { value: 'Submit me' } })
 		fireEvent.click(ratingPicker())
 		fireEvent.click(submitButton())
 
@@ -579,45 +575,43 @@ describe('CardDetail rep composer', () => {
 		act(() => callbacks.onSuccess())
 		expect(queryDock()).not.toBeInTheDocument()
 		openDock()
-		expect(description()).toHaveValue('')
+		expect(guess()).toHaveValue('')
 	})
 
 	it('keeps the dock and its draft across tabs', () => {
 		const view = render(detail('overview'))
 		openDock()
-		fireEvent.change(description(), {
+		fireEvent.change(guess(), {
 			target: { value: 'Started on Overview' },
 		})
-		fireEvent.change(notes(), { target: { value: 'Shared notes' } })
 
 		view.rerender(detail('reps'))
-		expect(description()).toHaveValue('Started on Overview')
-		expect(notes()).toHaveValue('Shared notes')
+		expect(guess()).toHaveValue('Started on Overview')
 	})
 
 	it('discards content when changing cards or leaving CardDetail', () => {
 		const view = render(detail('overview'))
 		openDock()
-		fireEvent.change(description(), {
+		fireEvent.change(guess(), {
 			target: { value: 'First card only' },
 		})
 		view.rerender(detail('overview', secondCard))
 		expect(queryDock()).not.toBeInTheDocument()
 		openDock()
-		expect(description()).toHaveValue('')
-		fireEvent.change(description(), {
+		expect(guess()).toHaveValue('')
+		fireEvent.change(guess(), {
 			target: { value: 'Discard on leave' },
 		})
 		view.unmount()
 		render(detail('overview'))
 		openDock()
-		expect(description()).toHaveValue('')
+		expect(guess()).toHaveValue('')
 	})
 
 	it('keeps submission pending across tabs and closes on success', () => {
 		const view = render(detail('overview'))
 		openDock()
-		fireEvent.change(description(), {
+		fireEvent.change(guess(), {
 			target: { value: 'Submit across tabs' },
 		})
 		fireEvent.click(ratingPicker())
@@ -625,14 +619,14 @@ describe('CardDetail rep composer', () => {
 		const callbacks = mutation.mutate.mock.calls[0]?.[1]
 		mutation.isPending = true
 		view.rerender(detail('reps'))
-		expect(description()).toBeDisabled()
+		expect(guess()).toBeDisabled()
 		expect(submitButton()).toBeDisabled()
-		expect(description()).toHaveValue('Submit across tabs')
+		expect(guess()).toHaveValue('Submit across tabs')
 		mutation.isPending = false
 		act(() => callbacks.onSuccess())
 		expect(queryDock()).not.toBeInTheDocument()
 		openDock()
-		expect(description()).toHaveValue('')
+		expect(guess()).toHaveValue('')
 	})
 
 	it('submits a rating-only review with its date', () => {
@@ -650,8 +644,7 @@ describe('CardDetail rep composer', () => {
 		expect(mutation.mutate).toHaveBeenCalledWith(
 			{
 				cardId: firstCard,
-				description: '',
-				notes: '',
+				guess: '',
 				rating: 3,
 				date: '2026-09-01',
 			},

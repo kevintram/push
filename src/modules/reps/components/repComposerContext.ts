@@ -6,16 +6,14 @@ import type { DateString } from '~/types/date'
 import type { Rating } from '../types/rep.types'
 
 export type RepDraft = {
-	description: string
-	notes: string
+	guess: string
 	/** Required to submit. */
 	rating: Rating | null
 	/** Set to today on the first rating unless already picked. */
 	date: DateString | null
 }
 export const emptyRepDraft: RepDraft = {
-	description: '',
-	notes: '',
+	guess: '',
 	rating: null,
 	date: null,
 }
@@ -56,8 +54,7 @@ export type RepComposerState = {
 	/** Called by the composer once it has handled `focusRequest`. */
 	clearFocusRequest: () => void
 	setExpanded: (value: boolean) => void
-	setDescription: (value: string) => void
-	setNotes: (value: string) => void
+	setGuess: (value: string) => void
 	setRating: (value: Rating) => void
 	setDate: (value: DateString) => void
 	resetDraft: () => void

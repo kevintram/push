@@ -31,7 +31,7 @@ import {
 } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 
-import type { useRepField } from '../hooks/useRepField'
+import type { useRepGuess } from '../hooks/useRepGuess'
 import type { Rating, Rep } from '../types/rep.types'
 import { RatingButtons } from './RatingButtons'
 import { RepDatePicker } from './RepDatePicker'
@@ -170,16 +170,15 @@ const styles = stylex.create({
 		flexBasis: 0,
 		flexGrow: 1,
 	},
-	// The description and notes scroll together as one document; the textareas
-	// size to their content and never scroll on their own. Sized by its content
-	// so the compact dialog fits it, it shrinks and scrolls once out of room.
+	// Scrolls the guess, whose textarea sizes to its content and never scrolls on
+	// its own. Sized by its content so the compact dialog fits it, it shrinks and
+	// scrolls once out of room.
 	editor: {
 		// Room for a focused field's ring, which this scroll area would
 		// otherwise clip: its 2px offset plus its 2px width.
 		margin: `calc(${spacing.s4} * -1)`,
 		padding: spacing.s4,
 
-		gap: spacing.s8,
 		display: 'flex',
 		flexBasis: 'auto',
 		flexDirection: 'column',
@@ -190,16 +189,7 @@ const styles = stylex.create({
 		overflowX: 'hidden',
 		overflowY: 'auto',
 	},
-	description: {
-		borderStyle: 'none',
-		flexShrink: 0,
-		fontSize: fontSizes.sm,
-		fontWeight: fontWeights.medium,
-		lineHeight: lineHeights.body,
-		marginBlockStart: spacing.s4,
-		overflowWrap: 'anywhere',
-	},
-	notes: {
+	guess: {
 		borderStyle: 'none',
 		flexGrow: 1,
 		flexShrink: 0,
@@ -233,12 +223,9 @@ const styles = stylex.create({
 	},
 })
 
-type EditableField = ReturnType<typeof useRepField>
-
 type RepDialogProps = {
-	descriptionField: EditableField
+	guessField: ReturnType<typeof useRepGuess>
 	isOpen: boolean
-	notesField: EditableField
 	/** Closes the dialog, e.g. when a breadcrumb navigates away. */
 	onClose: () => void
 	onDelete: () => void
@@ -248,9 +235,8 @@ type RepDialogProps = {
 }
 
 export function RepDialog({
-	descriptionField,
+	guessField,
 	isOpen,
-	notesField,
 	onClose,
 	onDelete,
 	onSetDate,
@@ -340,20 +326,12 @@ export function RepDialog({
 				/>
 				<div {...stylex.props(styles.editor, scrollFade.y)}>
 					<Textarea
-						aria-label='Rep description'
-						placeholder='Description'
-						value={descriptionField.value}
-						onCommit={descriptionField.flush}
-						onChange={descriptionField.onChange}
-						xstyle={styles.description}
-					/>
-					<Textarea
-						aria-label='Rep notes'
-						placeholder='Notes'
-						value={notesField.value}
-						onCommit={notesField.flush}
-						onChange={notesField.onChange}
-						xstyle={styles.notes}
+						aria-label='Guess'
+						placeholder='Add a guess…'
+						value={guessField.value}
+						onCommit={guessField.flush}
+						onChange={guessField.onChange}
+						xstyle={styles.guess}
 					/>
 				</div>
 			</div>
