@@ -3,7 +3,13 @@ import { MessageCircleQuestionMark } from 'lucide-react'
 
 import { a11y } from '~/styles/a11y'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { fontSizes, iconSizes, radii, spacing } from '~/styles/tokens.stylex'
+import {
+	fontSizes,
+	iconSizes,
+	lineHeights,
+	radii,
+	spacing,
+} from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 import { formatShortDate } from '~/utils/date'
 
@@ -14,53 +20,24 @@ import { RepStrength } from './RepStrength'
 
 const styles = stylex.create({
 	// Lines up with the other rows on `RepTimeline`'s columns.
-	line: {
+	rep: {
+		borderRadius: radii.s8,
+		paddingInline: spacing.s8,
+		alignItems: 'center',
 		columnGap: 'inherit',
 		display: 'grid',
 		gridColumnEnd: '-1',
 		gridColumnStart: '1',
 		gridTemplateColumns: 'subgrid',
-	},
-	inset: { paddingInline: spacing.s8 },
-	gap: {
-		alignItems: 'center',
 
-		blockSize: '18px',
-
-		color: colorsSemantic.textTertiary,
-		fontSize: fontSizes.xs,
-		fontVariantNumeric: 'tabular-nums',
-	},
-	gapLabel: { gridColumnEnd: '-1', gridColumnStart: '2' },
-	rep: {
-		borderRadius: radii.s8,
-		alignItems: 'center',
-
-		blockSize: '32px',
+		blockSize: '28px',
 
 		color: colorsSemantic.textPrimary,
 		fontSize: fontSizes.sm,
 		fontVariantNumeric: 'tabular-nums',
 		whiteSpace: 'nowrap',
 	},
-	// The rail's cell: the rating with the rail running in and out of it.
-	marker: {
-		alignItems: 'center',
-		blockSize: '100%',
-		display: 'flex',
-		flexDirection: 'column',
-		inlineSize: iconSizes.sm,
-	},
-	rail: {
-		borderInlineStartColor: colorsSemantic.borderPrimary,
-		borderInlineStartStyle: 'solid',
-		borderInlineStartWidth: '2px',
-		flexBasis: 0,
-		flexGrow: 1,
-	},
-	// Leads from the last rep to today.
-	pendingRail: { borderInlineStartStyle: 'dashed' },
-	noRail: { borderInlineStartColor: colorsSemantic.surfaceTransparent },
+	rating: { display: 'flex' },
 	// Drops the line box around the signal, which would sit it off center.
 	strength: { display: 'flex' },
 	guess: {
@@ -68,6 +45,50 @@ const styles = stylex.create({
 		color: colorsSemantic.textTertiary,
 		display: 'block',
 		inlineSize: iconSizes.xs,
+	},
+	timing: {
+		blockSize: '100%',
+		columnGap: spacing.s4,
+		display: 'flex',
+	},
+	// The rep's dot, with the rail running in and out of it.
+	marker: {
+		alignItems: 'center',
+		display: 'flex',
+		flexDirection: 'column',
+		inlineSize: '7px',
+	},
+	dot: {
+		borderRadius: radii.full,
+		backgroundColor: colorsSemantic.textTertiary,
+		blockSize: '7px',
+		flexShrink: 0,
+		inlineSize: '7px',
+	},
+	rail: {
+		borderInlineStartColor: colorsSemantic.borderSubtle,
+		borderInlineStartStyle: 'solid',
+		borderInlineStartWidth: '2px',
+		flexBasis: 0,
+		flexGrow: 1,
+	},
+	// Leads from the last rep to today. Reaches past the row to be as long as the
+	// line between two dots.
+	pendingRail: {
+		borderInlineStartColor: colorsSemantic.borderPrimary,
+		borderInlineStartStyle: 'dashed',
+		flexBasis: spacing.s10,
+		marginBlockStart: `calc(${spacing.s10} * -1)`,
+	},
+	noRail: { borderInlineStartColor: colorsSemantic.surfaceTransparent },
+	// Centered on the row's top edge, halfway to the dot above.
+	days: {
+		alignSelf: 'flex-start',
+		color: colorsSemantic.textTertiary,
+		fontSize: fontSizes.xs,
+		lineHeight: lineHeights.single,
+		minInlineSize: '22px',
+		translate: '0 -50%',
 	},
 })
 
@@ -80,7 +101,7 @@ type RepTimelineItemProps = {
 	daysToNext: number
 }
 
-/** One rep in `RepTimeline`, under the time that has passed since it. */
+/** One rep in `RepTimeline`, with the time that has passed since it. */
 export function RepTimelineItem({
 	rep,
 	today,
@@ -88,32 +109,47 @@ export function RepTimelineItem({
 	isOldest,
 	daysToNext,
 }: RepTimelineItemProps) {
-	const hasGap = daysToNext > 0
-	const railAbove = [
-		styles.rail,
-		isNewest && styles.pendingRail,
-		isNewest && !hasGap && styles.noRail,
-	]
+	const hasDays = daysToNext > 0
 
 	return (
-		<li {...stylex.props(styles.line)}>
-			{hasGap ? (
-				<div {...stylex.props(styles.line, styles.inset, styles.gap)}>
-					<span {...stylex.props(styles.marker)}>
-						<span {...stylex.props(railAbove)} />
-					</span>
-					<span {...stylex.props(styles.gapLabel)}>
-						{daysToNext}d{isNewest ? ' ago' : null}
-					</span>
-				</div>
-			) : null}
-			<div {...stylex.props(styles.line, styles.inset, styles.rep)}>
+		<li {...stylex.props(styles.rep)}>
+			<span {...stylex.props(styles.rating)}>
+				<RatingIcon rating={rep.rating} />
+				<span {...stylex.props(a11y.visuallyHidden)}>
+					{ratings[rep.rating].label}
+				</span>
+			</span>
+			<time dateTime={rep.date}>
+				{formatShortDate(rep.date as DateString, today)}
+			</time>
+			<span>
+				{rep.guess.trim() ? (
+					<>
+						<MessageCircleQuestionMark
+							aria-hidden='true'
+							{...stylex.props(styles.guess)}
+						/>
+						<span {...stylex.props(a11y.visuallyHidden)}>
+							Has a guess
+						</span>
+					</>
+				) : null}
+			</span>
+			<span {...stylex.props(styles.strength)}>
+				{rep.stabilityAfter != null ? (
+					<RepStrength rep={rep} size='micro' />
+				) : null}
+			</span>
+			<span {...stylex.props(styles.timing)}>
 				<span {...stylex.props(styles.marker)}>
-					<span {...stylex.props(railAbove)} />
-					<RatingIcon rating={rep.rating} />
-					<span {...stylex.props(a11y.visuallyHidden)}>
-						{ratings[rep.rating].label}
-					</span>
+					<span
+						{...stylex.props(
+							styles.rail,
+							isNewest &&
+								(hasDays ? styles.pendingRail : styles.noRail),
+						)}
+					/>
+					<span {...stylex.props(styles.dot)} />
 					<span
 						{...stylex.props(
 							styles.rail,
@@ -121,28 +157,17 @@ export function RepTimelineItem({
 						)}
 					/>
 				</span>
-				<time dateTime={rep.date}>
-					{formatShortDate(rep.date as DateString, today)}
-				</time>
-				<span>
-					{rep.guess.trim() ? (
+				<span {...stylex.props(styles.days)}>
+					{hasDays ? (
 						<>
-							<MessageCircleQuestionMark
-								aria-hidden='true'
-								{...stylex.props(styles.guess)}
-							/>
+							{daysToNext}d
 							<span {...stylex.props(a11y.visuallyHidden)}>
-								Has a guess
+								{isNewest ? ' ago' : ' before the next rep'}
 							</span>
 						</>
 					) : null}
 				</span>
-				<span {...stylex.props(styles.strength)}>
-					{rep.stabilityAfter != null ? (
-						<RepStrength rep={rep} size='micro' />
-					) : null}
-				</span>
-			</div>
+			</span>
 		</li>
 	)
 }

@@ -35,14 +35,19 @@ const styles = stylex.create({
 		paddingInline: spacing.s6,
 
 		boxSizing: 'border-box',
-		inlineSize: '380px',
+		// Grows for long dates and intervals.
+		inlineSize: 'max-content',
 		maxInlineSize: 'var(--available-width)',
+		minInlineSize: '300px',
 	},
 	header: {
 		paddingInline: spacing.s8,
 		alignItems: 'center',
 		display: 'flex',
 		justifyContent: 'space-between',
+		// Keeps the button clickable where the list reaches under it.
+		position: 'relative',
+		zIndex: 1,
 	},
 	title: {
 		margin: 0,
@@ -51,7 +56,9 @@ const styles = stylex.create({
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.semibold,
 	},
-	list: { marginBlockStart: spacing.s4 },
+	// Pulls the list's top padding, where the line to today is drawn, up under the
+	// header.
+	list: { marginBlockStart: `calc(${spacing.s4} * -1)` },
 })
 
 // In px for the positioner. Matches `layout.rowBleed`, so the popover ends where

@@ -85,17 +85,16 @@ describe('RepsPopover', () => {
 			HTMLElement,
 			HTMLElement,
 		]
-		expect(newest).toHaveTextContent('12d ago')
+		expect(newest).toHaveTextContent(/12d ago$/)
 		expect(newest).toHaveTextContent('Good')
 		expect(newest).toHaveTextContent('Dec 8')
 		expect(newest).toHaveTextContent('Has a guess')
 		expect(newest).toHaveTextContent('+7d')
-		expect(middle).toHaveTextContent(/^12dMiss/)
+		expect(middle).toHaveTextContent(/^Miss.*12d before the next rep$/)
 		expect(middle).toHaveTextContent('−3d')
 		expect(middle).not.toHaveTextContent('Has a guess')
 		// Two reps on one day have no time between them.
-		expect(oldest).toHaveTextContent(/^Good/)
-		expect(oldest).toHaveTextContent('new')
+		expect(oldest).toHaveTextContent(/^Good.*new$/)
 	})
 
 	it('shows only its header for a card without reps', async () => {
