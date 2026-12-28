@@ -37,6 +37,7 @@ async function seedCard(
 	return await t.run(
 		async ctx =>
 			await ctx.db.insert('cards', {
+				repCount: 0,
 				ownerId,
 				answer: '',
 				searchText: fields.prompt,

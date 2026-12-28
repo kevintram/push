@@ -79,8 +79,8 @@ const styles = stylex.create({
 	// A raised chip.
 	checked: {
 		backgroundColor: {
-			default: colorsSemantic.surfacePicked,
-			':hover': colorsSemantic.surfacePicked,
+			default: colorsSemantic.surfaceInteractiveRaised,
+			':hover': colorsSemantic.surfaceInteractiveRaised,
 		},
 		boxShadow: `0 1px 3px ${colorsSemantic.shadowStrong}`,
 		color: {
