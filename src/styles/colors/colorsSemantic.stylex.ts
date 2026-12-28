@@ -77,6 +77,19 @@ export const colorsSemantic = stylex.defineVars({
 		[DARK]: whiteAlpha.s5,
 	},
 
+	// Raised interactive surfaces
+	// The resting surface for an opaque action lifted off what it sits on. In dark
+	// mode it is lighter than its surroundings, since a shadow barely shows there.
+	surfaceInteractiveRaised: { default: neutral.s50, [DARK]: neutral.s750 },
+	surfaceInteractiveRaisedHover: {
+		default: neutral.s100,
+		[DARK]: neutral.s700,
+	},
+	surfaceInteractiveRaisedActive: {
+		default: neutral.s200,
+		[DARK]: neutral.s650,
+	},
+
 	// Danger interactive surfaces
 	// The resting surface for an action with destructive or hazardous consequences.
 	surfaceInteractiveDanger: { default: red.s500, [DARK]: red.s800 },

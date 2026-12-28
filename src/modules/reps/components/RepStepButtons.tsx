@@ -6,7 +6,6 @@ import { Button } from '~/components/ui'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ariaKeyShortcuts } from '~/modules/shortcuts/ariaKeyShortcuts'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
-import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { iconSizes, spacing } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
@@ -27,22 +26,9 @@ const styles = stylex.create({
 		display: 'flex',
 		flexShrink: 0,
 	},
-	// Opaque, since it sits on the dimmed page.
 	besideButton: {
 		paddingInline: spacing.s12,
-
-		borderColor: colorsSemantic.borderSubtle,
-		backgroundColor: {
-			default: colorsSemantic.surfacePrimary,
-			':hover': colorsSemantic.surfaceSecondary,
-			':active': colorsSemantic.surfaceTertiary,
-		},
-		boxShadow: `0 1px 3px ${colorsSemantic.shadowPrimary}`,
 		columnGap: spacing.s4,
-	},
-	besideDisabled: {
-		backgroundColor: colorsSemantic.surfacePrimary,
-		opacity: 0.4,
 	},
 })
 
@@ -103,13 +89,8 @@ export function RepStepButtons({
 					iconOnly={!isBeside}
 					shape='round'
 					size={isBeside ? 'large' : 'small'}
-					variant={isBeside ? 'outline' : 'ghost'}
-					xstyle={
-						isBeside && [
-							styles.besideButton,
-							!onStep && styles.besideDisabled,
-						]
-					}
+					variant={isBeside ? 'raised' : 'ghost'}
+					xstyle={isBeside && styles.besideButton}
 				>
 					<Icon aria-hidden='true' size={iconSizes.sm} />
 					{isBeside && <ShortcutKeys aria-hidden hotkey={hotkey} />}
