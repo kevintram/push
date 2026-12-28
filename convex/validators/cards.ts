@@ -36,9 +36,8 @@ export const cardBase = v.object({
 			id: v.id('reps'),
 		}),
 	),
-	// How many reps the card has. Absent on a card whose reps haven't changed
-	// since this was added; reads count those reps instead.
-	repCount: v.optional(v.number()),
+	// How many reps the card has, kept up to date as they come and go.
+	repCount: v.number(),
 	// Derived from `prompt` and `answer`. Server-owned:
 	// never settable by a client, always recomputed alongside its sources.
 	searchText: v.string(),
@@ -47,7 +46,6 @@ export const cardBase = v.object({
 export const cardRead = cardBase.extend({
 	_id: v.id('cards'),
 	_creationTime: v.number(),
-	repCount: v.number(),
 })
 
 // Cards are created from an empty "add" button, so everything the user

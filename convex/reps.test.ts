@@ -92,35 +92,6 @@ describe('reps', () => {
 		expect(await repCount()).toBe(1)
 	})
 
-	it('counts the reps of a card that predates the stored count', async () => {
-		const t = convexTest(schema, modules)
-		const asUserA = t.withIdentity(userAIdentity)
-		const collectionId = await asUserA.mutation(api.collections.create, {})
-		const cardId = await asUserA.mutation(api.cards.create, {
-			collectionId,
-		})
-		await t.run(async ctx => {
-			await ctx.db.patch('cards', cardId, { repCount: undefined })
-			await ctx.db.insert('reps', {
-				cardId,
-				date: '2026-01-01',
-				ownerId: userAIdentity.subject,
-				rating: 'good',
-				guess: '',
-			})
-		})
-		const repCount = async () =>
-			(await asUserA.query(api.cards.get, { cardId })).repCount
-		expect(await repCount()).toBe(1)
-
-		await asUserA.mutation(api.reps.create, {
-			cardId,
-			date: '2026-01-02',
-			rating: 'good',
-		})
-		expect(await repCount()).toBe(2)
-	})
-
 	it('rejects listing reps for missing or foreign cards', async () => {
 		const t = convexTest(schema, modules)
 		const asUserA = t.withIdentity(userAIdentity)
