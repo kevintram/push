@@ -1,6 +1,7 @@
 import * as stylex from '@stylexjs/stylex'
 
 import {
+	amber,
 	baseColors,
 	blackAlpha,
 	blue,
@@ -180,6 +181,16 @@ export const colorsSemantic = stylex.defineVars({
 	textDanger: { default: rose.s600, [DARK]: rose.s300 },
 	// High-emphasis text or iconography placed on a danger surface.
 	textOnDanger: { default: baseColors.white, [DARK]: baseColors.white },
+
+	// Rating
+	// The fill behind each rating's glyph. Easy keeps the light success green in
+	// dark mode, where the lighter one would wash out the white glyph.
+	ratingMiss: { default: rose.s600, [DARK]: rose.s500 },
+	ratingHard: { default: amber.s600, [DARK]: amber.s600 },
+	ratingGood: { default: blue.s600, [DARK]: blue.s500 },
+	ratingEasy: { default: green.s600, [DARK]: green.s600 },
+	// The glyph on a rating's fill.
+	textOnRating: { default: baseColors.white, [DARK]: baseColors.white },
 
 	// Border
 	// The default boundary used to clearly separate adjacent elements or surfaces.
