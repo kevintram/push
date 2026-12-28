@@ -7,7 +7,9 @@ import { scrollFade } from '~/styles/scrollFade'
 import { fontSizes, fontWeights, layout, spacing } from '~/styles/tokens.stylex'
 
 import { cardQueries } from '../../api/cardQueries'
+import { useAnswerVisibility } from '../../hooks/useAnswerVisibility'
 import { deriveCardSrsState } from '../../utils/cardSrs'
+import { AnswerToggle } from '../AnswerToggle'
 import { CardFields } from '../CardFields'
 import { CardMetadata } from '../CardMetadata'
 
@@ -48,7 +50,12 @@ const styles = stylex.create({
 		fontWeight: fontWeights.bold,
 	},
 	answer: { fontSize: fontSizes.md },
-	footer: { gap: spacing.s12, alignItems: 'center', display: 'flex' },
+	footer: {
+		gap: spacing.s12,
+		alignItems: 'center',
+		display: 'flex',
+		justifyContent: 'space-between',
+	},
 })
 
 type CardOverviewProps = {
@@ -62,6 +69,7 @@ export function CardOverview({ cardId }: CardOverviewProps) {
 	// redundant Convex subscriptions.
 	const { data: card } = useSuspenseQuery(cardQueries.detail(cardId))
 	const today = useToday()
+	const answer = useAnswerVisibility(card)
 	const srsState = deriveCardSrsState(card, today)
 
 	return (
@@ -70,11 +78,13 @@ export function CardOverview({ cardId }: CardOverviewProps) {
 				<div {...stylex.props(styles.content)}>
 					<CardFields
 						card={card}
+						isAnswerShown={answer.isShown}
 						answerXstyle={styles.answer}
 						promptXstyle={styles.primary}
 					/>
 					<div {...stylex.props(styles.footer)}>
 						<CardMetadata {...srsState} today={today} />
+						<AnswerToggle {...answer} />
 					</div>
 				</div>
 			</div>

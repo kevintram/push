@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
-import { useRef } from 'react'
+import { type ReactNode, useRef } from 'react'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { buttonSizes, fontSizes, spacing } from '~/styles/tokens.stylex'
@@ -17,17 +17,29 @@ const styles = stylex.create({
 		alignItems: 'center',
 		columnGap: spacing.s12,
 		display: 'flex',
+		// Drops the button to its own line when a long row leaves no room.
+		flexWrap: 'wrap',
+		// As tall as the button at its end, so a row without one lines up.
+		minBlockSize: buttonSizes.tiny,
 
 		color: colorsSemantic.textSecondary,
 		fontSize: fontSizes.sm,
 		fontVariantNumeric: 'tabular-nums',
 		whiteSpace: 'nowrap',
 	},
-	spread: { justifyContent: 'space-between' },
+	spread: {
+		flexWrap: 'nowrap',
+		justifyContent: 'space-between',
+		minBlockSize: 0,
+	},
 	stats: {
 		alignItems: 'center',
 		columnGap: spacing.s8,
 		display: 'flex',
+	},
+	end: {
+		display: 'flex',
+		marginInlineStart: 'auto',
 	},
 	controls: {
 		alignItems: 'center',
@@ -49,6 +61,8 @@ type CardMetadataRowProps = {
 	hasHotkeys?: boolean
 	/** `spread` pushes everything but the due date to the end of the row. */
 	layout?: 'start' | 'spread'
+	/** Shown at the end of a `start` row. */
+	end?: ReactNode
 }
 
 /** A card's due date, strength, rep count, and actions on one line. */
@@ -58,6 +72,7 @@ export function CardMetadataRow({
 	today,
 	hasHotkeys,
 	layout = 'start',
+	end,
 }: CardMetadataRowProps) {
 	const rowRef = useRef<HTMLDivElement>(null)
 	const isNew = srs.lastRepAt === null
@@ -96,6 +111,7 @@ export function CardMetadataRow({
 					/>
 				</div>
 			</div>
+			{end ? <div {...stylex.props(styles.end)}>{end}</div> : null}
 		</div>
 	)
 }

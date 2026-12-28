@@ -17,6 +17,7 @@ import type { DateString } from '~/types/date'
 import { useHideMode } from '../hide-mode/useHideMode'
 import type { Card, CardSrsState } from '../types/rep.types'
 import { isOwnControl } from '../utils/isOwnControl'
+import { AnswerToggle } from './AnswerToggle'
 import { CardMetadataRow } from './CardMetadataRow'
 import { Hideable } from './Hideable'
 
@@ -138,12 +139,6 @@ const styles = stylex.create({
 		},
 	},
 	answer: { color: colorsSemantic.textSecondary },
-	// Bleeds past the answer it covers, so the answer doesn't move when shown.
-	reveal: {
-		borderRadius: radii.s12,
-		marginBlock: `calc(${spacing.s4} * -1)`,
-		marginInline: `calc(${spacing.s8} * -1)`,
-	},
 	// Above the stretched target. Its buttons take their own clicks, and a click
 	// between them is forwarded to the card.
 	raised: {
@@ -178,17 +173,17 @@ export function CollectionCard({
 }: CollectionCardProps) {
 	const navigate = useNavigate()
 	const { hideMode } = useHideMode()
-	// Turning hide mode off and on again covers the answer again.
-	const [revealed, setRevealed] = useState({ hideMode, isRevealed: false })
-	if (revealed.hideMode !== hideMode) {
-		setRevealed({ hideMode, isRevealed: false })
+	// Turning hide mode off and on again hides the answer again.
+	const [answer, setAnswer] = useState({ hideMode, isShown: false })
+	if (answer.hideMode !== hideMode) {
+		setAnswer({ hideMode, isShown: false })
 	}
-	const isAnswerShown =
-		hideMode === 'off' || revealed.isRevealed || card.answer === ''
-	const reveal = () => setRevealed({ hideMode, isRevealed: true })
+	const canHide = hideMode === 'on' && card.answer !== ''
+	const isAnswerShown = !canHide || answer.isShown
+	const toggleAnswer = () => setAnswer({ hideMode, isShown: !isAnswerShown })
 
-	// Every selected card reveals together, so the key is meant to be shared.
-	useHotkey(appHotkeys.reveal, reveal, {
+	// Every selected card shows its answer, so the key is meant to be shared.
+	useHotkey(appHotkeys.reveal, toggleAnswer, {
 		conflictBehavior: 'allow',
 		enabled: active && !isAnswerShown,
 	})
@@ -229,10 +224,7 @@ export function CollectionCard({
 					</Link>
 				</div>
 				<Hideable
-					overlayXstyle={[styles.reveal, styles.raised]}
-					onRevealedChange={reveal}
-					revealed={isAnswerShown}
-					revealHotkey={active ? appHotkeys.reveal : undefined}
+					hidden={!isAnswerShown}
 					xstyle={[styles.side, styles.answer]}
 				>
 					{card.answer}
@@ -248,7 +240,17 @@ export function CollectionCard({
 				}}
 				{...stylex.props(styles.raised)}
 			>
-				<CardMetadataRow card={card} srs={srs} today={today} />
+				<CardMetadataRow
+					card={card}
+					srs={srs}
+					today={today}
+					end={
+						<AnswerToggle
+							isShown={isAnswerShown}
+							onToggle={canHide ? toggleAnswer : undefined}
+						/>
+					}
+				/>
 			</div>
 		</li>
 	)

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -116,7 +116,7 @@ describe('CollectionCard', () => {
 		expectMetadata(row)
 	})
 
-	it('keeps the metadata in hide mode, and reveals the answer on click', async () => {
+	it('keeps the metadata in hide mode, and shows and hides the answer on click', async () => {
 		hide.mode = 'on'
 		const user = userEvent.setup()
 		const { row, onSelect } = renderCard()
@@ -124,13 +124,29 @@ describe('CollectionCard', () => {
 		expect(screen.getByText('DNA replicates')).toHaveAttribute('inert')
 		expectMetadata(row)
 
-		await user.click(screen.getByRole('button', { name: /Reveal/ }))
-
+		await user.click(screen.getByRole('button', { name: 'Show answer' }))
 		expect(screen.getByText('DNA replicates')).not.toHaveAttribute('inert')
+
+		await user.click(screen.getByRole('button', { name: 'Hide answer' }))
+		expect(screen.getByText('DNA replicates')).toHaveAttribute('inert')
 		expect(onSelect).not.toHaveBeenCalled()
 	})
 
-	it('reveals the selected card with R', async () => {
+	it('has no answer button when there is nothing to hide', () => {
+		renderCard()
+		expect(
+			screen.queryByRole('button', { name: /answer/ }),
+		).not.toBeInTheDocument()
+
+		cleanup()
+		hide.mode = 'on'
+		renderCard({ card: { ...card, answer: '' } })
+		expect(
+			screen.queryByRole('button', { name: /answer/ }),
+		).not.toBeInTheDocument()
+	})
+
+	it("shows the selected card's answer with R", async () => {
 		hide.mode = 'on'
 		const user = userEvent.setup()
 		renderCard({ active: true })

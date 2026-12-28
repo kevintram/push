@@ -7,9 +7,11 @@ import { ArrowUpRight } from 'lucide-react'
 import { Button } from '~/components/ui'
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
 import { CollectionPathBreadcrumbs } from '~/modules/collections/components/CollectionPathBreadcrumbs'
+import { AnswerToggle } from '~/modules/reps/components/AnswerToggle'
 import { CardFields } from '~/modules/reps/components/CardFields'
 import { CardMetadataRow } from '~/modules/reps/components/CardMetadataRow'
 import { RepForm, type RepFormProps } from '~/modules/reps/components/RepForm'
+import { useAnswerVisibility } from '~/modules/reps/hooks/useAnswerVisibility'
 import type { Card } from '~/modules/reps/types/rep.types'
 import { deriveCardSrsState } from '~/modules/reps/utils/cardSrs'
 import { scrollFade } from '~/styles/scrollFade'
@@ -18,7 +20,6 @@ import {
 	iconSizes,
 	layout,
 	lineHeights,
-	radii,
 	spacing,
 } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
@@ -94,12 +95,6 @@ const styles = stylex.create({
 		fontSize: fontSizes.md,
 		lineHeight: lineHeights.body,
 	},
-	// Bleeds past the answer it covers, so the answer doesn't move when shown.
-	cover: {
-		borderRadius: radii.s12,
-		marginBlock: `calc(${spacing.s4} * -1)`,
-		marginInline: `calc(${spacing.s8} * -1)`,
-	},
 	composer: {
 		display: 'flex',
 		flexDirection: 'column',
@@ -132,6 +127,7 @@ export function ReviewQueueCard({
 	const { data: collection } = useQuery(
 		collectionQueries.detail(card.collectionId, { expandPath: true }),
 	)
+	const answer = useAnswerVisibility(card)
 
 	return (
 		<div {...stylex.props(styles.container)}>
@@ -170,7 +166,7 @@ export function ReviewQueueCard({
 							card={card}
 							answerBoxXstyle={styles.side}
 							answerXstyle={styles.text}
-							coverXstyle={styles.cover}
+							isAnswerShown={answer.isShown}
 							promptXstyle={[styles.side, styles.text]}
 						/>
 					</div>
@@ -180,6 +176,7 @@ export function ReviewQueueCard({
 				<div {...stylex.props(styles.inset)}>
 					<CardMetadataRow
 						card={card}
+						end={<AnswerToggle {...answer} />}
 						hasHotkeys
 						srs={deriveCardSrsState(card, today)}
 						today={today}
