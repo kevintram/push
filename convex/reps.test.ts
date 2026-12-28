@@ -31,32 +31,28 @@ describe('reps', () => {
 				date: '2026-01-01',
 				ownerId: userAIdentity.subject,
 				rating: 'hard',
-				description: 'First',
-				notes: '',
+				guess: 'First',
 			})
 			await ctx.db.insert('reps', {
 				cardId,
 				date: '2026-01-01',
 				ownerId: userBIdentity.subject,
 				rating: 'easy',
-				description: 'Foreign',
-				notes: '',
+				guess: 'Foreign',
 			})
 			await ctx.db.insert('reps', {
 				cardId: otherCardId,
 				date: '2026-01-01',
 				ownerId: userAIdentity.subject,
 				rating: 'miss',
-				description: 'Other card',
-				notes: '',
+				guess: 'Other card',
 			})
 			const latestRepId = await ctx.db.insert('reps', {
 				cardId,
 				date: '2026-01-01',
 				ownerId: userAIdentity.subject,
 				rating: 'good',
-				description: 'Latest',
-				notes: '',
+				guess: 'Latest',
 			})
 
 			return { firstRepId, latestRepId }
@@ -67,6 +63,31 @@ describe('reps', () => {
 		})
 
 		expect(reps.map(rep => rep._id)).toEqual([latestRepId, firstRepId])
+	})
+
+	it('reads a rep that has no guess yet as an empty guess', async () => {
+		const t = convexTest(schema, modules)
+		const asUserA = t.withIdentity(userAIdentity)
+		const collectionId = await asUserA.mutation(api.collections.create, {})
+		const cardId = await asUserA.mutation(api.cards.create, {
+			collectionId,
+		})
+		const repId = await t.run(ctx =>
+			ctx.db.insert('reps', {
+				cardId,
+				date: '2026-01-01',
+				ownerId: userAIdentity.subject,
+				rating: 'good',
+				description: 'Old description',
+				notes: 'Old notes',
+			}),
+		)
+
+		const rep = await asUserA.query(api.reps.get, { repId })
+
+		expect(rep.guess).toBe('')
+		expect(rep).not.toHaveProperty('description')
+		expect(rep).not.toHaveProperty('notes')
 	})
 
 	it('rejects listing reps for missing or foreign cards', async () => {
@@ -119,24 +140,21 @@ describe('reps', () => {
 					date: '2026-01-01',
 					ownerId: userAIdentity.subject,
 					rating: 'good',
-					description: 'Owned',
-					notes: '',
+					guess: 'Owned',
 				})
 				const foreignRepId = await ctx.db.insert('reps', {
 					cardId: foreignCardId,
 					date: '2026-01-01',
 					ownerId: userBIdentity.subject,
 					rating: 'easy',
-					description: 'Foreign',
-					notes: '',
+					guess: 'Foreign',
 				})
 				const missingRepId = await ctx.db.insert('reps', {
 					cardId,
 					date: '2026-01-01',
 					ownerId: userAIdentity.subject,
 					rating: 'miss',
-					description: 'Missing',
-					notes: '',
+					guess: 'Missing',
 				})
 				await ctx.db.delete('reps', missingRepId)
 
@@ -148,7 +166,7 @@ describe('reps', () => {
 			asUserA.query(api.reps.get, { repId: ownedReviewId }),
 		).resolves.toMatchObject({
 			_id: ownedReviewId,
-			description: 'Owned',
+			guess: 'Owned',
 		})
 
 		for (const repId of [foreignRepId, missingRepId]) {
@@ -188,13 +206,13 @@ describe('reps', () => {
 			rep: { _id: repId },
 		} = await asUserA.mutation(api.reps.create, {
 			date: '2024-01-01',
-			description: 'Original',
+			guess: 'Original',
 			rating: 'hard',
 			cardId,
 		})
 
 		await asUserA.mutation(api.reps.update, {
-			description: 'Updated',
+			guess: 'Updated',
 			rating: 'good',
 			repId,
 		})
@@ -203,7 +221,7 @@ describe('reps', () => {
 			asUserA.query(api.reps.get, { repId }),
 		).resolves.toMatchObject({
 			date: '2024-01-01',
-			description: 'Updated',
+			guess: 'Updated',
 			rating: 'good',
 		})
 	})
@@ -355,11 +373,11 @@ describe('reps', () => {
 
 	// The date rules postdate any rep already in the database, so applying
 	// them to a stored date nobody is editing would strand such a row: its
-	// autosaved notes would fail forever with no in-app way to repair it.
+	// autosaved guess would fail forever with no in-app way to repair it.
 	it.each([
 		['a far-future day', DateTime.utc().plus({ days: 30 }).toISODate()!],
 		['a non-canonical day', '2026-8-9'],
-	])('edits notes on a completed rep stored with %s', async (_, date) => {
+	])('edits the guess on a completed rep stored with %s', async (_, date) => {
 		const t = convexTest(schema, modules)
 		const asUserA = t.withIdentity(userAIdentity)
 		const collectionId = await asUserA.mutation(api.collections.create, {})
@@ -369,8 +387,7 @@ describe('reps', () => {
 		const repId = await t.run(async ctx =>
 			ctx.db.insert('reps', {
 				date,
-				description: '',
-				notes: '',
+				guess: '',
 				ownerId: 'user-a',
 				rating: 'good' as const,
 				cardId,
@@ -378,7 +395,7 @@ describe('reps', () => {
 		)
 
 		await asUserA.mutation(api.reps.update, {
-			notes: 'still editable',
+			guess: 'still editable',
 			repId,
 		})
 
@@ -386,7 +403,7 @@ describe('reps', () => {
 			asUserA.query(api.reps.get, { repId }),
 		).resolves.toMatchObject({
 			date,
-			notes: 'still editable',
+			guess: 'still editable',
 			rating: 'good',
 		})
 	})
@@ -408,8 +425,7 @@ describe('reps', () => {
 		})
 		const missingRepId = await t.run(async ctx => {
 			const id = await ctx.db.insert('reps', {
-				description: '',
-				notes: '',
+				guess: '',
 				rating: 'good',
 				date: '2026-01-01',
 				ownerId: userAIdentity.subject,
@@ -423,7 +439,7 @@ describe('reps', () => {
 			await expect(
 				(targetId === repId ? asUserB : asUserA).mutation(
 					api.reps.update,
-					{ description: 'Hijacked', repId: targetId },
+					{ guess: 'Hijacked', repId: targetId },
 				),
 			).rejects.toMatchObject({ data: 'Rep not found' })
 		}
@@ -439,7 +455,7 @@ describe('reps', () => {
 		const {
 			rep: { _id: removedId },
 		} = await asUserA.mutation(api.reps.create, {
-			description: 'Removed',
+			guess: 'Removed',
 			date: '2026-08-01',
 			rating: 'good',
 			cardId,
@@ -447,7 +463,7 @@ describe('reps', () => {
 		const {
 			rep: { _id: siblingId },
 		} = await asUserA.mutation(api.reps.create, {
-			description: 'Kept',
+			guess: 'Kept',
 			date: '2026-08-01',
 			rating: 'good',
 			cardId,
@@ -481,8 +497,7 @@ describe('reps', () => {
 		})
 		const missingRepId = await t.run(async ctx => {
 			const id = await ctx.db.insert('reps', {
-				description: '',
-				notes: '',
+				guess: '',
 				rating: 'good',
 				date: '2026-01-01',
 				ownerId: userAIdentity.subject,

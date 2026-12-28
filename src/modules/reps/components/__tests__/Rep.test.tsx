@@ -19,11 +19,11 @@ vi.mock('../../hooks/useRepActions', () => ({
 	}),
 }))
 
-vi.mock('../../hooks/useRepField', () => ({
-	useRepField: ({ value }: { value: string }) => ({
+vi.mock('../../hooks/useRepGuess', () => ({
+	useRepGuess: ({ guess }: RepModel) => ({
 		flush: vi.fn(),
 		onChange: vi.fn(),
-		value,
+		value: guess,
 	}),
 }))
 
@@ -38,8 +38,7 @@ function rep(overrides: Partial<RepModel> = {}): RepModel {
 		_id: 'rep-1' as Id<'reps'>,
 		cardId: 'card-1' as Id<'cards'>,
 		date: '2026-10-13',
-		description: 'Rep cellular respiration.',
-		notes: '',
+		guess: 'Rep cellular respiration.',
 		ownerId: 'user-1',
 		rating: 'good',
 		stabilityAfter: 12,
@@ -60,11 +59,11 @@ function renderReview(value: RepModel) {
 	)
 }
 
-// Happy DOM evaluates no container queries, so the date, strength, and notes
-// marker render twice: in the details line for the stacked layout (first),
-// and in their columns for the table (second). CSS shows one.
+// Happy DOM evaluates no container queries, so the date and strength
+// render twice: in the details line for the stacked layout (first), and in
+// their columns for the table (second). CSS shows one.
 describe('Rep', () => {
-	it('opens the rep from its description', () => {
+	it('opens the rep from its guess', () => {
 		renderReview(rep())
 
 		expect(
@@ -73,7 +72,6 @@ describe('Rep', () => {
 			}),
 		).toBeInTheDocument()
 		expect(screen.getAllByText('12d')).toHaveLength(2)
-		expect(screen.queryByText('No description')).not.toBeInTheDocument()
 	})
 
 	// The date and strength sit above the row's trigger for their tooltips.
@@ -111,8 +109,8 @@ describe('Rep', () => {
 
 	// Happy DOM evaluates no container queries, so this checks the table's
 	// dash; the stacked layout hides it with CSS.
-	it('names the row and hides the placeholder when there is no description', () => {
-		renderReview(rep({ description: '  ' }))
+	it('names the row and hides the placeholder when there is no guess', () => {
+		renderReview(rep({ guess: '  ' }))
 
 		expect(
 			screen.getByRole('button', { name: 'Open rep' }),
@@ -128,15 +126,6 @@ describe('Rep', () => {
 		expect(screen.getByText('—', { exact: false })).toBeInTheDocument()
 	})
 
-	it.each([
-		['with a description', 'Rep cellular respiration.'],
-		['without a description', ''],
-	])('marks a rep that has notes %s', (_, description) => {
-		renderReview(rep({ description, notes: 'Some notes' }))
-
-		expect(screen.getAllByLabelText('Has notes')).toHaveLength(2)
-	})
-
 	it('shows the full date on hover', async () => {
 		renderReview(rep())
 
@@ -145,23 +134,5 @@ describe('Rep', () => {
 		expect(
 			await screen.findByText('Completed Oct 13, 2026'),
 		).toBeInTheDocument()
-	})
-
-	it('previews the first line of the notes on hover', async () => {
-		renderReview(
-			rep({ description: '', notes: 'Recheck the ATP yield.\nMore' }),
-		)
-
-		await userEvent.hover(screen.getAllByLabelText('Has notes')[0]!)
-
-		expect(
-			await screen.findByText('Recheck the ATP yield.'),
-		).toBeInTheDocument()
-	})
-
-	it('omits the notes marker without notes', () => {
-		renderReview(rep({ notes: '  ' }))
-
-		expect(screen.queryByLabelText('Has notes')).not.toBeInTheDocument()
 	})
 })

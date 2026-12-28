@@ -4,7 +4,7 @@ import { DeleteConfirmationDialog } from '~/components/DeleteConfirmationDialog'
 import { Dialog } from '~/components/ui'
 
 import { useRepActions } from '../hooks/useRepActions'
-import { useRepField } from '../hooks/useRepField'
+import { useRepGuess } from '../hooks/useRepGuess'
 import type { Rep as RepModel } from '../types/rep.types'
 import { RepDialog } from './RepDialog'
 import { RepRow } from './RepRow'
@@ -25,21 +25,9 @@ export function Rep({ rep }: RepProps) {
 		setRating,
 	} = useRepActions(rep)
 
-	const descriptionField = useRepField({
-		field: 'description',
-		repId: rep._id,
-		value: rep.description,
-	})
-	const notesField = useRepField({
-		field: 'notes',
-		repId: rep._id,
-		value: rep.notes,
-	})
+	const guessField = useRepGuess(rep)
 	const handleOpenChange = (open: boolean) => {
-		if (!open) {
-			descriptionField.flush()
-			notesField.flush()
-		}
+		if (!open) guessField.flush()
 		setIsOpen(open)
 	}
 
@@ -54,9 +42,8 @@ export function Rep({ rep }: RepProps) {
 				/>
 
 				<RepDialog
-					descriptionField={descriptionField}
+					guessField={guessField}
 					isOpen={isOpen}
-					notesField={notesField}
 					onClose={() => handleOpenChange(false)}
 					onDelete={() => setIsDeleteDialogOpen(true)}
 					onSetDate={setDate}
@@ -75,11 +62,7 @@ export function Rep({ rep }: RepProps) {
 				onConfirm={confirmDelete}
 				onOpenChange={setIsDeleteDialogOpen}
 				open={isDeleteDialogOpen}
-				title={
-					rep.description.trim()
-						? `Delete “${rep.description.trim()}”?`
-						: 'Delete rep?'
-				}
+				title='Delete rep?'
 			/>
 		</>
 	)

@@ -43,15 +43,14 @@ const styles = stylex.create({
 		flexGrow: 1,
 		minBlockSize: 0,
 	},
-	// The description and notes scroll together as one document; the textareas
-	// size to their content and never scroll on their own.
+	// Scrolls the guess, whose textarea sizes to its content and never scrolls on
+	// its own.
 	editor: {
 		// Room for a focused field's ring, which this scroll area would
 		// otherwise clip: its 2px offset plus its 2px width.
 		margin: `calc(${spacing.s4} * -1)`,
 		padding: spacing.s4,
 
-		gap: spacing.s8,
 		display: 'flex',
 		flexBasis: 0,
 		flexDirection: 'column',
@@ -61,16 +60,7 @@ const styles = stylex.create({
 		overflowX: 'hidden',
 		overflowY: 'auto',
 	},
-	description: {
-		borderStyle: 'none',
-		flexShrink: 0,
-		fontSize: fontSizes.sm,
-		fontWeight: fontWeights.medium,
-		lineHeight: lineHeights.body,
-		marginBlockStart: spacing.s4,
-		overflowWrap: 'anywhere',
-	},
-	notes: {
+	guess: {
 		borderStyle: 'none',
 		flexGrow: 1,
 		flexShrink: 0,
@@ -102,7 +92,7 @@ const styles = stylex.create({
 
 type RepComposerProps = {
 	/** The control to focus when the composer mounts. */
-	autoFocus?: 'description' | 'rating'
+	autoFocus?: 'guess' | 'rating'
 	/**
 	 * Where the rating and submit keys listen: the window around the
 	 * composer, so they work from anywhere in it. Defaults to the form.
@@ -117,7 +107,7 @@ type RepComposerProps = {
 export function RepComposer({ autoFocus, hotkeyTarget }: RepComposerProps) {
 	const formRef = useRef<HTMLFormElement>(null)
 	const keyTarget = hotkeyTarget ?? formRef
-	const descriptionRef = useRef<HTMLTextAreaElement>(null)
+	const guessRef = useRef<HTMLTextAreaElement>(null)
 	const ratingRef = useRef<Pick<HTMLElement, 'focus'>>(null)
 	const [isDatePickerOpen, setIsDatePickerOpen] = useState(false)
 	const {
@@ -126,8 +116,7 @@ export function RepComposer({ autoFocus, hotkeyTarget }: RepComposerProps) {
 		focusRequest,
 		canSubmit,
 		isPending,
-		setDescription,
-		setNotes,
+		setGuess,
 		setRating,
 		setDate,
 		submit,
@@ -135,7 +124,7 @@ export function RepComposer({ autoFocus, hotkeyTarget }: RepComposerProps) {
 	const isSubmitDisabled = !canSubmit
 
 	useEffect(() => {
-		if (autoFocus === 'description') descriptionRef.current?.focus()
+		if (autoFocus === 'guess') guessRef.current?.focus()
 		else if (autoFocus === 'rating') ratingRef.current?.focus()
 	}, [autoFocus])
 
@@ -176,21 +165,13 @@ export function RepComposer({ autoFocus, hotkeyTarget }: RepComposerProps) {
 				/>
 				<div {...stylex.props(styles.editor, scrollFade.y)}>
 					<Textarea
-						aria-label='Rep description'
+						aria-label='Guess'
 						disabled={isPending}
-						onChange={event => setDescription(event.target.value)}
-						placeholder='Description'
-						value={draft.description}
-						ref={descriptionRef}
-						xstyle={styles.description}
-					/>
-					<Textarea
-						aria-label='Rep notes'
-						disabled={isPending}
-						onChange={event => setNotes(event.target.value)}
-						placeholder='Notes'
-						value={draft.notes}
-						xstyle={styles.notes}
+						onChange={event => setGuess(event.target.value)}
+						placeholder='Add a guess…'
+						value={draft.guess}
+						ref={guessRef}
+						xstyle={styles.guess}
 					/>
 				</div>
 			</div>

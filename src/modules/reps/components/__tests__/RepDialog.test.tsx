@@ -60,8 +60,7 @@ const baseReview = {
 	_creationTime: 0,
 	_id: 'rep-1' as Id<'reps'>,
 	date: '2026-08-25',
-	description: 'A description',
-	notes: 'Some notes',
+	guess: 'A guess',
 	ownerId: 'user-1',
 	rating: 'good',
 	cardId: 'card-1' as Id<'cards'>,
@@ -76,17 +75,11 @@ function RepDialogHarness({
 	rep?: Rep
 }) {
 	const [isOpen, setIsOpen] = useState(true)
-	const descriptionField = {
+	const guessField = {
 		flush: vi.fn(),
 		onChange: vi.fn(),
 		setValue: vi.fn(),
-		value: rep.description,
-	}
-	const notesField = {
-		flush: vi.fn(),
-		onChange: vi.fn(),
-		setValue: vi.fn(),
-		value: rep.notes,
+		value: rep.guess,
 	}
 
 	return (
@@ -96,9 +89,8 @@ function RepDialogHarness({
 			</button>
 			<Dialog open={isOpen} onOpenChange={setIsOpen}>
 				<RepDialog
-					descriptionField={descriptionField}
+					guessField={guessField}
 					isOpen={isOpen}
-					notesField={notesField}
 					onClose={() => setIsOpen(false)}
 					onDelete={onDelete}
 					onSetDate={vi.fn<(value: DateString | null) => void>()}
@@ -116,10 +108,9 @@ describe('RepDialog', () => {
 
 		render(<RepDialogHarness onDelete={vi.fn()} />)
 
-		const description = screen.getByRole('textbox', {
-			name: 'Rep description',
+		const guess = screen.getByRole('textbox', {
+			name: 'Guess',
 		})
-		const notes = screen.getByRole('textbox', { name: 'Rep notes' })
 		const expand = screen.getByRole('button', { name: 'Expand rep' })
 
 		expect(expand).toHaveAttribute('aria-expanded', 'false')
@@ -131,10 +122,7 @@ describe('RepDialog', () => {
 		expect(
 			screen.getByRole('button', { name: 'Collapse rep' }),
 		).toHaveAttribute('aria-expanded', 'true')
-		expect(screen.getByRole('textbox', { name: 'Rep description' })).toBe(
-			description,
-		)
-		expect(screen.getByRole('textbox', { name: 'Rep notes' })).toBe(notes)
+		expect(screen.getByRole('textbox', { name: 'Guess' })).toBe(guess)
 	})
 
 	it('keeps delete in the footer actions menu', async () => {
@@ -175,7 +163,7 @@ describe('RepDialog', () => {
 
 		await waitFor(() =>
 			expect(
-				screen.queryByRole('textbox', { name: 'Rep description' }),
+				screen.queryByRole('textbox', { name: 'Guess' }),
 			).not.toBeInTheDocument(),
 		)
 	})

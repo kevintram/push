@@ -46,8 +46,7 @@ export function RepComposerProvider({
 	const { isPending, mutate } = useCreateRep({
 		onUndone: rep => {
 			const undone: RepDraft = {
-				description: rep.description ?? '',
-				notes: rep.notes ?? '',
+				guess: rep.guess ?? '',
 				rating: rep.rating,
 				// The composer only ever submits a `DateString`.
 				date: rep.date as DateString,
@@ -61,10 +60,7 @@ export function RepComposerProvider({
 		},
 	})
 	const isDirty =
-		draft.description !== '' ||
-		draft.notes !== '' ||
-		draft.rating !== null ||
-		draft.date !== null
+		draft.guess !== '' || draft.rating !== null || draft.date !== null
 	const canSubmit = draft.rating !== null && !isPending
 	const state = useMemo<RepComposerState>(() => {
 		const moveDock = (next: RepComposerDock) => {
@@ -91,9 +87,7 @@ export function RepComposerProvider({
 			clearFocusRequest: () => setFocusRequest(null),
 			setExpanded: value =>
 				moveDock({ state: 'open', isExpanded: value }),
-			setDescription: value =>
-				setDraft(p => ({ ...p, description: value })),
-			setNotes: value => setDraft(p => ({ ...p, notes: value })),
+			setGuess: value => setDraft(p => ({ ...p, guess: value })),
 			// A first rating completes the rep today unless a day was
 			// already picked.
 			setRating: value =>
@@ -109,8 +103,7 @@ export function RepComposerProvider({
 				mutate(
 					{
 						cardId,
-						description: draft.description,
-						notes: draft.notes,
+						guess: draft.guess,
 						rating: draft.rating,
 						date: draft.date ?? todayIso(),
 					},

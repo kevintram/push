@@ -66,9 +66,6 @@ export function useDeleteRep() {
 	return useMutation({
 		mutationFn,
 		onError: error => toastError('Failed to delete rep', error),
-		onSuccess: rep =>
-			toastDeleted(
-				rep.description.trim() ? toastName(rep.description) : 'rep',
-			),
+		onSuccess: () => toastDeleted('rep'),
 	})
 }

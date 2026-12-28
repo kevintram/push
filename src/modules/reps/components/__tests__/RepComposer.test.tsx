@@ -71,37 +71,33 @@ describe('RepComposer', () => {
 		createRep.mockResolvedValue(created)
 	})
 
-	it.each(['Rep description', 'Rep notes'])(
-		'submits with Mod+Enter from the %s field',
-		async fieldName => {
-			renderComposer()
+	it('submits with Mod+Enter from the guess', async () => {
+		renderComposer()
 
-			const field = screen.getByRole('textbox', { name: fieldName })
-			rateGood()
-			fireEvent.change(field, { target: { value: 'A rep' } })
-			fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true })
+		const guess = screen.getByRole('textbox', { name: 'Guess' })
+		rateGood()
+		fireEvent.change(guess, { target: { value: 'A rep' } })
+		fireEvent.keyDown(guess, { key: 'Enter', ctrlKey: true })
 
-			await waitFor(() =>
-				expect(createRep.mock.calls[0]?.[0]).toEqual({
-					cardId,
-					description: fieldName === 'Rep description' ? 'A rep' : '',
-					notes: fieldName === 'Rep notes' ? 'A rep' : '',
-					// A first rating completes the rep today.
-					rating: 'good',
-					date: todayIso(),
-				}),
-			)
-		},
-	)
+		await waitFor(() =>
+			expect(createRep.mock.calls[0]?.[0]).toEqual({
+				cardId,
+				guess: 'A rep',
+				// A first rating completes the rep today.
+				rating: 'good',
+				date: todayIso(),
+			}),
+		)
+	})
 
 	it('does not submit an unrated draft', () => {
 		renderComposer()
 
-		const description = screen.getByRole('textbox', {
-			name: 'Rep description',
+		const guess = screen.getByRole('textbox', {
+			name: 'Guess',
 		})
-		fireEvent.change(description, { target: { value: 'A rep' } })
-		fireEvent.keyDown(description, { key: 'Enter', ctrlKey: true })
+		fireEvent.change(guess, { target: { value: 'A rep' } })
+		fireEvent.keyDown(guess, { key: 'Enter', ctrlKey: true })
 
 		expect(createRep).not.toHaveBeenCalled()
 		expect(
@@ -121,14 +117,14 @@ describe('RepComposer', () => {
 		const user = userEvent.setup()
 		renderComposer()
 
-		const description = screen.getByRole('textbox', {
-			name: 'Rep description',
+		const guess = screen.getByRole('textbox', {
+			name: 'Guess',
 		})
-		fireEvent.change(description, { target: { value: 'A rep' } })
+		fireEvent.change(guess, { target: { value: 'A rep' } })
 		rateGood()
 		await user.click(screen.getByRole('button', { name: 'Create rep' }))
 
-		await waitFor(() => expect(description).toHaveValue(''))
+		await waitFor(() => expect(guess).toHaveValue(''))
 	})
 
 	it('names the rating and card in the toast', async () => {
@@ -136,10 +132,9 @@ describe('RepComposer', () => {
 		const addToast = vi.spyOn(toast, 'add')
 		renderComposer()
 
-		fireEvent.change(
-			screen.getByRole('textbox', { name: 'Rep description' }),
-			{ target: { value: 'A rep' } },
-		)
+		fireEvent.change(screen.getByRole('textbox', { name: 'Guess' }), {
+			target: { value: 'A rep' },
+		})
 		rateGood()
 		await user.click(screen.getByRole('button', { name: 'Create rep' }))
 
@@ -154,10 +149,10 @@ describe('RepComposer', () => {
 		createRep.mockRejectedValue(new ConvexError('Card not found'))
 		renderComposer()
 
-		const description = screen.getByRole('textbox', {
-			name: 'Rep description',
+		const guess = screen.getByRole('textbox', {
+			name: 'Guess',
 		})
-		fireEvent.change(description, { target: { value: 'Keep this draft' } })
+		fireEvent.change(guess, { target: { value: 'Keep this draft' } })
 		rateGood()
 		await user.click(screen.getByRole('button', { name: 'Create rep' }))
 
@@ -168,7 +163,7 @@ describe('RepComposer', () => {
 				type: 'error',
 			}),
 		)
-		expect(description).toHaveValue('Keep this draft')
+		expect(guess).toHaveValue('Keep this draft')
 	})
 
 	it('brings the draft back when the rep is undone', async () => {
@@ -176,19 +171,19 @@ describe('RepComposer', () => {
 		const addToast = vi.spyOn(toast, 'add')
 		renderComposer()
 
-		const description = screen.getByRole('textbox', {
-			name: 'Rep description',
+		const guess = screen.getByRole('textbox', {
+			name: 'Guess',
 		})
-		fireEvent.change(description, { target: { value: 'Undo me' } })
+		fireEvent.change(guess, { target: { value: 'Undo me' } })
 		rateGood()
 		await user.click(screen.getByRole('button', { name: 'Create rep' }))
-		await waitFor(() => expect(description).toHaveValue(''))
+		await waitFor(() => expect(guess).toHaveValue(''))
 		await undoLastToast(addToast)
 
 		await waitFor(() =>
-			expect(
-				screen.getByRole('textbox', { name: 'Rep description' }),
-			).toHaveValue('Undo me'),
+			expect(screen.getByRole('textbox', { name: 'Guess' })).toHaveValue(
+				'Undo me',
+			),
 		)
 		expect(createRep).toHaveBeenLastCalledWith({ repId: 'rep-1' })
 	})
@@ -199,10 +194,9 @@ describe('RepComposer', () => {
 		const onRepUndone = vi.fn()
 		const { unmount } = renderComposer({}, { onRepUndone })
 
-		fireEvent.change(
-			screen.getByRole('textbox', { name: 'Rep description' }),
-			{ target: { value: 'Undo me' } },
-		)
+		fireEvent.change(screen.getByRole('textbox', { name: 'Guess' }), {
+			target: { value: 'Undo me' },
+		})
 		rateGood()
 		await user.click(screen.getByRole('button', { name: 'Create rep' }))
 		await waitFor(() => expect(addToast).toHaveBeenCalled())
@@ -211,8 +205,7 @@ describe('RepComposer', () => {
 
 		await waitFor(() =>
 			expect(onRepUndone).toHaveBeenCalledWith({
-				description: 'Undo me',
-				notes: '',
+				guess: 'Undo me',
 				rating: 'good',
 				date: todayIso(),
 			}),

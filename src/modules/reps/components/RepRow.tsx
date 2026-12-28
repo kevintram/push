@@ -9,12 +9,11 @@ import type { DateString } from '~/types/date'
 import type { Rating, Rep } from '../types/rep.types'
 import { RatingPicker } from './RatingPicker'
 import { RepDate } from './RepDate'
-import { RepNotesIndicator } from './RepNotesIndicator'
 import { RepRowMenu } from './RepRowMenu'
 import { RepStrength } from './RepStrength'
 
-// The columns beside the description take about 300px, so below this the
-// description would have too little room to read. Matches `RepList`. A
+// The columns beside the guess take about 300px, so below this the
+// guess would have too little room to read. Matches `RepList`. A
 // local string, not a shared constant: StyleX can leave an imported at-rule
 // key unresolved in dev, emitting invalid CSS.
 const wide = '@container (min-width: 440px)'
@@ -24,9 +23,9 @@ const noStrengthChange = '@container (width < 300px)'
 const noStrength = '@container (width < 280px)'
 
 const styles = stylex.create({
-	// A table row. Once the list is wide enough, the notes, date, and strength
-	// get their own columns. Stacked, they move to a details line under the
-	// description, so the row keeps only the rating, description, and actions
+	// A table row. Once the list is wide enough, the date and strength get
+	// their own columns. Stacked, they move to a details line under the
+	// guess, so the row keeps only the rating, guess, and actions
 	// columns.
 	row: {
 		// Acts as a minimum on a table row.
@@ -67,7 +66,7 @@ const styles = stylex.create({
 			[wide]: spacing.s16,
 		},
 	},
-	// Stacked, the rating and actions sit on the description's line.
+	// Stacked, the rating and actions sit on the guess's line.
 	edge: {
 		verticalAlign: {
 			default: 'top',
@@ -75,9 +74,9 @@ const styles = stylex.create({
 		},
 	},
 	// Takes the room the other columns, sized to their content, leave. The
-	// maximum stops a description, which never wraps, from widening the table
+	// maximum stops a guess, which never wraps, from widening the table
 	// past its container.
-	description: {
+	guess: {
 		inlineSize: '100%',
 		maxInlineSize: 0,
 	},
@@ -126,8 +125,8 @@ const styles = stylex.create({
 		},
 	},
 
-	// The stacked row's notes marker, date, and strength, under the
-	// description. It runs out of the description cell and under the actions.
+	// The stacked row's date and strength, under the guess. It runs out of the
+	// guess cell and under the actions.
 	details: {
 		alignItems: 'center',
 		columnGap: spacing.s8,
@@ -140,8 +139,8 @@ const styles = stylex.create({
 
 		fontSize: fontSizes.sm,
 	},
-	// Sets the details line off from the description above it. Without a
-	// description, the details line is the row's only line and needs no gap.
+	// Sets the details line off from the guess above it. Without a
+	// guess, the details line is the row's only line and needs no gap.
 	secondLine: {
 		marginBlockStart: spacing.s4,
 	},
@@ -157,7 +156,7 @@ const styles = stylex.create({
 			[noStrengthChange]: 'none',
 		},
 	},
-	// A notes, date, or strength column, shown only in the table.
+	// A date or strength column, shown only in the table.
 	column: {
 		display: {
 			default: 'none',
@@ -166,10 +165,6 @@ const styles = stylex.create({
 		whiteSpace: 'nowrap',
 
 		fontSize: fontSizes.sm,
-	},
-	// Centers the icon on the line rather than sitting it on the baseline.
-	notesIndicator: {
-		verticalAlign: 'middle',
 	},
 })
 
@@ -185,12 +180,11 @@ type RepRowProps = {
  * row's trigger opens.
  */
 export function RepRow({ onDelete, onOpen, onSetRating, rep }: RepRowProps) {
-	const description = rep.description.trim()
+	const guess = rep.guess.trim()
 	// Reps store the client's local `DateString`.
 	const date = rep.date as DateString
 
-	const hasDescription = description.length > 0
-	const hasNotes = rep.notes.trim().length > 0
+	const hasGuess = guess.length > 0
 	// A rep whose replay hasn't run has no strength. The table keeps its
 	// dash so the column stays readable, but the details line drops it.
 	const hasStrength = rep.stabilityAfter != null
@@ -203,17 +197,15 @@ export function RepRow({ onDelete, onOpen, onSetRating, rep }: RepRowProps) {
 				<RatingPicker onSetRating={onSetRating} rating={rep.rating} />
 			</td>
 
-			<td {...stylex.props(styles.cell, styles.gap, styles.description)}>
-				{/* Without a description there is nothing to name the row, so
+			<td {...stylex.props(styles.cell, styles.gap, styles.guess)}>
+				{/* Without a guess there is nothing to name the row, so
 				the trigger takes its name from aria-label. */}
 				<DialogTrigger
-					aria-label={hasDescription ? undefined : 'Open rep'}
+					aria-label={hasGuess ? undefined : 'Open rep'}
 					{...stylex.props(styles.trigger)}
 				>
-					{hasDescription ? (
-						<span {...stylex.props(textFade.line)}>
-							{description}
-						</span>
+					{hasGuess ? (
+						<span {...stylex.props(textFade.line)}>{guess}</span>
 					) : (
 						// The table fills the empty cell with a dash, like the
 						// strength.
@@ -233,10 +225,9 @@ export function RepRow({ onDelete, onOpen, onSetRating, rep }: RepRowProps) {
 					{...stylex.props(
 						styles.details,
 						styles.raised,
-						hasDescription && styles.secondLine,
+						hasGuess && styles.secondLine,
 					)}
 				>
-					{hasNotes ? <RepNotesIndicator notes={rep.notes} /> : null}
 					<RepDate date={date} />
 					{hasStrength ? (
 						<span {...stylex.props(styles.detailsStrength)}>
@@ -248,15 +239,6 @@ export function RepRow({ onDelete, onOpen, onSetRating, rep }: RepRowProps) {
 						</span>
 					) : null}
 				</div>
-			</td>
-
-			<td onClick={onOpen} {...stylex.props(metadataCell)}>
-				{hasNotes ? (
-					<RepNotesIndicator
-						notes={rep.notes}
-						xstyle={styles.notesIndicator}
-					/>
-				) : null}
 			</td>
 
 			<td onClick={onOpen} {...stylex.props(metadataCell)}>
