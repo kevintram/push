@@ -54,8 +54,8 @@ const styles = stylex.create({
 	},
 })
 
-// In px for the positioner. Matches `layout.rowBleed`, so the popover ends where
-// the card's highlight does.
+// In px for the positioner. Matches `layout.rowBleed`, so the popover lines up
+// with the card's highlight.
 const ROW_BLEED = 8
 
 // Below `breakpoints.tablet`, where the reps open as a bottom sheet.
@@ -64,12 +64,14 @@ const NARROW_VIEWPORT = '(width < 768px)'
 type RepsPopoverProps = {
 	card: Card
 	today: DateString
-	/** What the popover opens under, lined up with its end. */
+	/** What the popover opens under. */
 	anchor: ComponentProps<typeof PopoverContent>['anchor']
+	/** The side of the anchor the popover lines up with. */
+	align: 'start' | 'end'
 }
 
 /** A card's rep count, which opens its reps. */
-export function RepsPopover({ card, today, anchor }: RepsPopoverProps) {
+export function RepsPopover({ card, today, anchor, align }: RepsPopoverProps) {
 	const [isOpen, setIsOpen] = useState(false)
 	const isNarrow = useMediaQuery(NARROW_VIEWPORT)
 	const triggerRef = useRef<HTMLButtonElement>(null)
@@ -96,7 +98,7 @@ export function RepsPopover({ card, today, anchor }: RepsPopoverProps) {
 					<RepCount count={card.repCount} />
 				</PopoverTrigger>
 				<PopoverContent
-					align='end'
+					align={align}
 					alignOffset={-ROW_BLEED}
 					anchor={anchor}
 					sheet={isNarrow}
