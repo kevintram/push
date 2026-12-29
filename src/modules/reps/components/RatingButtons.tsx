@@ -121,9 +121,10 @@ type RatingButtonsProps = {
 	disabled?: boolean
 	/**
 	 * Where the rating keys listen, such as the whole modal around the tray.
-	 * Typing in a text field inside it never picks a rating.
+	 * Typing in a text field inside it never picks a rating. Defaults to the
+	 * whole page.
 	 */
-	hotkeyTarget: HTMLElement | React.RefObject<HTMLElement | null> | null
+	hotkeyTarget?: HTMLElement | React.RefObject<HTMLElement | null> | null
 	onSetRating: (rating: Rating) => void
 	rating: Rating | undefined
 	/**

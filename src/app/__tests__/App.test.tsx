@@ -175,22 +175,11 @@ describe('v2 app setup', () => {
 		)
 		// A real anchor, so middle-click and open-in-new-tab still work.
 		const openLink = screen.getByRole('link', {
-			name: 'Go to card',
+			name: 'Open',
 		})
 		expect(openLink.tagName).toBe('A')
 		expect(openLink).toHaveAttribute('href', '/cards/card-1')
-		expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
-			'aria-selected',
-			'true',
-		)
-		expect(screen.getByRole('tab', { name: 'Overview' }).tagName).toBe(
-			'BUTTON',
-		)
-		expect(
-			screen.getByRole('complementary', {
-				name: 'Card details',
-			}),
-		).toBeInTheDocument()
+		expect(screen.getByRole('form', { name: 'New rep' })).toBeVisible()
 	})
 
 	it('selects a card from the review sidebar without changing routes', async () => {
@@ -318,34 +307,6 @@ describe('v2 app setup', () => {
 		).not.toBeInTheDocument()
 	})
 
-	it('resets the card tab when advancing to another card', async () => {
-		const user = userEvent.setup()
-		const secondCard: Card = {
-			...card,
-			_id: 'card-2' as Id<'cards'>,
-			prompt: 'What is a discriminated union?',
-		}
-		renderRoute('/review/new', { newCards: [card, secondCard] })
-
-		await user.click(await screen.findByRole('tab', { name: 'Reps' }))
-		await waitFor(() =>
-			expect(screen.getByRole('tab', { name: 'Reps' })).toHaveAttribute(
-				'aria-selected',
-				'true',
-			),
-		)
-
-		await user.click(screen.getByRole('button', { name: 'Next card' }))
-
-		expect(
-			await screen.findByDisplayValue('What is a discriminated union?'),
-		).toBeInTheDocument()
-		expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
-			'aria-selected',
-			'true',
-		)
-	})
-
 	it('navigates the review queue with J and K', async () => {
 		const user = userEvent.setup()
 		const secondCard: Card = {
@@ -392,7 +353,7 @@ describe('v2 app setup', () => {
 		expect(thirdCardButton).toHaveAttribute('aria-current', 'true')
 	})
 
-	it('preserves keyboard behavior in review queue controls', async () => {
+	it('leaves J to a card field being edited', async () => {
 		const user = userEvent.setup()
 		const secondCard: Card = {
 			...card,
@@ -401,46 +362,12 @@ describe('v2 app setup', () => {
 		}
 		renderRoute('/review/new', { newCards: [card, secondCard] })
 
-		const reviewsTab = await screen.findByRole('tab', { name: 'Reps' })
-		await user.click(reviewsTab)
-		await user.keyboard('{ArrowLeft}')
-
-		const overviewTab = screen.getByRole('tab', { name: 'Overview' })
-		expect(overviewTab).toHaveFocus()
-
-		await user.click(overviewTab)
-		const prompt = screen.getByLabelText('Card prompt')
+		const prompt = await screen.findByLabelText('Card prompt')
 		await user.click(prompt)
 		fireEvent.keyDown(prompt, { key: 'j' })
 		expect(
 			screen.getByDisplayValue('What problem do generics solve?'),
 		).toBeInTheDocument()
-	})
-
-	it('keeps the card under an open dialog when J is pressed', async () => {
-		const user = userEvent.setup()
-		const secondCard: Card = {
-			...card,
-			_id: 'card-2' as Id<'cards'>,
-			prompt: 'What is a discriminated union?',
-		}
-		renderRoute('/review/new', { newCards: [card, secondCard] })
-
-		await user.click(
-			await screen.findByRole('button', {
-				name: 'Expand rep composer',
-			}),
-		)
-		const dialog = screen.getByRole('dialog', { name: 'New rep' })
-		// The dialog focuses its description, and text fields already keep J.
-		within(dialog)
-			.getByRole('button', { name: 'Minimize rep composer' })
-			.focus()
-		await user.keyboard('j')
-		expect(
-			screen.getByDisplayValue('What problem do generics solve?'),
-		).toBeInTheDocument()
-		expect(dialog).toBeInTheDocument()
 	})
 
 	it('follows a breadcrumb directly from the static workspace', async () => {

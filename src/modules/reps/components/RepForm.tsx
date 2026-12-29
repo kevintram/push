@@ -1,19 +1,25 @@
 import type { Id } from '@convex/_generated/dataModel'
+import type { RepCreate } from '@convex/validators/reps'
 import * as stylex from '@stylexjs/stylex'
 import { useHotkey } from '@tanstack/react-hotkeys'
-import { type FormEvent, type RefObject, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 
 import { Button, Textarea } from '~/components/ui'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ariaKeyShortcuts } from '~/modules/shortcuts/ariaKeyShortcuts'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { lineHeights, radii, spacing } from '~/styles/tokens.stylex'
+import { fontSizes, lineHeights, radii, spacing } from '~/styles/tokens.stylex'
 import { todayIso } from '~/utils/date'
 
 import { useCreateRep } from '../api/repQueries'
 import type { Rating } from '../types/rep.types'
 import { RatingButtons } from './RatingButtons'
+
+// A local string, not a shared constant: StyleX can leave an imported
+// at-rule key unresolved in dev, emitting invalid CSS. Narrower than this, the
+// tray is a menu, which fits beside the button again.
+const stacked = '@container (352px <= width < 480px)'
 
 const styles = stylex.create({
 	form: {
@@ -23,16 +29,23 @@ const styles = stylex.create({
 	},
 	guess: {
 		paddingBlock: spacing.s6,
-		paddingInline: spacing.s8,
+		paddingInline: spacing.s16,
 
 		borderColor: {
 			default: colorsSemantic.borderSubtle,
-			':focus': colorsSemantic.borderPrimary,
+			':focus': colorsSemantic.borderFocus,
 		},
 		borderRadius: radii.s12,
 		borderStyle: 'solid',
 		borderWidth: '1px',
-		backgroundColor: colorsSemantic.surfaceSecondary,
+		backgroundColor: {
+			default: colorsSemantic.surfaceSecondary,
+			':focus': colorsSemantic.surfaceInteractiveRaised,
+		},
+		boxShadow: {
+			default: 'none',
+			':focus': `0 0 0 3px color-mix(in srgb, ${colorsSemantic.borderFocus} 20%, transparent)`,
+		},
 
 		boxSizing: 'border-box',
 		maxBlockSize: '160px',
@@ -42,25 +55,65 @@ const styles = stylex.create({
 		overflowWrap: 'anywhere',
 		overflowY: 'auto',
 	},
-	submit: { alignSelf: 'flex-end' },
+	// The tray and button share a line while they fit.
+	row: {
+		columnGap: spacing.s8,
+		display: 'flex',
+		flexDirection: {
+			default: 'row',
+			[stacked]: 'column',
+		},
+		rowGap: spacing.s8,
+	},
+	tray: { flexGrow: 1 },
+	// Small enough beside the tray to leave it room for its keys.
+	submit: {
+		alignSelf: 'flex-end',
+		flexShrink: 0,
+		fontSize: fontSizes.sm,
+	},
 })
 
-type RepFormProps = {
+/** What an undone rep had, to start its form from. */
+export type RepFormDraft = Pick<RepCreate, 'guess'> & { rating: Rating }
+
+export type RepFormProps = {
 	cardId: Id<'cards'>
-	/**
-	 * Where the rating and submit keys listen: whatever surrounds the form, so
-	 * they work from anywhere in it.
-	 */
-	hotkeyTarget: HTMLElement | RefObject<HTMLElement | null> | null
 	onCreated: () => void
+	restoredDraft?: RepFormDraft
+	/** Called when a rep is undone after its form has unmounted. */
+	onUndone?: (draft: RepFormDraft) => void
 }
 
 /** Creates a rep for today from a guess and a rating, which is required. */
-export function RepForm({ cardId, hotkeyTarget, onCreated }: RepFormProps) {
+export function RepForm({
+	cardId,
+	onCreated,
+	restoredDraft,
+	onUndone,
+}: RepFormProps) {
 	const formRef = useRef<HTMLFormElement>(null)
-	const [guess, setGuess] = useState('')
-	const [rating, setRating] = useState<Rating>()
-	const { isPending, mutate } = useCreateRep()
+	const [guess, setGuess] = useState(restoredDraft?.guess ?? '')
+	const [rating, setRating] = useState(restoredDraft?.rating)
+	// An undo can land after this form is gone, as when the review queue has
+	// moved on from its card.
+	const isMounted = useRef(false)
+	useEffect(() => {
+		isMounted.current = true
+		return () => {
+			isMounted.current = false
+		}
+	}, [])
+	const { isPending, mutate } = useCreateRep({
+		onUndone: rep => {
+			if (isMounted.current) {
+				setGuess(rep.guess ?? '')
+				setRating(rep.rating)
+			} else {
+				onUndone?.({ guess: rep.guess, rating: rep.rating })
+			}
+		},
+	})
 	const canSubmit = rating !== undefined && !isPending
 
 	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -68,13 +121,18 @@ export function RepForm({ cardId, hotkeyTarget, onCreated }: RepFormProps) {
 		if (!canSubmit) return
 		mutate(
 			{ cardId, date: todayIso(), guess, rating },
-			{ onSuccess: onCreated },
+			{
+				onSuccess: () => {
+					setGuess('')
+					setRating(undefined)
+					onCreated()
+				},
+			},
 		)
 	}
 
 	useHotkey(appHotkeys.createRep, () => formRef.current?.requestSubmit(), {
 		enabled: canSubmit,
-		target: hotkeyTarget,
 	})
 
 	return (
@@ -86,32 +144,32 @@ export function RepForm({ cardId, hotkeyTarget, onCreated }: RepFormProps) {
 		>
 			<Textarea
 				aria-label='Guess'
-				autoFocus
 				disabled={isPending}
+				editHotkey={appHotkeys.focusGuess}
 				onChange={event => setGuess(event.target.value)}
 				placeholder='Guess…'
 				rows={1}
-				// Escape leaves the form instead.
-				stopEditingOnEscape={false}
 				value={guess}
 				xstyle={styles.guess}
 			/>
-			<RatingButtons
-				disabled={isPending}
-				hotkeyTarget={hotkeyTarget}
-				onSetRating={setRating}
-				rating={rating}
-			/>
-			<Button
-				aria-keyshortcuts={ariaKeyShortcuts(appHotkeys.createRep)}
-				disabled={!canSubmit}
-				shape='round'
-				type='submit'
-				xstyle={styles.submit}
-			>
-				Create rep
-				<ShortcutKeys aria-hidden hotkey={appHotkeys.createRep} />
-			</Button>
+			<div {...stylex.props(styles.row)}>
+				<RatingButtons
+					disabled={isPending}
+					onSetRating={setRating}
+					rating={rating}
+					xstyle={styles.tray}
+				/>
+				<Button
+					aria-keyshortcuts={ariaKeyShortcuts(appHotkeys.createRep)}
+					disabled={!canSubmit}
+					shape='round'
+					type='submit'
+					xstyle={styles.submit}
+				>
+					Create rep
+					<ShortcutKeys aria-hidden hotkey={appHotkeys.createRep} />
+				</Button>
+			</div>
 		</form>
 	)
 }

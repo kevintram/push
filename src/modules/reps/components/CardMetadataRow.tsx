@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
-import { useRef } from 'react'
+import { type ReactNode, useRef } from 'react'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { buttonSizes, fontSizes, spacing } from '~/styles/tokens.stylex'
@@ -24,10 +24,20 @@ const styles = stylex.create({
 		whiteSpace: 'nowrap',
 	},
 	spread: { justifyContent: 'space-between' },
+	// Drops the button to its own line when a long row leaves no room. As tall as
+	// that button, so the row keeps its height without one.
+	withEnd: {
+		flexWrap: 'wrap',
+		minBlockSize: buttonSizes.tiny,
+	},
 	stats: {
 		alignItems: 'center',
 		columnGap: spacing.s8,
 		display: 'flex',
+	},
+	end: {
+		display: 'flex',
+		marginInlineStart: 'auto',
 	},
 	controls: {
 		alignItems: 'center',
@@ -45,8 +55,12 @@ type CardMetadataRowProps = {
 	card: Card
 	srs: CardSrsState
 	today: DateString
+	/** Also binds the menu's keys while it is closed, for the open card. */
+	hasHotkeys?: boolean
 	/** `spread` pushes everything but the due date to the end of the row. */
 	layout?: 'start' | 'spread'
+	/** A button at the end of a `start` row, or `null` to keep its place. */
+	end?: ReactNode
 }
 
 /** A card's due date, strength, rep count, and actions on one line. */
@@ -54,7 +68,9 @@ export function CardMetadataRow({
 	card,
 	srs,
 	today,
+	hasHotkeys,
 	layout = 'start',
+	end,
 }: CardMetadataRowProps) {
 	const rowRef = useRef<HTMLDivElement>(null)
 	const isNew = srs.lastRepAt === null
@@ -63,7 +79,11 @@ export function CardMetadataRow({
 	return (
 		<div
 			ref={rowRef}
-			{...stylex.props(styles.row, layout === 'spread' && styles.spread)}
+			{...stylex.props(
+				styles.row,
+				layout === 'spread' && styles.spread,
+				end !== undefined && styles.withEnd,
+			)}
 		>
 			{isNew && !isRetired ? (
 				<span>New</span>
@@ -86,9 +106,14 @@ export function CardMetadataRow({
 				/>
 				<div {...stylex.props(styles.controls)}>
 					<CardStatusToggles card={card} size='micro' />
-					<CardMenu card={card} triggerXstyle={styles.menuTrigger} />
+					<CardMenu
+						card={card}
+						hasHotkeys={hasHotkeys}
+						triggerXstyle={styles.menuTrigger}
+					/>
 				</div>
 			</div>
+			{end ? <div {...stylex.props(styles.end)}>{end}</div> : null}
 		</div>
 	)
 }

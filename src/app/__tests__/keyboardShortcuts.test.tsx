@@ -112,15 +112,48 @@ describe('keyboard shortcuts', () => {
 		expect(hideModeButton).toHaveAttribute('aria-pressed', 'false')
 	})
 
-	it('leaves an empty answer revealed in hide mode so it can be written', async () => {
-		window.sessionStorage.setItem('hideMode', 'on')
+	it("hides a review card's answer and shows it with its button or R", async () => {
+		const user = userEvent.setup()
+		renderRoute('/review/new', { newCards: [card] })
+		await screen.findByDisplayValue(card.prompt)
+		const answer = () =>
+			screen.queryByRole('textbox', { name: 'Card answer' })
+		expect(answer()).not.toBeInTheDocument()
+
+		await user.click(screen.getByRole('button', { name: 'Show answer' }))
+		expect(answer()).toBeInTheDocument()
+		await user.click(screen.getByRole('button', { name: 'Hide answer' }))
+		expect(answer()).not.toBeInTheDocument()
+
+		// The clicked button keeps focus, which must not block the key.
+		await user.keyboard('r')
+		expect(answer()).toBeInTheDocument()
+		await user.keyboard('r')
+		expect(answer()).not.toBeInTheDocument()
+	})
+
+	it('types R in a field instead of showing the answer', async () => {
+		const user = userEvent.setup()
+		renderRoute('/review/new', { newCards: [card] })
+		await screen.findByDisplayValue(card.prompt)
+
+		const guess = screen.getByRole('textbox', { name: 'Guess' })
+		await user.type(guess, 'arb')
+
+		expect(guess).toHaveValue('arb')
+		expect(
+			screen.getByRole('button', { name: 'Show answer' }),
+		).toBeInTheDocument()
+	})
+
+	it('leaves an empty answer shown so it can be written', async () => {
 		renderRoute('/review/new', {
 			newCards: [{ ...secondCard, answer: '' }],
 		})
 		await screen.findByDisplayValue(secondCard.prompt)
 
 		expect(
-			screen.queryByRole('button', { name: 'Reveal' }),
+			screen.queryByRole('button', { name: 'Show answer' }),
 		).not.toBeInTheDocument()
 		expect(
 			screen.getByRole('textbox', { name: 'Card answer' }),
