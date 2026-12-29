@@ -4,8 +4,6 @@ import type { Ref } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
-import { HideModeProvider } from '~/modules/reps/hide-mode/HideModeProvider'
-import { useHideMode } from '~/modules/reps/hide-mode/useHideMode'
 import { createTestQueryClient } from '~/testing/createTestQueryClient'
 
 import { AppShell } from '../AppShell'
@@ -49,24 +47,16 @@ vi.mock('../ExpandedAppSidebar', () => ({
 
 const SIDEBAR_STORAGE_KEY = 'appSidebarExpanded'
 
-function HideModeToggle() {
-	const { toggleHideMode } = useHideMode()
-
-	return <button onClick={toggleHideMode}>Toggle hide mode</button>
-}
-
 function renderShell() {
 	const queryClient = createTestQueryClient()
 	queryClient.setQueryData(collectionQueries.list().queryKey, [])
 
 	const view = render(
 		<QueryClientProvider client={queryClient}>
-			<HideModeProvider>
-				<HideModeToggle />
-				<AppShell>
-					<div>Main content</div>
-				</AppShell>
-			</HideModeProvider>
+			<button>Outside</button>
+			<AppShell>
+				<div>Main content</div>
+			</AppShell>
 		</QueryClientProvider>,
 	)
 	return { ...view, queryClient }
@@ -75,15 +65,12 @@ function renderShell() {
 describe('AppShell', () => {
 	beforeEach(() => {
 		window.localStorage.clear()
-		sessionStorage.setItem('hideMode', 'off')
 	})
 
-	it('starts collapsed and marks the shell when hide mode is enabled', () => {
+	it('starts collapsed', () => {
 		renderShell()
 
-		const shell = screen.getByRole('main').parentElement
 		const toggle = screen.getByRole('button', { name: 'Expand sidebar' })
-		expect(shell).toHaveAttribute('data-hide-mode', 'off')
 		const nav = screen.getByRole('navigation', { name: 'primary' })
 		expect(nav).toHaveAttribute('id', 'app-sidebar')
 		expect(nav).toContainElement(screen.getByTestId('icon-only-rail'))
@@ -91,15 +78,6 @@ describe('AppShell', () => {
 		expect(toggle).toHaveAttribute('aria-controls', 'app-sidebar')
 		expect(screen.queryByTestId('expanded-sidebar')).not.toBeInTheDocument()
 		expect(window.localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBeNull()
-
-		fireEvent.click(
-			screen.getByRole('button', { name: 'Toggle hide mode' }),
-		)
-		expect(shell).toHaveAttribute('data-hide-mode', 'on')
-		fireEvent.click(
-			screen.getByRole('button', { name: 'Toggle hide mode' }),
-		)
-		expect(shell).toHaveAttribute('data-hide-mode', 'off')
 	})
 
 	it('subscribes to the collection list while collapsed', () => {
@@ -157,7 +135,7 @@ describe('AppShell', () => {
 
 	it('toggles with Mod+B without moving focus', () => {
 		renderShell()
-		const outside = screen.getByRole('button', { name: 'Toggle hide mode' })
+		const outside = screen.getByRole('button', { name: 'Outside' })
 		outside.focus()
 
 		fireEvent.keyDown(document, { key: 'b', code: 'KeyB', ctrlKey: true })

@@ -28,10 +28,6 @@ export const appHotkeys = defineAppHotkeys({
 		hotkey: 'Mod+K',
 		meta: { name: 'Search', group: 'General' },
 	},
-	toggleHideMode: {
-		hotkey: 'Shift+R',
-		meta: { name: 'Hide or show answers', group: 'General' },
-	},
 	openShortcuts: {
 		hotkey: 'Mod+/',
 		meta: { name: 'Keyboard shortcuts', group: 'General' },
@@ -57,10 +53,6 @@ export const appHotkeys = defineAppHotkeys({
 	rateHard: { hotkey: '2', meta: { name: 'Hard', group: 'Rating' } },
 	rateGood: { hotkey: '3', meta: { name: 'Good', group: 'Rating' } },
 	rateEasy: { hotkey: '4', meta: { name: 'Easy', group: 'Rating' } },
-	reveal: {
-		hotkey: 'R',
-		meta: { name: 'Reveal answer', group: 'Card' },
-	},
 	toggleFlag: {
 		hotkey: 'F',
 		meta: { name: 'Flag or unflag', group: 'Card' },

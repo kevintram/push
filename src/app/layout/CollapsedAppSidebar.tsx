@@ -10,7 +10,6 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from '~/components/ui'
-import { HideModeButton } from '~/modules/reps/components/HideModeButton'
 import { useReviewQueueCounts } from '~/modules/reps/hooks/useReviewQueueCounts'
 import { REVIEW_LINKS } from '~/modules/reps/reviewLinks'
 import { SearchDialog } from '~/modules/search/components/SearchDialog'
@@ -90,7 +89,6 @@ export function CollapsedAppSidebar({
 				</TooltipContent>
 			</Tooltip>
 			<div {...stylex.props(styles.group)}>
-				<HideModeButton tooltipSide='right' />
 				<SearchDialog tooltipSide='right' />
 			</div>
 
