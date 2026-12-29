@@ -138,64 +138,15 @@ describe('keyboard shortcuts', () => {
 		).toBeInTheDocument()
 	})
 
-	it('opens the composer with C, minimizes it with Escape, and restores it with C', async () => {
+	it('has no keys to add a rep on the card page', async () => {
 		const user = userEvent.setup()
 		renderRoute(`/cards/${cardId}`)
 		await screen.findByDisplayValue(card.prompt)
 
-		// A rating key does nothing on the page; it belongs to the ratings.
-		await user.keyboard('3')
+		await user.keyboard('cs')
 		expect(
-			screen.queryByRole('form', { name: 'Add rep' }),
+			screen.queryByRole('textbox', { name: 'Guess' }),
 		).not.toBeInTheDocument()
-
-		// C opens the composer on its ratings, the first while unrated.
-		await user.keyboard('c')
-		const composer = screen.getByRole('region', { name: 'New rep' })
-		expect(
-			within(composer).getByRole('radio', { name: 'Miss' }),
-		).toHaveFocus()
-
-		// Escape minimizes it, leaving focus on the button that restores it.
-		await user.keyboard('{Escape}')
-		expect(
-			within(composer).queryByRole('form', { name: 'Add rep' }),
-		).not.toBeInTheDocument()
-		expect(
-			within(composer).getByRole('button', { name: 'New rep' }),
-		).toHaveFocus()
-
-		await user.keyboard('c')
-		expect(
-			within(composer).getByRole('radio', { name: 'Miss' }),
-		).toHaveFocus()
-	})
-
-	it('picks a rating with its key once C focuses the ratings', async () => {
-		const user = userEvent.setup()
-		const { router } = renderRoute(`/cards/${cardId}`)
-		await screen.findByDisplayValue(card.prompt)
-
-		await user.keyboard('c')
-		const composer = screen.getByRole('region', { name: 'New rep' })
-		// 2 also shows the Reviews tab, but the composer around focus keeps it.
-		await user.keyboard('2')
-		expect(
-			within(composer).getByRole('radio', { name: 'Hard' }),
-		).toBeChecked()
-		expect(router.state.location.pathname).toBe(`/cards/${cardId}`)
-	})
-
-	it('opens the date picker with S, opening the composer too', async () => {
-		const user = userEvent.setup()
-		renderRoute(`/cards/${cardId}`)
-		await screen.findByDisplayValue(card.prompt)
-
-		await user.keyboard('s')
-		expect(
-			screen.getByRole('region', { name: 'New rep' }),
-		).toBeInTheDocument()
-		expect(await screen.findByRole('grid')).toBeInTheDocument()
 	})
 
 	it('keeps page shortcuts from acting behind a modal dialog', async () => {
@@ -333,8 +284,6 @@ describe('keyboard shortcuts', () => {
 			'General',
 			'Go to',
 			'Card',
-			'Rep composer',
-			// Its keys register whenever the composer shows its ratings.
 			'Rating',
 			'Review queue',
 			'Rep dialog',

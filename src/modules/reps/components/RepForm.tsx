@@ -136,7 +136,7 @@ export function RepForm({
 		enabled: canSubmit,
 	})
 
-	useHotkey(appHotkeys.newRep, () => guessRef.current?.focus(), {
+	useHotkey(appHotkeys.focusGuess, () => guessRef.current?.focus(), {
 		enabled: !isPending,
 	})
 

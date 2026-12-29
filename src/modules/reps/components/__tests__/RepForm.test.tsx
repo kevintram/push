@@ -3,7 +3,6 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ConvexError } from 'convex/values'
-import type { ComponentProps } from 'react'
 import { beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
 
 import { TooltipProvider } from '~/components/ui'
@@ -12,8 +11,7 @@ import { createTestQueryClient } from '~/testing/createTestQueryClient'
 import { toastTitleText } from '~/testing/toastTitleText'
 import { todayIso } from '~/utils/date'
 
-import { RepComposer } from '../RepComposer'
-import { RepComposerProvider } from '../RepComposerProvider'
+import { RepForm } from '../RepForm'
 
 const { createRep } = vi.hoisted(() => ({ createRep: vi.fn() }))
 
@@ -44,34 +42,26 @@ vi.mock('../RatingButtons', () => ({
 const rateGood = () =>
 	fireEvent.click(screen.getByRole('button', { name: 'Rate Good' }))
 
-vi.mock('../RepDatePicker', () => ({
-	RepDatePicker: () => <button type='button'>Date</button>,
-}))
-
 const cardId = 'card-1' as Id<'cards'>
 
-function renderComposer(
-	props: Partial<ComponentProps<typeof RepComposer>> = {},
-) {
+function renderForm() {
 	return render(
 		<QueryClientProvider client={createTestQueryClient()}>
 			<TooltipProvider delay={0}>
-				<RepComposerProvider cardId={cardId}>
-					<RepComposer {...props} />
-				</RepComposerProvider>
+				<RepForm cardId={cardId} onCreated={vi.fn()} />
 			</TooltipProvider>
 		</QueryClientProvider>,
 	)
 }
 
-describe('RepComposer', () => {
+describe('RepForm', () => {
 	beforeEach(() => {
 		createRep.mockReset()
 		createRep.mockResolvedValue(created)
 	})
 
 	it('submits with Mod+Enter from the guess', async () => {
-		renderComposer()
+		renderForm()
 
 		const guess = screen.getByRole('textbox', { name: 'Guess' })
 		rateGood()
@@ -82,7 +72,6 @@ describe('RepComposer', () => {
 			expect(createRep.mock.calls[0]?.[0]).toEqual({
 				cardId,
 				guess: 'A rep',
-				// A first rating completes the rep today.
 				rating: 'good',
 				date: todayIso(),
 			}),
@@ -90,7 +79,7 @@ describe('RepComposer', () => {
 	})
 
 	it('does not submit an unrated draft', () => {
-		renderComposer()
+		renderForm()
 
 		const guess = screen.getByRole('textbox', {
 			name: 'Guess',
@@ -105,7 +94,7 @@ describe('RepComposer', () => {
 	})
 
 	it('shows its shortcut inside the Create button', () => {
-		renderComposer()
+		renderForm()
 
 		const create = screen.getByRole('button', { name: 'Create rep' })
 		expect(create.querySelector('kbd')).toHaveTextContent('↵')
@@ -114,7 +103,7 @@ describe('RepComposer', () => {
 
 	it('clears the draft after a successful create', async () => {
 		const user = userEvent.setup()
-		renderComposer()
+		renderForm()
 
 		const guess = screen.getByRole('textbox', {
 			name: 'Guess',
@@ -129,7 +118,7 @@ describe('RepComposer', () => {
 	it('names the rating and card in the toast', async () => {
 		const user = userEvent.setup()
 		const addToast = vi.spyOn(toast, 'add')
-		renderComposer()
+		renderForm()
 
 		fireEvent.change(screen.getByRole('textbox', { name: 'Guess' }), {
 			target: { value: 'A rep' },
@@ -146,7 +135,7 @@ describe('RepComposer', () => {
 		const user = userEvent.setup()
 		const addToast = vi.spyOn(toast, 'add')
 		createRep.mockRejectedValue(new ConvexError('Card not found'))
-		renderComposer()
+		renderForm()
 
 		const guess = screen.getByRole('textbox', {
 			name: 'Guess',
@@ -168,7 +157,7 @@ describe('RepComposer', () => {
 	it('brings the draft back when the rep is undone', async () => {
 		const user = userEvent.setup()
 		const addToast = vi.spyOn(toast, 'add')
-		renderComposer()
+		renderForm()
 
 		const guess = screen.getByRole('textbox', {
 			name: 'Guess',
