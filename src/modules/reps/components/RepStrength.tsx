@@ -2,10 +2,15 @@ import type { StyleXStyles } from '@stylexjs/stylex'
 import * as stylex from '@stylexjs/stylex'
 
 import type { ButtonSize } from '~/components/ui'
+import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { fontSizes } from '~/styles/tokens.stylex'
 
 import type { Rep } from '../types/rep.types'
 import { StrengthSignal } from './StrengthSignal'
+
+const styles = stylex.create({
+	strength: { color: colorsSemantic.textSecondary },
+})
 
 const sizeVariants = stylex.create({
 	micro: { fontSize: fontSizes.sm },
@@ -31,7 +36,7 @@ export function RepStrength({
 			stability={rep.stabilityAfter ?? null}
 			changeXstyle={changeXstyle}
 			stabilityBefore={rep.stabilityBefore ?? null}
-			xstyle={sizeVariants[size]}
+			xstyle={[styles.strength, sizeVariants[size]]}
 		/>
 	)
 }

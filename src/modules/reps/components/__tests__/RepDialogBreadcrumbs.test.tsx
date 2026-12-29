@@ -80,36 +80,23 @@ describe('RepDialogBreadcrumbs', () => {
 		{
 			name: 'no collection',
 			ids: undefined,
-			expected: ['Card', '/', 'Reps'],
+			expected: ['Card'],
 		},
 		{
 			name: 'one collection',
 			ids: ['collection'],
-			expected: ['collection', '/', 'Card', '/', 'Reps'],
+			expected: ['collection', '/', 'Card'],
 		},
 		{
 			name: 'a collapsed path',
 			ids: ['root', 'grandparent', 'ancestor', 'collection'],
-			expected: [
-				'root',
-				'/',
-				'…',
-				'/',
-				'collection',
-				'/',
-				'Card',
-				'/',
-				'Reps',
-			],
+			expected: ['root', '/', '…', '/', 'collection', '/', 'Card'],
 		},
-	])(
-		'ends the trail with the card and reps for $name',
-		({ ids, expected }) => {
-			renderBreadcrumbs(ids && collectionDetail(ids))
+	])('ends the trail with the card for $name', ({ ids, expected }) => {
+		renderBreadcrumbs(ids && collectionDetail(ids))
 
-			expect(trail()).toEqual(expected)
-		},
-	)
+		expect(trail()).toEqual(expected)
+	})
 
 	it('calls onNavigate from every link, including hidden collections', () => {
 		const onNavigate = vi.fn()
@@ -118,7 +105,7 @@ describe('RepDialogBreadcrumbs', () => {
 			onNavigate,
 		)
 
-		for (const label of ['root', 'collection', 'Card', 'Reps']) {
+		for (const label of ['root', 'collection', 'Card']) {
 			fireEvent.click(screen.getByRole('link', { name: label }))
 		}
 		fireEvent.click(
@@ -126,6 +113,6 @@ describe('RepDialogBreadcrumbs', () => {
 		)
 		fireEvent.click(screen.getByRole('menuitem', { name: 'ancestor' }))
 
-		expect(onNavigate).toHaveBeenCalledTimes(5)
+		expect(onNavigate).toHaveBeenCalledTimes(4)
 	})
 })
