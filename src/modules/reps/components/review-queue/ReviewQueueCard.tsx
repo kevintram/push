@@ -136,9 +136,16 @@ export function ReviewQueueCard({
 	const [isShown, setIsShown] = useState(isAnswerEmpty)
 	const isAnswerShown = isShown || isAnswerEmpty
 
-	useHotkey(appHotkeys.reveal, () => setIsShown(true), {
-		enabled: !isAnswerShown,
-	})
+	const toggleAnswer = () => setIsShown(!isAnswerShown)
+
+	useHotkey(
+		appHotkeys.toggleAnswer,
+		// Held down, it would flicker.
+		event => {
+			if (!event.repeat) toggleAnswer()
+		},
+		{ enabled: !isAnswerEmpty },
+	)
 
 	return (
 		<div {...stylex.props(styles.container)}>
@@ -191,7 +198,7 @@ export function ReviewQueueCard({
 							isAnswerEmpty ? null : (
 								<AnswerToggle
 									isShown={isAnswerShown}
-									onToggle={() => setIsShown(!isAnswerShown)}
+									onToggle={toggleAnswer}
 								/>
 							)
 						}

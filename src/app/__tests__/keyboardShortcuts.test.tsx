@@ -82,7 +82,7 @@ describe('keyboard shortcuts', () => {
 		)
 	})
 
-	it("hides a review card's answer until its button or R shows it", async () => {
+	it("hides a review card's answer and shows it with its button or R", async () => {
 		const user = userEvent.setup()
 		renderRoute('/review/new', { newCards: [card] })
 		await screen.findByDisplayValue(card.prompt)
@@ -95,8 +95,25 @@ describe('keyboard shortcuts', () => {
 		await user.click(screen.getByRole('button', { name: 'Hide answer' }))
 		expect(answer()).not.toBeInTheDocument()
 
+		// The clicked button keeps focus, which must not block the key.
 		await user.keyboard('r')
 		expect(answer()).toBeInTheDocument()
+		await user.keyboard('r')
+		expect(answer()).not.toBeInTheDocument()
+	})
+
+	it('types R in a field instead of showing the answer', async () => {
+		const user = userEvent.setup()
+		renderRoute('/review/new', { newCards: [card] })
+		await screen.findByDisplayValue(card.prompt)
+
+		const guess = screen.getByRole('textbox', { name: 'Guess' })
+		await user.type(guess, 'arb')
+
+		expect(guess).toHaveValue('arb')
+		expect(
+			screen.getByRole('button', { name: 'Show answer' }),
+		).toBeInTheDocument()
 	})
 
 	it('always shows the answer on the card page', async () => {
