@@ -2,13 +2,7 @@ import type { Id } from '@convex/_generated/dataModel'
 import type { RepCreate } from '@convex/validators/reps'
 import * as stylex from '@stylexjs/stylex'
 import { useHotkey } from '@tanstack/react-hotkeys'
-import {
-	type FormEvent,
-	type RefObject,
-	useEffect,
-	useRef,
-	useState,
-} from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 
 import { Button, Textarea } from '~/components/ui'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
@@ -35,16 +29,23 @@ const styles = stylex.create({
 	},
 	guess: {
 		paddingBlock: spacing.s6,
-		paddingInline: spacing.s8,
+		paddingInline: spacing.s16,
 
 		borderColor: {
 			default: colorsSemantic.borderSubtle,
-			':focus': colorsSemantic.borderPrimary,
+			':focus': colorsSemantic.borderFocus,
 		},
 		borderRadius: radii.s12,
 		borderStyle: 'solid',
 		borderWidth: '1px',
-		backgroundColor: colorsSemantic.surfaceSecondary,
+		backgroundColor: {
+			default: colorsSemantic.surfaceSecondary,
+			':focus': colorsSemantic.surfacePicked,
+		},
+		boxShadow: {
+			default: 'none',
+			':focus': `0 0 0 3px color-mix(in srgb, ${colorsSemantic.borderFocus} 20%, transparent)`,
+		},
 
 		boxSizing: 'border-box',
 		maxBlockSize: '160px',
@@ -54,9 +55,8 @@ const styles = stylex.create({
 		overflowWrap: 'anywhere',
 		overflowY: 'auto',
 	},
-	submit: { alignSelf: 'flex-end' },
-	// On a page the tray and button share a line while they fit.
-	pageRow: {
+	// The tray and button share a line while they fit.
+	row: {
 		columnGap: spacing.s8,
 		display: 'flex',
 		flexDirection: {
@@ -65,24 +65,10 @@ const styles = stylex.create({
 		},
 		rowGap: spacing.s8,
 	},
-	pageGuess: {
-		borderColor: {
-			default: colorsSemantic.borderSubtle,
-			':focus': colorsSemantic.borderFocus,
-		},
-		paddingInline: spacing.s16,
-		backgroundColor: {
-			default: colorsSemantic.surfaceSecondary,
-			':focus': colorsSemantic.surfacePicked,
-		},
-		boxShadow: {
-			default: 'none',
-			':focus': `0 0 0 3px color-mix(in srgb, ${colorsSemantic.borderFocus} 20%, transparent)`,
-		},
-	},
-	pageTray: { flexGrow: 1 },
+	tray: { flexGrow: 1 },
 	// Small enough beside the tray to leave it room for its keys.
-	pageSubmit: {
+	submit: {
+		alignSelf: 'flex-end',
 		flexShrink: 0,
 		fontSize: fontSizes.sm,
 	},
@@ -93,16 +79,6 @@ export type RepFormDraft = Pick<RepCreate, 'guess'> & { rating: Rating }
 
 export type RepFormProps = {
 	cardId: Id<'cards'>
-	/**
-	 * `popover` starts in the guess and leaves Escape to the popover. `page` is
-	 * always on screen, so it leaves focus alone until its key is pressed.
-	 */
-	variant: 'popover' | 'page'
-	/**
-	 * Where the rating and submit keys listen: whatever surrounds the form, so
-	 * they work from anywhere in it. Defaults to the whole page.
-	 */
-	hotkeyTarget?: HTMLElement | RefObject<HTMLElement | null> | null
 	onCreated: () => void
 	restoredDraft?: RepFormDraft
 	/** Called when a rep is undone after its form has unmounted. */
@@ -112,13 +88,10 @@ export type RepFormProps = {
 /** Creates a rep for today from a guess and a rating, which is required. */
 export function RepForm({
 	cardId,
-	variant,
-	hotkeyTarget,
 	onCreated,
 	restoredDraft,
 	onUndone,
 }: RepFormProps) {
-	const isPage = variant === 'page'
 	const formRef = useRef<HTMLFormElement>(null)
 	const [guess, setGuess] = useState(restoredDraft?.guess ?? '')
 	const [rating, setRating] = useState(restoredDraft?.rating)
@@ -161,11 +134,10 @@ export function RepForm({
 
 	useHotkey(appHotkeys.createRep, () => formRef.current?.requestSubmit(), {
 		enabled: canSubmit,
-		target: hotkeyTarget,
 	})
 
 	useHotkey(appHotkeys.newRep, () => guessRef.current?.focus(), {
-		enabled: isPage && !isPending,
+		enabled: !isPending,
 	})
 
 	return (
@@ -177,31 +149,27 @@ export function RepForm({
 		>
 			<Textarea
 				aria-label='Guess'
-				autoFocus={!isPage}
 				disabled={isPending}
 				onChange={event => setGuess(event.target.value)}
 				placeholder='Guess…'
 				ref={guessRef}
 				rows={1}
-				// In a popover, Escape leaves the form instead.
-				stopEditingOnEscape={isPage}
 				value={guess}
-				xstyle={[styles.guess, isPage && styles.pageGuess]}
+				xstyle={styles.guess}
 			/>
-			<div {...stylex.props(isPage ? styles.pageRow : styles.form)}>
+			<div {...stylex.props(styles.row)}>
 				<RatingButtons
 					disabled={isPending}
-					hotkeyTarget={hotkeyTarget}
 					onSetRating={setRating}
 					rating={rating}
-					xstyle={isPage && styles.pageTray}
+					xstyle={styles.tray}
 				/>
 				<Button
 					aria-keyshortcuts={ariaKeyShortcuts(appHotkeys.createRep)}
 					disabled={!canSubmit}
 					shape='round'
 					type='submit'
-					xstyle={[styles.submit, isPage && styles.pageSubmit]}
+					xstyle={styles.submit}
 				>
 					Create rep
 					<ShortcutKeys aria-hidden hotkey={appHotkeys.createRep} />

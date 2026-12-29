@@ -185,7 +185,7 @@ export function ReviewQueueCard({
 						today={today}
 					/>
 				</div>
-				<RepForm {...formProps} cardId={card._id} variant='page' />
+				<RepForm {...formProps} cardId={card._id} />
 			</div>
 		</div>
 	)
