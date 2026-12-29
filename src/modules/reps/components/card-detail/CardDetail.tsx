@@ -2,7 +2,7 @@ import type { Id } from '@convex/_generated/dataModel'
 import * as stylex from '@stylexjs/stylex'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { PanelRight } from 'lucide-react'
-import { type ReactElement, useId, useRef } from 'react'
+import { Fragment, type ReactElement, useId, useRef } from 'react'
 
 import { ResizeHandle } from '~/components/ResizeHandle'
 import {
@@ -24,16 +24,12 @@ import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { iconSizes, layout, spacing } from '~/styles/tokens.stylex'
 
 import { CardActions } from '../CardActions'
-import { RepComposerProvider } from '../RepComposerProvider'
 import { CardBreadcrumbs } from './CardBreadcrumbs'
 import { CardDetailHotkeys } from './CardDetailHotkeys'
 import { CardOverview } from './CardOverview'
 import { CardReps } from './CardReps'
 import { CardSidebar } from './CardSidebar'
 import { CardTabTrigger } from './CardTabTrigger'
-import { NewRepButton } from './NewRepButton'
-import { RepComposerDock } from './RepComposerDock'
-import { RepComposerHotkeys } from './RepComposerHotkeys'
 
 export type CardTab = 'overview' | 'reps'
 
@@ -84,12 +80,6 @@ const styles = stylex.create({
 		flexShrink: 0,
 		justifyContent: 'space-between',
 		paddingBlockEnd: spacing.s8,
-	},
-	secondaryToolbarActions: {
-		alignItems: 'center',
-		columnGap: spacing.s4,
-		display: 'flex',
-		flexShrink: 0,
 	},
 	sidebarToggle: {
 		display: {
@@ -174,7 +164,8 @@ export function CardDetail({ cardId, activeTab, tabLinks }: CardDetailProps) {
 	}
 
 	return (
-		<RepComposerProvider cardId={cardId} key={cardId}>
+		// Keyed so nothing typed on one card carries over to the next.
+		<Fragment key={cardId}>
 			<CardDetailHotkeys
 				activeTab={activeTab}
 				tabRefs={{ overview: overviewTabRef, reps: repsTabRef }}
@@ -183,7 +174,6 @@ export function CardDetail({ cardId, activeTab, tabLinks }: CardDetailProps) {
 				sidebarRef={sidebarSlotRef}
 				sidebarToggleRef={sidebarToggleRef}
 			/>
-			<RepComposerHotkeys />
 			<div {...stylex.props(styles.container)}>
 				<header {...stylex.props(styles.toolbar)}>
 					<div {...stylex.props(styles.breadcrumbs)}>
@@ -216,43 +206,38 @@ export function CardDetail({ cardId, activeTab, tabLinks }: CardDetailProps) {
 							/>
 						</TabsList>
 					</Tabs>
-					<div {...stylex.props(styles.secondaryToolbarActions)}>
-						<NewRepButton />
-						<Tooltip>
-							<TooltipTrigger
-								render={
-									<Button
-										aria-label={
-											sidebarOpen
-												? 'Hide details'
-												: 'Show details'
-										}
-										aria-expanded={sidebarOpen}
-										aria-controls={sidebarId}
-										ref={sidebarToggleRef}
-										iconOnly
-										shape='round'
-										variant='secondary'
-										size='small'
-										active={sidebarOpen}
-										xstyle={styles.sidebarToggle}
-										onClick={toggleSidebar}
-									>
-										<PanelRight
-											aria-hidden='true'
-											size={iconSizes.sm}
-										/>
-									</Button>
-								}
-							/>
-							<TooltipContent>
-								{sidebarOpen ? 'Hide details' : 'Show details'}
-								<ShortcutKeys
-									hotkey={appHotkeys.toggleDetails}
-								/>
-							</TooltipContent>
-						</Tooltip>
-					</div>
+					<Tooltip>
+						<TooltipTrigger
+							render={
+								<Button
+									aria-label={
+										sidebarOpen
+											? 'Hide details'
+											: 'Show details'
+									}
+									aria-expanded={sidebarOpen}
+									aria-controls={sidebarId}
+									ref={sidebarToggleRef}
+									iconOnly
+									shape='round'
+									variant='secondary'
+									size='small'
+									active={sidebarOpen}
+									xstyle={styles.sidebarToggle}
+									onClick={toggleSidebar}
+								>
+									<PanelRight
+										aria-hidden='true'
+										size={iconSizes.sm}
+									/>
+								</Button>
+							}
+						/>
+						<TooltipContent>
+							{sidebarOpen ? 'Hide details' : 'Show details'}
+							<ShortcutKeys hotkey={appHotkeys.toggleDetails} />
+						</TooltipContent>
+					</Tooltip>
 				</div>
 				<div {...stylex.props(styles.content)}>
 					{activeTab === 'overview' ? (
@@ -288,8 +273,7 @@ export function CardDetail({ cardId, activeTab, tabLinks }: CardDetailProps) {
 						/>
 					</div>
 				</div>
-				<RepComposerDock />
 			</div>
-		</RepComposerProvider>
+		</Fragment>
 	)
 }

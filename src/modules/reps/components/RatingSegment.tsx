@@ -1,6 +1,6 @@
 import { Radio } from '@base-ui/react/radio'
 import * as stylex from '@stylexjs/stylex'
-import { type Ref, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui'
 import { ariaKeyShortcuts } from '~/modules/shortcuts/ariaKeyShortcuts'
@@ -109,14 +109,13 @@ const styles = stylex.create({
 type RatingSegmentProps = {
 	checked: boolean
 	rating: Rating
-	ref?: Ref<HTMLElement>
 }
 
 /**
  * One choice in the rating tray. While the tray is too narrow to show the
  * choice's key, a tooltip shows it instead.
  */
-export function RatingSegment({ checked, rating, ref }: RatingSegmentProps) {
+export function RatingSegment({ checked, rating }: RatingSegmentProps) {
 	const { hotkey, label } = ratings[rating]
 	const keyRef = useRef<HTMLSpanElement>(null)
 	const [isTooltipOpen, setIsTooltipOpen] = useState(false)
@@ -136,7 +135,6 @@ export function RatingSegment({ checked, rating, ref }: RatingSegmentProps) {
 				render={
 					<Radio.Root
 						aria-keyshortcuts={ariaKeyShortcuts(hotkey)}
-						ref={ref}
 						value={rating}
 						{...stylex.props(
 							styles.segment,

@@ -26,27 +26,21 @@ describe('RepDatePicker', () => {
 	})
 
 	it('shows a short date as text', () => {
-		render(
-			<RepDatePicker
-				date='2026-08-01'
-				onDateChange={vi.fn()}
-				variant='text'
-			/>,
-		)
+		render(<RepDatePicker date='2026-08-01' onDateChange={vi.fn()} />)
 
 		expect(
 			screen.getByRole('button', { name: 'Change rep date, Aug 1' }),
 		).toHaveTextContent(/^Aug 1$/)
 	})
 
-	it('picks a day for an undated draft, and offers no Clear', async () => {
+	it('picks a day, and offers no Clear', async () => {
 		const user = userEvent.setup()
 		const onDateChange = vi.fn()
-		render(<RepDatePicker date={null} onDateChange={onDateChange} />)
+		render(<RepDatePicker date='2026-08-01' onDateChange={onDateChange} />)
 
 		await user.click(
 			screen.getByRole('button', {
-				name: 'Change rep date, Add completion date',
+				name: 'Change rep date, Aug 1',
 			}),
 		)
 

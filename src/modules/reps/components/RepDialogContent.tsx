@@ -356,8 +356,6 @@ export function RepDialogContent({
 					<RepDatePicker
 						date={rep.date as DateString}
 						onDateChange={onSetDate}
-						size='micro'
-						variant='text'
 					/>
 					{rep.stabilityAfter != null && (
 						<RepStrength rep={rep} size='micro' />

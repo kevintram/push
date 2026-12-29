@@ -8,7 +8,7 @@ import { toast } from './toastManager'
 
 const styles = stylex.create({
 	// Top center: the page toolbars keep their middle empty, while the
-	// bottom corners hold the selection bar and the rep composer.
+	// bottom holds the selection bar.
 	viewport: {
 		insetInline: spacing.s16,
 		marginInline: 'auto',
