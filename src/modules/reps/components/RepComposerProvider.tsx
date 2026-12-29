@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import type { DateString } from '~/types/date'
 import { todayIso } from '~/utils/date'
@@ -12,7 +12,6 @@ import {
 	type RepComposerDock,
 	type RepComposerProviderProps,
 	type RepComposerState,
-	type RepDraft,
 } from './repComposerContext'
 
 const openRepComposerDock: RepComposerDock = {
@@ -23,50 +22,26 @@ const openRepComposerDock: RepComposerDock = {
 export function RepComposerProvider({
 	cardId,
 	children,
-	defaultDock = closedRepComposerDock,
-	onDockChange,
-	restoredDraft,
-	onRepUndone,
 }: RepComposerProviderProps) {
-	const [draft, setDraft] = useState(restoredDraft ?? emptyRepDraft)
-	const [dock, setLocalDock] = useState(
-		restoredDraft ? openRepComposerDock : defaultDock,
-	)
+	const [draft, setDraft] = useState(emptyRepDraft)
+	const [dock, setDock] = useState(closedRepComposerDock)
 	const [focusRequest, setFocusRequest] =
 		useState<ComposerFocusRequest | null>(null)
-	// An undo can land after this composer is gone, as when the rep queue
-	// has moved on from the reviewed card.
-	const isMounted = useRef(false)
-	useEffect(() => {
-		isMounted.current = true
-		return () => {
-			isMounted.current = false
-		}
-	}, [])
 	const { isPending, mutate } = useCreateRep({
 		onUndone: rep => {
-			const undone: RepDraft = {
+			setDraft({
 				guess: rep.guess ?? '',
 				rating: rep.rating,
 				// The composer only ever submits a `DateString`.
 				date: rep.date as DateString,
-			}
-			if (isMounted.current) {
-				setDraft(undone)
-				setLocalDock(openRepComposerDock)
-			} else {
-				onRepUndone?.(undone)
-			}
+			})
+			setDock(openRepComposerDock)
 		},
 	})
 	const isDirty =
 		draft.guess !== '' || draft.rating !== null || draft.date !== null
 	const canSubmit = draft.rating !== null && !isPending
 	const state = useMemo<RepComposerState>(() => {
-		const moveDock = (next: RepComposerDock) => {
-			setLocalDock(next)
-			onDockChange?.(next)
-		}
 		return {
 			draft,
 			isPending,
@@ -74,19 +49,18 @@ export function RepComposerProvider({
 			canSubmit,
 			dock,
 			setDockState: value =>
-				moveDock(
+				setDock(
 					value === 'closed'
 						? closedRepComposerDock
 						: { ...dock, state: value },
 				),
 			openComposer: request => {
-				moveDock({ ...dock, state: 'open' })
+				setDock({ ...dock, state: 'open' })
 				setFocusRequest(request)
 			},
 			focusRequest,
 			clearFocusRequest: () => setFocusRequest(null),
-			setExpanded: value =>
-				moveDock({ state: 'open', isExpanded: value }),
+			setExpanded: value => setDock({ state: 'open', isExpanded: value }),
 			setGuess: value => setDraft(p => ({ ...p, guess: value })),
 			// A first rating completes the rep today unless a day was
 			// already picked.
@@ -110,7 +84,7 @@ export function RepComposerProvider({
 					{
 						onSuccess: () => {
 							setDraft(emptyRepDraft)
-							setLocalDock(closedRepComposerDock)
+							setDock(closedRepComposerDock)
 						},
 					},
 				)
@@ -125,7 +99,6 @@ export function RepComposerProvider({
 		isDirty,
 		isPending,
 		mutate,
-		onDockChange,
 	])
 	return (
 		<RepComposerContext.Provider value={state}>

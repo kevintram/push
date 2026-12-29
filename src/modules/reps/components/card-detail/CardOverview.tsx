@@ -63,10 +63,6 @@ type CardOverviewProps = {
 }
 
 export function CardOverview({ cardId }: CardOverviewProps) {
-	// TODO(2): Review surfaces already have the full live card, but this ID-only
-	// API opens another detail subscription for every card visited. Accept supplied
-	// card data and shorten card-detail query GC so large queues do not retain
-	// redundant Convex subscriptions.
 	const { data: card } = useSuspenseQuery(cardQueries.detail(cardId))
 	const { hideMode } = useHideMode()
 	// Reveals reset on another card or hide mode change. An empty answer

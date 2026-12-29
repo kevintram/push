@@ -30,15 +30,6 @@ const styles = stylex.create({
 			':active': colorsSemantic.textInteractiveActive,
 		},
 	},
-	linkButton: {
-		padding: 0,
-		borderWidth: 0,
-		backgroundColor: 'transparent',
-		cursor: 'pointer',
-		fontFamily: 'inherit',
-		fontSize: 'inherit',
-		fontWeight: 'inherit',
-	},
 	seeAll: {
 		fontSize: fontSizes.sm,
 	},
@@ -48,39 +39,23 @@ const REP_LIMIT = 3
 
 type CardRepsPanelProps = {
 	cardId: Id<'cards'>
-	/**
-	 * Shows all reps without leaving the current view. When omitted, the
-	 * title and "See all" link to the card's reps route.
-	 */
-	onSeeAll?: () => void
 }
 
-export function CardRepsPanel({ cardId, onSeeAll }: CardRepsPanelProps) {
+export function CardRepsPanel({ cardId }: CardRepsPanelProps) {
 	const { data: reps } = useSuspenseQuery(repQueries.listByCard(cardId))
 	// The query sorts newest first.
 	const recentReps = reps.slice(0, REP_LIMIT)
 	const hasMore = reps.length > recentReps.length
 
-	// The rep queue shows a card without routing, so it passes `onSeeAll`
-	// to switch tabs in place instead of leaving the queue.
-	const renderRepsLink = (label: string, xstyle?: stylex.StyleXStyles) =>
-		onSeeAll ? (
-			<button
-				type='button'
-				onClick={onSeeAll}
-				{...stylex.props(styles.link, styles.linkButton, xstyle)}
-			>
-				{label}
-			</button>
-		) : (
-			<Link
-				to='/cards/$cardId/reps'
-				params={{ cardId }}
-				{...stylex.props(styles.link, xstyle)}
-			>
-				{label}
-			</Link>
-		)
+	const renderRepsLink = (label: string, xstyle?: stylex.StyleXStyles) => (
+		<Link
+			to='/cards/$cardId/reps'
+			params={{ cardId }}
+			{...stylex.props(styles.link, xstyle)}
+		>
+			{label}
+		</Link>
+	)
 
 	return (
 		<Panel

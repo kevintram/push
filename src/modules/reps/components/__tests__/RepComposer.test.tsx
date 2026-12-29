@@ -52,12 +52,11 @@ const cardId = 'card-1' as Id<'cards'>
 
 function renderComposer(
 	props: Partial<ComponentProps<typeof RepComposer>> = {},
-	providerProps: Partial<ComponentProps<typeof RepComposerProvider>> = {},
 ) {
 	return render(
 		<QueryClientProvider client={createTestQueryClient()}>
 			<TooltipProvider delay={0}>
-				<RepComposerProvider cardId={cardId} {...providerProps}>
+				<RepComposerProvider cardId={cardId}>
 					<RepComposer {...props} />
 				</RepComposerProvider>
 			</TooltipProvider>
@@ -186,30 +185,6 @@ describe('RepComposer', () => {
 			),
 		)
 		expect(createRep).toHaveBeenLastCalledWith({ repId: 'rep-1' })
-	})
-
-	it('hands the draft to the parent when the rep is undone after unmounting', async () => {
-		const user = userEvent.setup()
-		const addToast = vi.spyOn(toast, 'add')
-		const onRepUndone = vi.fn()
-		const { unmount } = renderComposer({}, { onRepUndone })
-
-		fireEvent.change(screen.getByRole('textbox', { name: 'Guess' }), {
-			target: { value: 'Undo me' },
-		})
-		rateGood()
-		await user.click(screen.getByRole('button', { name: 'Create rep' }))
-		await waitFor(() => expect(addToast).toHaveBeenCalled())
-		unmount()
-		await undoLastToast(addToast)
-
-		await waitFor(() =>
-			expect(onRepUndone).toHaveBeenCalledWith({
-				guess: 'Undo me',
-				rating: 'good',
-				date: todayIso(),
-			}),
-		)
 	})
 })
 
