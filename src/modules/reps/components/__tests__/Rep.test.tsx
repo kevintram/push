@@ -27,8 +27,8 @@ vi.mock('../../hooks/useRepGuess', () => ({
 	}),
 }))
 
-vi.mock('../RepDialog', () => ({
-	RepDialog: ({ isOpen }: { isOpen: boolean }) =>
+vi.mock('../RepDialogContent', () => ({
+	RepDialogContent: ({ isOpen }: { isOpen: boolean }) =>
 		isOpen ? <div role='dialog' /> : null,
 }))
 

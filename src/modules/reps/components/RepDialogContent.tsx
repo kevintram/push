@@ -223,7 +223,7 @@ const styles = stylex.create({
 	},
 })
 
-type RepDialogProps = {
+type RepDialogContentProps = {
 	guessField: ReturnType<typeof useRepGuess>
 	isOpen: boolean
 	/** Closes the dialog, e.g. when a breadcrumb navigates away. */
@@ -234,7 +234,7 @@ type RepDialogProps = {
 	rep: Rep
 }
 
-export function RepDialog({
+export function RepDialogContent({
 	guessField,
 	isOpen,
 	onClose,
@@ -242,7 +242,7 @@ export function RepDialog({
 	onSetDate,
 	onSetRating,
 	rep,
-}: RepDialogProps) {
+}: RepDialogContentProps) {
 	const [isExpanded, setIsExpanded] = useState(false)
 	// State, not a ref, so the rating keys register once the popup mounts.
 	const [popup, setPopup] = useState<HTMLDivElement | null>(null)

@@ -6,7 +6,7 @@ import { Dialog } from '~/components/ui'
 import { useRepActions } from '../hooks/useRepActions'
 import { useRepGuess } from '../hooks/useRepGuess'
 import type { Rep as RepModel } from '../types/rep.types'
-import { RepDialog } from './RepDialog'
+import { RepDialogContent } from './RepDialogContent'
 import { RepRow } from './RepRow'
 
 type RepProps = {
@@ -41,7 +41,7 @@ export function Rep({ rep }: RepProps) {
 					rep={rep}
 				/>
 
-				<RepDialog
+				<RepDialogContent
 					guessField={guessField}
 					isOpen={isOpen}
 					onClose={() => handleOpenChange(false)}
