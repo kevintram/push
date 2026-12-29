@@ -17,6 +17,7 @@ import {
 } from '~/utils/date'
 
 import type { CardSrsState } from '../types/rep.types'
+import { RatingIcon } from './RatingIcon'
 import { getLastRepDetails } from './repRatings'
 import { StrengthSignal } from './StrengthSignal'
 
@@ -94,11 +95,8 @@ export function CardMetadata({
 	}
 
 	const dueTone = getDueDateTone(nextDueAt, today)
-	const {
-		Icon: RatingIcon,
-		ariaLabel: lastRepLabel,
-		tooltip: lastRepTooltip,
-	} = getLastRepDetails(lastRepAt, lastRating)
+	const { ariaLabel: lastRepLabel, tooltip: lastRepTooltip } =
+		getLastRepDetails(lastRepAt, lastRating)
 
 	return (
 		<div {...stylex.props(styles.boundary)}>
@@ -137,11 +135,8 @@ export function CardMetadata({
 									lastRepAt === today && styles.today,
 								)}
 							>
-								{RatingIcon ? (
-									<RatingIcon
-										aria-hidden='true'
-										size={iconSizes.sm}
-									/>
+								{lastRating ? (
+									<RatingIcon rating={lastRating} />
 								) : null}
 								{formatRelativeDate(lastRepAt, today)}
 							</span>

@@ -9,19 +9,29 @@ import { calendarDaysBetween } from '~/utils/date'
 import type { Rep } from '../types/rep.types'
 import { RepTimelineItem } from './RepTimelineItem'
 
+// The list starts under the popover's title, so rows have to fade before they
+// reach it.
+const fadeTheme = stylex.createTheme(scrollFadeVars, { reveal: '24px' })
+
 const styles = stylex.create({
-	// Rating, date, guess mark, strength in what's left, then the menu. Every row shares
-	// these columns, so a long date moves the whole list and not one row.
+	// Rating, date, guess mark, strength in what's left, the menu, then the rail.
+	// Every row shares these columns, so a long date moves the whole list and not
+	// one row.
 	list: {
 		margin: 0,
-		padding: 0,
 		listStyle: 'none',
 		alignContent: 'start',
 		columnGap: spacing.s10,
 		display: 'grid',
-		gridTemplateColumns: 'auto minmax(48px, auto) 16px 1fr auto',
+		gridTemplateColumns: 'auto minmax(48px, auto) 16px 1fr auto auto',
 
-		maxBlockSize: '240px',
+		paddingInline: 0,
+		paddingBlockEnd: 0,
+		// Room above the first row for the line that leads to today, inside the
+		// scroller so it scrolls away with that row.
+		paddingBlockStart: spacing.s10,
+
+		maxBlockSize: '250px',
 		scrollPaddingBlockEnd: scrollFadeVars.size,
 		scrollPaddingBlockStart: scrollFadeVars.size,
 		overflowY: 'auto',
@@ -36,7 +46,7 @@ type RepTimelineProps = {
 	xstyle?: stylex.StyleXStyles
 }
 
-/** A card's reps along a rail, with the days between them. */
+/** A card's reps, with the days between them along a rail on the right. */
 export function RepTimeline({
 	reps,
 	today,
@@ -44,7 +54,7 @@ export function RepTimeline({
 	xstyle,
 }: RepTimelineProps) {
 	return (
-		<ul {...stylex.props(styles.list, scrollFade.y, xstyle)}>
+		<ul {...stylex.props(fadeTheme, styles.list, scrollFade.y, xstyle)}>
 			{reps.map((rep, index) => {
 				const newer = reps[index - 1]
 				return (

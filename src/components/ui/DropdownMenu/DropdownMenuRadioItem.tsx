@@ -20,7 +20,7 @@ const styles = stylex.create({
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,
 			// The picked item is a raised chip, which stands in for a radio dot.
-			':is([data-checked])': colorsSemantic.surfacePicked,
+			':is([data-checked])': colorsSemantic.surfaceInteractiveRaised,
 			':is([data-highlighted]:not([data-checked]))':
 				colorsSemantic.surfaceTertiary,
 		},
