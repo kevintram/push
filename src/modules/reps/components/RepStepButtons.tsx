@@ -7,26 +7,27 @@ import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ariaKeyShortcuts } from '~/modules/shortcuts/ariaKeyShortcuts'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { breakpoints, iconSizes, spacing } from '~/styles/tokens.stylex'
+import { iconSizes, spacing } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
-	// Beside the dialog, at its top left. Shown only where the expanded dialog
-	// leaves room for it; the keys work at any width.
-	root: {
+	// Outside the dialog, at its top left.
+	beside: {
 		insetBlockStart: 0,
 		insetInlineEnd: `calc(100% + ${spacing.s8})`,
 		position: 'absolute',
 
-		display: {
-			default: 'none',
-			[breakpoints.desktop]: 'flex',
-		},
+		display: 'flex',
 		flexDirection: 'column',
 		// There is no width left of the dialog to size it by.
 		inlineSize: 'max-content',
 		rowGap: spacing.s8,
 	},
-	button: {
+	header: {
+		columnGap: spacing.s4,
+		display: 'flex',
+		flexShrink: 0,
+	},
+	besideButton: {
 		paddingInline: spacing.s12,
 		columnGap: spacing.s4,
 
@@ -39,7 +40,7 @@ const styles = stylex.create({
 			':active': colorsSemantic.surfaceTertiary,
 		},
 	},
-	buttonDisabled: { backgroundColor: colorsSemantic.surfacePrimary },
+	besideButtonDisabled: { backgroundColor: colorsSemantic.surfacePrimary },
 })
 
 type RepStepButtonsProps = {
@@ -49,6 +50,8 @@ type RepStepButtonsProps = {
 	onOlder?: () => void
 	/** Where K and J work, so they stay quiet in menus above the dialog. */
 	hotkeyTarget: HTMLElement | null
+	/** `beside` the dialog where there is room, or in its `header`. */
+	placement: 'beside' | 'header'
 }
 
 /** Moves the rep dialog through its card's reps, newest at the top. */
@@ -56,7 +59,9 @@ export function RepStepButtons({
 	onNewer,
 	onOlder,
 	hotkeyTarget,
+	placement,
 }: RepStepButtonsProps) {
+	const isBeside = placement === 'beside'
 	const steps = [
 		{
 			hotkey: appHotkeys.newerRep,
@@ -81,7 +86,7 @@ export function RepStepButtons({
 	)
 
 	return (
-		<div {...stylex.props(styles.root)}>
+		<div {...stylex.props(isBeside ? styles.beside : styles.header)}>
 			{steps.map(({ hotkey, Icon, label, onStep }) => (
 				<Button
 					key={label}
@@ -92,13 +97,19 @@ export function RepStepButtons({
 					// a click reaches the last rep.
 					focusableWhenDisabled
 					onClick={onStep}
+					iconOnly={!isBeside}
 					shape='round'
-					size='large'
-					variant='outline'
-					xstyle={[styles.button, !onStep && styles.buttonDisabled]}
+					size={isBeside ? 'large' : 'small'}
+					variant={isBeside ? 'outline' : 'ghost'}
+					xstyle={
+						isBeside && [
+							styles.besideButton,
+							!onStep && styles.besideButtonDisabled,
+						]
+					}
 				>
 					<Icon aria-hidden='true' size={iconSizes.sm} />
-					<ShortcutKeys aria-hidden hotkey={hotkey} />
+					{isBeside && <ShortcutKeys aria-hidden hotkey={hotkey} />}
 				</Button>
 			))}
 		</div>

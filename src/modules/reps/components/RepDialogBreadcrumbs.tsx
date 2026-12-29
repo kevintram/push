@@ -7,21 +7,23 @@ import * as stylex from '@stylexjs/stylex'
 import { Link } from '@tanstack/react-router'
 
 import { BreadcrumbItem, BreadcrumbLink } from '~/components/ui'
+import { NARROW_VIEWPORT, useMediaQuery } from '~/hooks/useMediaQuery'
 import { CollectionPathBreadcrumbs } from '~/modules/collections/components/CollectionPathBreadcrumbs'
 import { formatBreadcrumbLabel } from '~/modules/collections/utils/formatBreadcrumbLabel'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { breakpoints } from '~/styles/tokens.stylex'
+import { fontSizes } from '~/styles/tokens.stylex'
 
 import type { Card } from '../types/rep.types'
 
 const styles = stylex.create({
 	// The trail's end, though still a way to the card.
 	card: { color: colorsSemantic.textPrimary },
-	desktopOnly: {
-		display: {
-			default: 'none',
-			[breakpoints.tablet]: 'block',
-		},
+	cardOnly: {
+		overflow: 'hidden',
+		fontSize: fontSizes.sm,
+		minInlineSize: 0,
+		textOverflow: 'ellipsis',
+		whiteSpace: 'nowrap',
 	},
 })
 
@@ -39,32 +41,37 @@ export function RepDialogBreadcrumbs({
 	collection,
 	onNavigate,
 }: RepDialogBreadcrumbsProps) {
+	// Where only the card's title fits.
+	const isNarrow = useMediaQuery(NARROW_VIEWPORT)
 	const collections = collection
 		? [...(collection.path as Array<Collection>), collection as Collection]
 		: []
 
-	// TODO(2): Add a mobile breadcrumb presentation.
+	const cardLink = (
+		<BreadcrumbLink
+			xstyle={styles.card}
+			render={
+				<Link
+					to='/cards/$cardId'
+					params={{ cardId }}
+					onClick={onNavigate}
+				/>
+			}
+		>
+			{formatBreadcrumbLabel(card?.prompt ?? 'Card')}
+		</BreadcrumbLink>
+	)
+
+	if (isNarrow) {
+		return <div {...stylex.props(styles.cardOnly)}>{cardLink}</div>
+	}
+
 	return (
-		<div {...stylex.props(styles.desktopOnly)}>
-			<CollectionPathBreadcrumbs
-				collections={collections}
-				onNavigate={onNavigate}
-			>
-				<BreadcrumbItem>
-					<BreadcrumbLink
-						xstyle={styles.card}
-						render={
-							<Link
-								to='/cards/$cardId'
-								params={{ cardId }}
-								onClick={onNavigate}
-							/>
-						}
-					>
-						{formatBreadcrumbLabel(card?.prompt ?? 'Card')}
-					</BreadcrumbLink>
-				</BreadcrumbItem>
-			</CollectionPathBreadcrumbs>
-		</div>
+		<CollectionPathBreadcrumbs
+			collections={collections}
+			onNavigate={onNavigate}
+		>
+			<BreadcrumbItem>{cardLink}</BreadcrumbItem>
+		</CollectionPathBreadcrumbs>
 	)
 }
