@@ -61,7 +61,6 @@ export function CardMetadataRow({ card, srs, today }: CardMetadataRowProps) {
 				<CardDueDate
 					date={srs.nextDueAt}
 					today={today}
-					variant='column'
 					retired={isRetired}
 				/>
 			)}

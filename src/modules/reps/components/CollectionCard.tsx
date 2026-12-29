@@ -16,6 +16,7 @@ import type { DateString } from '~/types/date'
 
 import { useHideMode } from '../hide-mode/useHideMode'
 import type { Card, CardSrsState } from '../types/rep.types'
+import { isOwnControl } from '../utils/isOwnControl'
 import { CardMetadataRow } from './CardMetadataRow'
 import { Hideable } from './Hideable'
 
@@ -250,17 +251,5 @@ export function CollectionCard({
 				<CardMetadataRow card={card} srs={srs} today={today} />
 			</div>
 		</li>
-	)
-}
-
-/**
- * Whether the event belongs to a button in the metadata, or to a menu or dialog
- * one opened. React bubbles a popup's events here although it renders elsewhere.
- */
-function isOwnControl({ currentTarget, target }: MouseEvent) {
-	return (
-		!(target instanceof Element) ||
-		!currentTarget.contains(target) ||
-		target.closest('button') !== null
 	)
 }

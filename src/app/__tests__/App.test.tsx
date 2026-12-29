@@ -290,7 +290,7 @@ describe('v2 app setup', () => {
 		})
 
 		await user.click(
-			within(secondCardButton.closest('tr')!).getByRole('button', {
+			within(secondCardButton.closest('li')!).getByRole('button', {
 				name: 'Unflag',
 			}),
 		)
