@@ -1,6 +1,7 @@
+import type { Id } from '@convex/_generated/dataModel'
 import * as stylex from '@stylexjs/stylex'
 import { useQuery } from '@tanstack/react-query'
-import { type ComponentProps, useState } from 'react'
+import { type ComponentProps, useRef, useState } from 'react'
 
 import {
 	Button,
@@ -16,6 +17,7 @@ import type { DateString } from '~/types/date'
 import { repQueries } from '../api/repQueries'
 import type { Card } from '../types/rep.types'
 import { RepCount } from './RepCount'
+import { RepDialog } from './RepDialog'
 import { RepTimeline } from './RepTimeline'
 
 const styles = stylex.create({
@@ -65,42 +67,61 @@ type RepsPopoverProps = {
 /** A card's rep count, which opens its reps. */
 export function RepsPopover({ card, today, anchor }: RepsPopoverProps) {
 	const [isOpen, setIsOpen] = useState(false)
+	const triggerRef = useRef<HTMLButtonElement>(null)
+	const [openRepId, setOpenRepId] = useState<Id<'reps'> | null>(null)
 	const { data: reps } = useQuery({
 		...repQueries.listByCard(card._id),
 		enabled: isOpen,
 	})
 
 	return (
-		<Popover open={isOpen} onOpenChange={setIsOpen}>
-			<PopoverTrigger
-				render={
-					<Button
-						active={isOpen}
-						size='micro'
-						variant='ghost'
-						xstyle={styles.trigger}
-					/>
-				}
-			>
-				<RepCount count={card.repCount} />
-			</PopoverTrigger>
-			<PopoverContent
-				align='end'
-				alignOffset={-ROW_BLEED}
-				anchor={anchor}
-				sideOffset={8}
-				xstyle={styles.popup}
-			>
-				<PopoverTitle {...stylex.props(styles.title)}>
-					Reps
-				</PopoverTitle>
-				{reps && reps.length > 0 ? (
-					<RepTimeline reps={reps} today={today} />
-				) : null}
-				{reps?.length === 0 ? (
-					<p {...stylex.props(styles.empty)}>No reps yet</p>
-				) : null}
-			</PopoverContent>
-		</Popover>
+		<>
+			<Popover open={isOpen} onOpenChange={setIsOpen}>
+				<PopoverTrigger
+					render={
+						<Button
+							active={isOpen || openRepId !== null}
+							ref={triggerRef}
+							size='micro'
+							variant='ghost'
+							xstyle={styles.trigger}
+						/>
+					}
+				>
+					<RepCount count={card.repCount} />
+				</PopoverTrigger>
+				<PopoverContent
+					align='end'
+					alignOffset={-ROW_BLEED}
+					anchor={anchor}
+					sideOffset={8}
+					xstyle={styles.popup}
+				>
+					<PopoverTitle {...stylex.props(styles.title)}>
+						Reps
+					</PopoverTitle>
+					{reps && reps.length > 0 ? (
+						<RepTimeline
+							reps={reps}
+							today={today}
+							onOpenRep={repId => {
+								setIsOpen(false)
+								setOpenRepId(repId)
+							}}
+						/>
+					) : null}
+					{reps?.length === 0 ? (
+						<p {...stylex.props(styles.empty)}>No reps yet</p>
+					) : null}
+				</PopoverContent>
+			</Popover>
+			{/* Outside the popover, which closes as the dialog opens. */}
+			<RepDialog
+				cardId={card._id}
+				finalFocus={triggerRef}
+				repId={openRepId}
+				onClose={() => setOpenRepId(null)}
+			/>
+		</>
 	)
 }

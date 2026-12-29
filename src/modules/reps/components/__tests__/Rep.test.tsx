@@ -19,19 +19,6 @@ vi.mock('../../hooks/useRepActions', () => ({
 	}),
 }))
 
-vi.mock('../../hooks/useRepGuess', () => ({
-	useRepGuess: ({ guess }: RepModel) => ({
-		flush: vi.fn(),
-		onChange: vi.fn(),
-		value: guess,
-	}),
-}))
-
-vi.mock('../RepDialog', () => ({
-	RepDialog: ({ isOpen }: { isOpen: boolean }) =>
-		isOpen ? <div role='dialog' /> : null,
-}))
-
 function rep(overrides: Partial<RepModel> = {}): RepModel {
 	return {
 		_creationTime: 0,
@@ -48,15 +35,17 @@ function rep(overrides: Partial<RepModel> = {}): RepModel {
 }
 
 function renderReview(value: RepModel) {
+	const onOpen = vi.fn()
 	render(
 		<TooltipProvider delay={0}>
 			<table>
 				<tbody>
-					<Rep rep={value} />
+					<Rep rep={value} onOpen={onOpen} />
 				</tbody>
 			</table>
 		</TooltipProvider>,
 	)
+	return onOpen
 }
 
 // Happy DOM evaluates no container queries, so the date and strength
@@ -81,11 +70,11 @@ describe('Rep', () => {
 		['12d', 'the stacked layout', 0],
 		['12d', 'the table', 1],
 	])('opens the rep from %s in %s', async (text, _, index) => {
-		renderReview(rep())
+		const onOpen = renderReview(rep())
 
 		await userEvent.click(screen.getAllByText(text)[index]!)
 
-		expect(screen.getByRole('dialog')).toBeInTheDocument()
+		expect(onOpen).toHaveBeenCalledOnce()
 	})
 
 	it('shows the date as read-only text', () => {

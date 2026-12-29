@@ -40,7 +40,7 @@ export function CardReps({ cardId }: CardRepsProps) {
 	return (
 		<div {...stylex.props(styles.container, scrollFade.y)}>
 			<div {...stylex.props(styles.content)}>
-				<RepList reps={reps} />
+				<RepList cardId={cardId} reps={reps} />
 			</div>
 		</div>
 	)

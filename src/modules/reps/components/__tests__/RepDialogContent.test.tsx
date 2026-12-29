@@ -8,7 +8,7 @@ import { Dialog } from '~/components/ui'
 import type { DateString } from '~/types/date'
 
 import type { Rep } from '../../types/rep.types'
-import { RepDialog } from '../RepDialog'
+import { RepDialogContent } from '../RepDialogContent'
 
 vi.mock('@tanstack/react-query', () => ({
 	useQuery: () => ({ data: undefined }),
@@ -67,7 +67,7 @@ const baseReview = {
 	stabilityAfter: 15,
 } as Rep
 
-function RepDialogHarness({
+function RepDialogContentHarness({
 	onDelete,
 	rep = baseReview,
 }: {
@@ -88,7 +88,7 @@ function RepDialogHarness({
 				Open rep
 			</button>
 			<Dialog open={isOpen} onOpenChange={setIsOpen}>
-				<RepDialog
+				<RepDialogContent
 					guessField={guessField}
 					isOpen={isOpen}
 					onClose={() => setIsOpen(false)}
@@ -102,11 +102,11 @@ function RepDialogHarness({
 	)
 }
 
-describe('RepDialog', () => {
+describe('RepDialogContent', () => {
 	it('toggles the same mounted editor and keeps focus on the window control', async () => {
 		const user = userEvent.setup()
 
-		render(<RepDialogHarness onDelete={vi.fn()} />)
+		render(<RepDialogContentHarness onDelete={vi.fn()} />)
 
 		const guess = screen.getByRole('textbox', {
 			name: 'Guess',
@@ -129,7 +129,7 @@ describe('RepDialog', () => {
 		const user = userEvent.setup()
 		const onDelete = vi.fn()
 
-		render(<RepDialogHarness onDelete={onDelete} />)
+		render(<RepDialogContentHarness onDelete={onDelete} />)
 
 		await user.click(screen.getByRole('button', { name: 'Rep actions' }))
 		await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
@@ -140,7 +140,7 @@ describe('RepDialog', () => {
 	it('resets expansion after close and reopen', async () => {
 		const user = userEvent.setup()
 
-		render(<RepDialogHarness onDelete={vi.fn()} />)
+		render(<RepDialogContentHarness onDelete={vi.fn()} />)
 
 		await user.click(screen.getByRole('button', { name: 'Expand rep' }))
 		await user.click(screen.getByRole('button', { name: 'Close rep' }))
@@ -155,7 +155,7 @@ describe('RepDialog', () => {
 	it('closes when a breadcrumb navigates', async () => {
 		const user = userEvent.setup()
 
-		render(<RepDialogHarness onDelete={vi.fn()} />)
+		render(<RepDialogContentHarness onDelete={vi.fn()} />)
 
 		await user.click(
 			screen.getByRole('button', { name: 'Breadcrumb link' }),
@@ -169,14 +169,14 @@ describe('RepDialog', () => {
 	})
 
 	it('shows strength when the rep has one', () => {
-		render(<RepDialogHarness onDelete={vi.fn()} />)
+		render(<RepDialogContentHarness onDelete={vi.fn()} />)
 
 		expect(screen.getByText('Strength')).toBeInTheDocument()
 	})
 
 	it('omits strength when the rep has none', () => {
 		render(
-			<RepDialogHarness
+			<RepDialogContentHarness
 				onDelete={vi.fn()}
 				rep={{
 					...baseReview,
