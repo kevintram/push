@@ -1,5 +1,5 @@
 import type { Id } from '@convex/_generated/dataModel'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,6 +12,7 @@ import { RepDialog } from '../RepDialog'
 const data = vi.hoisted(() => ({
 	reps: [] as Array<Rep>,
 	update: vi.fn(),
+	remove: vi.fn(),
 }))
 
 vi.mock('@tanstack/react-query', () => ({
@@ -22,7 +23,7 @@ vi.mock('@tanstack/react-query', () => ({
 
 vi.mock('../../api/repQueries', () => ({
 	repQueries: { listByCard: () => ({ queryKey: ['reps'] }) },
-	useDeleteRep: () => ({ isPending: false, mutate: vi.fn() }),
+	useDeleteRep: () => ({ isPending: false, mutate: data.remove }),
 	useUpdateRep: () => ({ mutate: data.update }),
 }))
 
@@ -70,6 +71,7 @@ const button = (name: string) =>
 describe('RepDialog', () => {
 	beforeEach(() => {
 		data.update.mockReset()
+		data.remove.mockReset()
 		// Newest first, as the query returns them.
 		data.reps = [
 			rep('newest', '2026-12-08'),
@@ -125,8 +127,30 @@ describe('RepDialog', () => {
 		})
 	})
 
-	it('closes when its rep is deleted', async () => {
+	it('asks before deleting, then closes', async () => {
+		const user = userEvent.setup()
 		const { rerender } = render(<Harness openId='middle' />)
+		const askToDelete = async () => {
+			await user.click(button('Rep actions'))
+			await user.click(
+				await screen.findByRole('menuitem', { name: 'Delete' }),
+			)
+			return screen.findByRole('dialog', { name: 'Delete rep?' })
+		}
+
+		await askToDelete()
+		await user.click(screen.getByRole('button', { name: 'Cancel' }))
+		expect(data.remove).not.toHaveBeenCalled()
+		expect(guess()).toHaveValue('Guess middle')
+
+		const confirmation = await askToDelete()
+		await user.click(
+			within(confirmation).getByRole('button', { name: 'Delete' }),
+		)
+		expect(data.remove).toHaveBeenCalledExactlyOnceWith(
+			{ repId: 'middle' },
+			expect.anything(),
+		)
 
 		data.reps = data.reps.filter(({ _id }) => _id !== 'middle')
 		rerender(<Harness openId='middle' />)
