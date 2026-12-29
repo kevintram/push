@@ -170,6 +170,7 @@ export function ReviewQueueCard({
 							card={card}
 							answerBoxXstyle={styles.side}
 							answerXstyle={styles.text}
+							coversAnswer
 							coverXstyle={styles.cover}
 							promptXstyle={[styles.side, styles.text]}
 						/>

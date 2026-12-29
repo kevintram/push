@@ -7,7 +7,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { TooltipProvider } from '~/components/ui'
 import { toast } from '~/components/ui/Toast'
-import { HideModeProvider } from '~/modules/reps/hide-mode/HideModeProvider'
 import type { Card } from '~/modules/reps/types/rep.types'
 import { createTestQueryClient } from '~/testing/createTestQueryClient'
 import type { DateString } from '~/types/date'
@@ -64,9 +63,7 @@ function renderQueue({ keepsCards = false } = {}) {
 	render(
 		<QueryClientProvider client={createTestQueryClient()}>
 			<TooltipProvider delay={0}>
-				<HideModeProvider>
-					<DueQueue keepsCards={keepsCards} />
-				</HideModeProvider>
+				<DueQueue keepsCards={keepsCards} />
 			</TooltipProvider>
 		</QueryClientProvider>,
 	)

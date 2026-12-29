@@ -1,9 +1,7 @@
 import * as stylex from '@stylexjs/stylex'
-import { useHotkey } from '@tanstack/react-hotkeys'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { type MouseEvent, useState } from 'react'
+import type { MouseEvent } from 'react'
 
-import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import {
 	fontSizes,
@@ -14,11 +12,9 @@ import {
 } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 
-import { useHideMode } from '../hide-mode/useHideMode'
 import type { Card, CardSrsState } from '../types/rep.types'
 import { isOwnControl } from '../utils/isOwnControl'
 import { CardMetadataRow } from './CardMetadataRow'
-import { Hideable } from './Hideable'
 
 // A local string, not a shared constant: StyleX can leave an imported
 // at-rule key unresolved in dev, emitting invalid CSS.
@@ -138,12 +134,6 @@ const styles = stylex.create({
 		},
 	},
 	answer: { color: colorsSemantic.textSecondary },
-	// Bleeds past the answer it covers, so the answer doesn't move when shown.
-	reveal: {
-		borderRadius: radii.s12,
-		marginBlock: `calc(${spacing.s4} * -1)`,
-		marginInline: `calc(${spacing.s8} * -1)`,
-	},
 	// Above the stretched target. Its buttons take their own clicks, and a click
 	// between them is forwarded to the card.
 	raised: {
@@ -177,22 +167,6 @@ export function CollectionCard({
 	onSelect,
 }: CollectionCardProps) {
 	const navigate = useNavigate()
-	const { hideMode } = useHideMode()
-	// Turning hide mode off and on again covers the answer again.
-	const [revealed, setRevealed] = useState({ hideMode, isRevealed: false })
-	if (revealed.hideMode !== hideMode) {
-		setRevealed({ hideMode, isRevealed: false })
-	}
-	const isAnswerShown =
-		hideMode === 'off' || revealed.isRevealed || card.answer === ''
-	const reveal = () => setRevealed({ hideMode, isRevealed: true })
-
-	// Every selected card reveals together, so the key is meant to be shared.
-	useHotkey(appHotkeys.reveal, reveal, {
-		conflictBehavior: 'allow',
-		enabled: active && !isAnswerShown,
-	})
-
 	const open = () =>
 		void navigate({ to: '/cards/$cardId', params: { cardId: card._id } })
 
@@ -228,15 +202,9 @@ export function CollectionCard({
 						{card.prompt.trim() || 'Untitled'}
 					</Link>
 				</div>
-				<Hideable
-					overlayXstyle={[styles.reveal, styles.raised]}
-					onRevealedChange={reveal}
-					revealed={isAnswerShown}
-					revealHotkey={active ? appHotkeys.reveal : undefined}
-					xstyle={[styles.side, styles.answer]}
-				>
+				<div {...stylex.props(styles.side, styles.answer)}>
 					{card.answer}
-				</Hideable>
+				</div>
 			</div>
 			<div
 				// The buttons inside answer for themselves.

@@ -1,10 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
-import { Outlet, useLayoutEffect } from '@tanstack/react-router'
-import { Copy } from 'lucide-react'
-import { useRef } from 'react'
-
-import { toast } from '~/components/ui/Toast'
-import { useHideMode } from '~/modules/reps/hide-mode/useHideMode'
+import { Outlet } from '@tanstack/react-router'
 
 const styles = stylex.create({
 	layout: {
@@ -35,26 +30,6 @@ const styles = stylex.create({
 })
 
 export function ReviewPageLayout() {
-	const { hideMode, setHideMode } = useHideMode()
-	const hideModeAutomaticallyActivated = useRef(false)
-
-	useLayoutEffect(() => {
-		// Automatically turn on hideMode when navigating to any of the ReviewPages.
-		// (Because why would you want to see the answers when you're trying to review.)
-		if (!hideModeAutomaticallyActivated.current) {
-			hideModeAutomaticallyActivated.current = true
-			if (hideMode !== 'on') {
-				setHideMode('on')
-				toast.add({
-					data: { icon: Copy },
-					description: 'Answers stay hidden until you reveal them',
-					title: 'Hide mode on',
-					type: 'info',
-				})
-			}
-		}
-	}, [hideMode, setHideMode])
-
 	return (
 		<div {...stylex.props(styles.layout)}>
 			<div {...stylex.props(styles.main)}>

@@ -82,38 +82,29 @@ describe('keyboard shortcuts', () => {
 		)
 	})
 
-	it('toggles hide mode with Shift+R and reveals the answer with R', async () => {
+	it('reveals the answer with R in a review queue', async () => {
 		const user = userEvent.setup()
-		renderRoute(`/cards/${cardId}`)
+		renderRoute('/review/new', { newCards: [card] })
 		await screen.findByDisplayValue(card.prompt)
-		const hideModeButton = screen.getAllByRole('button', {
-			name: 'Hide mode',
-		})[0]
-
-		// With nothing hidden, R does nothing, and it no longer toggles hiding.
-		await user.keyboard('r')
-		expect(hideModeButton).toHaveAttribute('aria-pressed', 'false')
-
-		await user.keyboard('{Shift>}R{/Shift}')
-		expect(hideModeButton).toHaveAttribute('aria-pressed', 'true')
-		expect(screen.getAllByRole('button', { name: 'Reveal' })).toHaveLength(
-			1,
-		)
-
-		await user.keyboard('r')
 		expect(
-			screen.queryByRole('button', { name: 'Reveal' }),
+			screen.queryByRole('textbox', { name: 'Card answer' }),
 		).not.toBeInTheDocument()
+
+		await user.keyboard('r')
 		expect(
 			screen.getByRole('textbox', { name: 'Card answer' }),
 		).toBeInTheDocument()
-
-		await user.keyboard('{Shift>}R{/Shift}')
-		expect(hideModeButton).toHaveAttribute('aria-pressed', 'false')
 	})
 
-	it('leaves an empty answer revealed in hide mode so it can be written', async () => {
-		window.sessionStorage.setItem('hideMode', 'on')
+	it('always shows the answer on the card page', async () => {
+		renderRoute(`/cards/${cardId}`)
+		await screen.findByDisplayValue(card.prompt)
+		expect(
+			screen.getByRole('textbox', { name: 'Card answer' }),
+		).toBeInTheDocument()
+	})
+
+	it('leaves an empty answer revealed so it can be written', async () => {
 		renderRoute('/review/new', {
 			newCards: [{ ...secondCard, answer: '' }],
 		})

@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Textarea } from '~/components/ui'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 
-import { useHideMode } from '../hide-mode/useHideMode'
 import { useCardField } from '../hooks/useCardField'
 import type { Card } from '../types/rep.types'
 import { takePromptFocus } from '../utils/newCardFocus'
@@ -13,6 +12,8 @@ import { Hideable } from './Hideable'
 
 type CardFieldsProps = {
 	card: Card
+	/** Covers the answer until it is revealed. */
+	coversAnswer?: boolean
 	/** Styles for the prompt's field. */
 	promptXstyle?: StyleXStyles
 	/** Styles for the answer's field. */
@@ -24,31 +25,27 @@ type CardFieldsProps = {
 }
 
 /**
- * A card's prompt and answer, edited in place, with the answer covered in hide
- * mode. Renders two siblings for the parent to lay out.
+ * A card's prompt and answer, edited in place, which can start covered.
+ * Renders two siblings for the parent to lay out.
  */
 export function CardFields({
 	card,
+	coversAnswer = false,
 	promptXstyle,
 	answerXstyle,
 	answerBoxXstyle,
 	coverXstyle,
 }: CardFieldsProps) {
 	const cardId = card._id
-	const { hideMode } = useHideMode()
-	// Reveals reset on another card or hide mode change. An empty answer
-	// starts revealed: there is nothing to hide, and a new card needs one
-	// written. It stays revealed as it is typed.
-	const revealKey = `${cardId}:${hideMode}`
+	// Covered again on another card. An empty answer starts revealed: there is
+	// nothing to hide, and a new card needs one written. It stays revealed as
+	// it is typed.
 	const [revealed, setRevealed] = useState(() => ({
-		key: revealKey,
+		cardId,
 		answer: card.answer === '',
 	}))
-	if (revealed.key !== revealKey) {
-		setRevealed({
-			key: revealKey,
-			answer: card.answer === '',
-		})
+	if (revealed.cardId !== cardId) {
+		setRevealed({ cardId, answer: card.answer === '' })
 	}
 	const setAnswerRevealed = (answer: boolean) =>
 		setRevealed(current => ({ ...current, answer }))
@@ -58,7 +55,7 @@ export function CardFields({
 		if (takePromptFocus(cardId)) promptRef.current?.focus()
 	}, [cardId])
 
-	const isAnswerShown = hideMode === 'off' || revealed.answer
+	const isAnswerShown = !coversAnswer || revealed.answer
 
 	useHotkey(appHotkeys.reveal, () => setAnswerRevealed(true), {
 		enabled: !isAnswerShown,
