@@ -326,6 +326,7 @@ describe('keyboard shortcuts', () => {
 			// Its keys register whenever the composer shows its ratings.
 			'Rating',
 			'Review queue',
+			'Rep dialog',
 			'Collection',
 		])
 		expect(within(dialog).getByText('Good')).toBeInTheDocument()
