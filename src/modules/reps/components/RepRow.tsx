@@ -1,6 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
 
-import { DialogTrigger } from '~/components/ui'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { textFade } from '~/styles/textFade'
 import { fontSizes, layout, radii, spacing } from '~/styles/tokens.stylex'
@@ -175,10 +174,7 @@ type RepRowProps = {
 	rep: Rep
 }
 
-/**
- * A rep as a table row. Render it inside the rep's `Dialog`, which the
- * row's trigger opens.
- */
+/** A rep as a table row. */
 export function RepRow({ onDelete, onOpen, onSetRating, rep }: RepRowProps) {
 	const guess = rep.guess.trim()
 	// Reps store the client's local `DateString`.
@@ -200,7 +196,10 @@ export function RepRow({ onDelete, onOpen, onSetRating, rep }: RepRowProps) {
 			<td {...stylex.props(styles.cell, styles.gap, styles.guess)}>
 				{/* Without a guess there is nothing to name the row, so
 				the trigger takes its name from aria-label. */}
-				<DialogTrigger
+				<button
+					aria-haspopup='dialog'
+					onClick={onOpen}
+					type='button'
 					aria-label={hasGuess ? undefined : 'Open rep'}
 					{...stylex.props(styles.trigger)}
 				>
@@ -219,7 +218,7 @@ export function RepRow({ onDelete, onOpen, onSetRating, rep }: RepRowProps) {
 							—
 						</span>
 					)}
-				</DialogTrigger>
+				</button>
 				<div
 					onClick={onOpen}
 					{...stylex.props(
