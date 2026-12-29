@@ -58,6 +58,7 @@ async function openReps(reps: Array<Rep>) {
 		<QueryClientProvider client={new QueryClient()}>
 			<TooltipProvider>
 				<RepsPopover
+					align='start'
 					card={
 						{
 							_id: 'card-1',
