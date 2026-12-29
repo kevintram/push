@@ -176,4 +176,22 @@ describe('RepsPopover', () => {
 			expect.anything(),
 		)
 	})
+
+	it('shows the same list as a sheet on a narrow screen', async () => {
+		vi.spyOn(window, 'matchMedia').mockReturnValue({
+			matches: true,
+			addEventListener: vi.fn(),
+			removeEventListener: vi.fn(),
+		} as unknown as MediaQueryList)
+		const { popover } = await openReps([
+			rep('rep-1', { date: '2026-12-08' }),
+		])
+
+		expect(await within(popover).findByRole('listitem')).toHaveTextContent(
+			'Dec 8',
+		)
+		// Held to the screen, not placed by the rep count.
+		expect(popover.parentElement).toHaveStyle({ position: 'fixed' })
+		vi.restoreAllMocks()
+	})
 })
