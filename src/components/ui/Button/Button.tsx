@@ -129,6 +129,16 @@ const variants = stylex.create({
 			':active': colorsSemantic.textInteractiveActive,
 		},
 	},
+	raised: {
+		borderColor: colorsSemantic.borderSubtle,
+		backgroundColor: {
+			default: colorsSemantic.surfaceInteractiveRaised,
+			':hover': colorsSemantic.surfaceInteractiveRaisedHover,
+			':active': colorsSemantic.surfaceInteractiveRaisedActive,
+		},
+		boxShadow: `0 1px 3px ${colorsSemantic.shadowPrimary}`,
+		color: colorsSemantic.textPrimary,
+	},
 	danger: {
 		borderColor: colorsSemantic.surfaceTransparent,
 		backgroundColor: {
@@ -162,6 +172,10 @@ const activeVariants = stylex.create({
 		backgroundColor: colorsSemantic.surfaceTransparentActive,
 		color: colorsSemantic.textInteractiveActive,
 	},
+	raised: {
+		backgroundColor: colorsSemantic.surfaceInteractiveRaisedActive,
+		color: colorsSemantic.textPrimary,
+	},
 	danger: {
 		backgroundColor: colorsSemantic.surfaceInteractiveDangerActive,
 		color: colorsSemantic.textOnDanger,
@@ -194,6 +208,15 @@ const disabledVariants = stylex.create({
 			':active': colorsSemantic.surfaceTransparent,
 		},
 		color: colorsSemantic.textInteractiveDisabled,
+	},
+	// Stays opaque, since it can sit on a dimmed page.
+	raised: {
+		backgroundColor: {
+			default: colorsSemantic.surfaceInteractiveRaised,
+			':hover': colorsSemantic.surfaceInteractiveRaised,
+			':active': colorsSemantic.surfaceInteractiveRaised,
+		},
+		color: colorsSemantic.textDisabled,
 	},
 	generic: {
 		borderColor: {
@@ -291,7 +314,9 @@ export function Button({
 				? disabledVariants.brand
 				: variant === 'ghost'
 					? disabledVariants.ghost
-					: disabledVariants.generic),
+					: variant === 'raised'
+						? disabledVariants.raised
+						: disabledVariants.generic),
 		xstyle,
 	)
 
