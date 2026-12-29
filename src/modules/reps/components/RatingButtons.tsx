@@ -23,8 +23,8 @@ import { getRating, ratingChoices, unrated } from './repRatings'
 // A 28px segment plus 4px padding on each side. The collapsed pill matches it.
 const TRAY_BLOCK_SIZE = '36px'
 
-// Measured on the control's own width, so the queue, the popover, and the
-// dialog share the rules. As it narrows, `RatingSegment` drops the keys first,
+// Measured on the control's own width, so the queue and the dialog
+// share the rules. As it narrows, `RatingSegment` drops the keys first,
 // then the tray collapses into a menu. A local string, not a shared constant:
 // StyleX can leave an imported at-rule key unresolved in dev, emitting invalid
 // CSS.

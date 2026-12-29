@@ -2,21 +2,18 @@ import type { Id } from '@convex/_generated/dataModel'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { TooltipProvider } from '~/components/ui'
-import { todayIso } from '~/utils/date'
 
 import type { Card, Rep } from '../../types/rep.types'
 import { RepsPopover } from '../RepsPopover'
 
 const data = vi.hoisted(() => ({
 	reps: [] as Array<unknown>,
-	create: vi.fn(),
 }))
 
 vi.mock('../../api/repQueries', () => ({
-	useCreateRep: () => ({ isPending: false, mutate: data.create }),
 	repQueries: {
 		listByCard: (cardId: string) => ({
 			queryKey: ['reps', cardId],
@@ -66,10 +63,6 @@ async function openReps(reps: Array<Rep>) {
 }
 
 describe('RepsPopover', () => {
-	beforeEach(() => {
-		data.create.mockReset()
-	})
-
 	it('lists the reps in order with the days between them', async () => {
 		const { popover } = await openReps([
 			rep('rep-3', {
@@ -106,62 +99,12 @@ describe('RepsPopover', () => {
 		expect(oldest).toHaveTextContent(/^Good.*new$/)
 	})
 
-	it('shows only its header for a card without reps', async () => {
+	it('says when a card has no reps', async () => {
 		const { popover } = await openReps([])
 
 		expect(
-			within(popover).getByRole('button', { name: 'New rep' }),
+			await within(popover).findByText('No reps yet'),
 		).toBeInTheDocument()
 		expect(within(popover).queryByRole('list')).not.toBeInTheDocument()
-	})
-
-	it('creates a rep from its guess and rating, then returns to the list', async () => {
-		data.create.mockImplementation(
-			(_rep: unknown, { onSuccess }: { onSuccess: () => void }) =>
-				onSuccess(),
-		)
-		const { user } = await openReps([rep('rep-1', { date: '2026-12-08' })])
-
-		await user.click(screen.getByRole('button', { name: 'New rep' }))
-		expect(screen.getByRole('dialog', { name: 'New rep' })).toBeVisible()
-		const submit = screen.getByRole('button', { name: /^Create rep/ })
-		expect(submit).toBeDisabled()
-
-		// The guess has focus, so its digits aren't ratings.
-		await user.keyboard('46 chromosomes')
-		expect(submit).toBeDisabled()
-		await user.click(screen.getByRole('radio', { name: /Good/ }))
-		expect(submit).toBeEnabled()
-		await user.keyboard('{Control>}{Enter}{/Control}')
-
-		expect(data.create).toHaveBeenCalledExactlyOnceWith(
-			{
-				cardId: 'card-1',
-				date: todayIso(),
-				guess: '46 chromosomes',
-				rating: 'good',
-			},
-			expect.anything(),
-		)
-		expect(screen.getByRole('dialog', { name: 'Reps' })).toBeVisible()
-		expect(screen.getByRole('listitem')).toHaveTextContent('Dec 8')
-	})
-
-	it('returns to the list without creating on Escape or the back arrow', async () => {
-		const { user } = await openReps([])
-
-		await user.click(screen.getByRole('button', { name: 'New rep' }))
-		await user.keyboard('A guess{Escape}')
-		expect(screen.getByRole('dialog', { name: 'Reps' })).toBeVisible()
-
-		await user.click(screen.getByRole('button', { name: 'New rep' }))
-		// Leaving drops the draft.
-		expect(screen.getByRole('textbox', { name: 'Guess' })).toHaveValue('')
-		await user.click(screen.getByRole('button', { name: 'Back to reps' }))
-		expect(screen.getByRole('dialog', { name: 'Reps' })).toBeVisible()
-
-		await user.keyboard('{Escape}')
-		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-		expect(data.create).not.toHaveBeenCalled()
 	})
 })
