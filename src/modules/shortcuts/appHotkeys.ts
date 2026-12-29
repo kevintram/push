@@ -61,7 +61,7 @@ export const appHotkeys = defineAppHotkeys({
 	rateEasy: { hotkey: '4', meta: { name: 'Easy', group: 'Rating' } },
 	reveal: {
 		hotkey: 'R',
-		meta: { name: 'Reveal answer', group: 'Review queue' },
+		meta: { name: 'Show answer', group: 'Review queue' },
 	},
 	toggleFlag: {
 		hotkey: 'F',

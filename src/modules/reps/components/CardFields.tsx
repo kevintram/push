@@ -1,9 +1,7 @@
 import type { StyleXStyles } from '@stylexjs/stylex'
-import { useHotkey } from '@tanstack/react-hotkeys'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { Textarea } from '~/components/ui'
-import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 
 import { useCardField } from '../hooks/useCardField'
 import type { Card } from '../types/rep.types'
@@ -12,54 +10,32 @@ import { Hideable } from './Hideable'
 
 type CardFieldsProps = {
 	card: Card
-	/** Covers the answer until it is revealed. */
-	coversAnswer?: boolean
+	isAnswerShown?: boolean
 	/** Styles for the prompt's field. */
 	promptXstyle?: StyleXStyles
 	/** Styles for the answer's field. */
 	answerXstyle?: StyleXStyles
-	/** Styles for the box around the answer and its cover. */
+	/** Styles for the box around the answer. */
 	answerBoxXstyle?: StyleXStyles
-	/** Styles for the answer's cover. */
-	coverXstyle?: StyleXStyles
 }
 
 /**
- * A card's prompt and answer, edited in place, which can start covered.
- * Renders two siblings for the parent to lay out.
+ * A card's prompt and answer, edited in place. Renders two siblings for the
+ * parent to lay out.
  */
 export function CardFields({
 	card,
-	coversAnswer = false,
+	isAnswerShown = true,
 	promptXstyle,
 	answerXstyle,
 	answerBoxXstyle,
-	coverXstyle,
 }: CardFieldsProps) {
 	const cardId = card._id
-	// Covered again on another card. An empty answer starts revealed: there is
-	// nothing to hide, and a new card needs one written. It stays revealed as
-	// it is typed.
-	const [revealed, setRevealed] = useState(() => ({
-		cardId,
-		answer: card.answer === '',
-	}))
-	if (revealed.cardId !== cardId) {
-		setRevealed({ cardId, answer: card.answer === '' })
-	}
-	const setAnswerRevealed = (answer: boolean) =>
-		setRevealed(current => ({ ...current, answer }))
 	const promptRef = useRef<HTMLTextAreaElement>(null)
 
 	useEffect(() => {
 		if (takePromptFocus(cardId)) promptRef.current?.focus()
 	}, [cardId])
-
-	const isAnswerShown = !coversAnswer || revealed.answer
-
-	useHotkey(appHotkeys.reveal, () => setAnswerRevealed(true), {
-		enabled: !isAnswerShown,
-	})
 
 	const prompt = useCardField({
 		field: 'prompt',
@@ -83,13 +59,7 @@ export function CardFields({
 				value={prompt.value}
 				xstyle={promptXstyle}
 			/>
-			<Hideable
-				overlayXstyle={coverXstyle}
-				revealed={isAnswerShown}
-				onRevealedChange={setAnswerRevealed}
-				revealHotkey={appHotkeys.reveal}
-				xstyle={answerBoxXstyle}
-			>
+			<Hideable hidden={!isAnswerShown} xstyle={answerBoxXstyle}>
 				<Textarea
 					aria-label='Card answer'
 					placeholder='Answer'

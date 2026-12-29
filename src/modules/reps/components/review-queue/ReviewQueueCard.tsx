@@ -1,8 +1,10 @@
 import type { Collection } from '@convex/validators/collections'
 import * as stylex from '@stylexjs/stylex'
+import { useHotkey } from '@tanstack/react-hotkeys'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
+import { useState } from 'react'
 
 import { Button } from '~/components/ui'
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
@@ -12,16 +14,18 @@ import { CardMetadataRow } from '~/modules/reps/components/CardMetadataRow'
 import { RepForm, type RepFormProps } from '~/modules/reps/components/RepForm'
 import type { Card } from '~/modules/reps/types/rep.types'
 import { deriveCardSrsState } from '~/modules/reps/utils/cardSrs'
+import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { scrollFade } from '~/styles/scrollFade'
 import {
 	fontSizes,
 	iconSizes,
 	layout,
 	lineHeights,
-	radii,
 	spacing,
 } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
+
+import { AnswerToggle } from './AnswerToggle'
 
 // A local string, not a shared constant: StyleX can leave an imported
 // at-rule key unresolved in dev, emitting invalid CSS.
@@ -94,12 +98,6 @@ const styles = stylex.create({
 		fontSize: fontSizes.md,
 		lineHeight: lineHeights.body,
 	},
-	// Bleeds past the answer it covers, so the answer doesn't move when shown.
-	cover: {
-		borderRadius: radii.s12,
-		marginBlock: `calc(${spacing.s4} * -1)`,
-		marginInline: `calc(${spacing.s8} * -1)`,
-	},
 	composer: {
 		display: 'flex',
 		flexDirection: 'column',
@@ -132,6 +130,15 @@ export function ReviewQueueCard({
 	const { data: collection } = useQuery(
 		collectionQueries.detail(card.collectionId, { expandPath: true }),
 	)
+	const isAnswerEmpty = card.answer === ''
+	// An empty answer starts shown: a new card needs one written, and it stays
+	// shown as it is typed.
+	const [isShown, setIsShown] = useState(isAnswerEmpty)
+	const isAnswerShown = isShown || isAnswerEmpty
+
+	useHotkey(appHotkeys.reveal, () => setIsShown(true), {
+		enabled: !isAnswerShown,
+	})
 
 	return (
 		<div {...stylex.props(styles.container)}>
@@ -170,8 +177,7 @@ export function ReviewQueueCard({
 							card={card}
 							answerBoxXstyle={styles.side}
 							answerXstyle={styles.text}
-							coversAnswer
-							coverXstyle={styles.cover}
+							isAnswerShown={isAnswerShown}
 							promptXstyle={[styles.side, styles.text]}
 						/>
 					</div>
@@ -181,6 +187,14 @@ export function ReviewQueueCard({
 				<div {...stylex.props(styles.inset)}>
 					<CardMetadataRow
 						card={card}
+						end={
+							isAnswerEmpty ? null : (
+								<AnswerToggle
+									isShown={isAnswerShown}
+									onToggle={() => setIsShown(!isAnswerShown)}
+								/>
+							)
+						}
 						hasHotkeys
 						srs={deriveCardSrsState(card, today)}
 						today={today}

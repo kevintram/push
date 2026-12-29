@@ -82,18 +82,21 @@ describe('keyboard shortcuts', () => {
 		)
 	})
 
-	it('reveals the answer with R in a review queue', async () => {
+	it("hides a review card's answer until its button or R shows it", async () => {
 		const user = userEvent.setup()
 		renderRoute('/review/new', { newCards: [card] })
 		await screen.findByDisplayValue(card.prompt)
-		expect(
-			screen.queryByRole('textbox', { name: 'Card answer' }),
-		).not.toBeInTheDocument()
+		const answer = () =>
+			screen.queryByRole('textbox', { name: 'Card answer' })
+		expect(answer()).not.toBeInTheDocument()
+
+		await user.click(screen.getByRole('button', { name: 'Show answer' }))
+		expect(answer()).toBeInTheDocument()
+		await user.click(screen.getByRole('button', { name: 'Hide answer' }))
+		expect(answer()).not.toBeInTheDocument()
 
 		await user.keyboard('r')
-		expect(
-			screen.getByRole('textbox', { name: 'Card answer' }),
-		).toBeInTheDocument()
+		expect(answer()).toBeInTheDocument()
 	})
 
 	it('always shows the answer on the card page', async () => {
@@ -104,14 +107,14 @@ describe('keyboard shortcuts', () => {
 		).toBeInTheDocument()
 	})
 
-	it('leaves an empty answer revealed so it can be written', async () => {
+	it('leaves an empty answer shown so it can be written', async () => {
 		renderRoute('/review/new', {
 			newCards: [{ ...secondCard, answer: '' }],
 		})
 		await screen.findByDisplayValue(secondCard.prompt)
 
 		expect(
-			screen.queryByRole('button', { name: 'Reveal' }),
+			screen.queryByRole('button', { name: 'Show answer' }),
 		).not.toBeInTheDocument()
 		expect(
 			screen.getByRole('textbox', { name: 'Card answer' }),
