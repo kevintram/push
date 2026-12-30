@@ -6,7 +6,6 @@ import {
 	type MouseEvent,
 	useRef,
 } from 'react'
-import { flushSync } from 'react-dom'
 
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
@@ -184,8 +183,11 @@ type CollectionCardProps = {
 	active: boolean
 	/** The field editing starts in, or null while the card is only shown. */
 	editingFrom: EditableCardField | null
-	/** Run on a click, with its Shift and Mod keys left to the caller. */
-	onSelect: (event: MouseEvent) => void
+	/**
+	 * Run on a click, or Escape while editing, with its Shift and Mod keys
+	 * left to the caller.
+	 */
+	onSelect: (event: MouseEvent | KeyboardEvent) => void
 	/** Run on a double click on the text, or Enter while the card has focus. */
 	onEdit: (field: EditableCardField) => void
 	/** Run on Escape, or once focus leaves the text. */
@@ -238,16 +240,15 @@ export function CollectionCard({
 		if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
 
 		event.preventDefault()
+		// Blurring saves the text and ends editing. Focus follows the selection.
 		const field = event.target as HTMLElement
-		// Blurring saves the text and ends editing. The prompt has to be back
-		// before it can take focus.
-		flushSync(() => field.blur())
-		promptRef.current?.focus()
+		field.blur()
+		onSelect(event)
 	}
 
 	return (
 		<li
-			data-active={(active && !isEditing) || undefined}
+			data-active={active || undefined}
 			data-collection-row
 			// Keeps the cursor when the press is between or around the fields.
 			onMouseDown={event => {
@@ -262,7 +263,7 @@ export function CollectionCard({
 			}}
 			{...stylex.props(
 				styles.card,
-				active && !isEditing && styles.active,
+				active && styles.active,
 				isEditing && styles.editing,
 				card.retiredAt !== undefined && retiredTheme,
 			)}

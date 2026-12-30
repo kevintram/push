@@ -781,15 +781,19 @@ describe('v2 app setup', () => {
 				screen.getByRole('textbox', { name: 'Card answer' }),
 			).toHaveFocus()
 
-			await user.click(
-				screen.getByRole('button', { name: secondCard.prompt }),
-			)
+			const second = screen.getByRole('button', {
+				name: secondCard.prompt,
+			})
+			await user.pointer({ keys: '[MouseLeft>]', target: second })
 			expect(
 				screen.queryByRole('textbox', { name: 'Card answer' }),
 			).not.toBeInTheDocument()
-			expect(
-				screen.getByRole('button', { name: secondCard.prompt }),
-			).toHaveFocus()
+			// The first card doesn't flash as selected before the second is.
+			expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
+
+			await user.pointer({ keys: '[/MouseLeft]', target: second })
+			expect(second).toHaveFocus()
+			expect(screen.getByRole('toolbar')).toHaveTextContent('1 card')
 		})
 
 		it('moves the selected card with Mod+arrows, across into a section', async () => {

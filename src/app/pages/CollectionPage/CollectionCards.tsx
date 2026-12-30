@@ -169,12 +169,14 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 		[grouped, selectedSectionIds, selectedCardIds, moveCard, moveSections],
 	)
 
+	// A card is either selected or being edited. Were it both, its highlight
+	// would flash as a click elsewhere ends the edit and then clears it.
 	const editCard = useCallback(
 		(editing: EditingCard) => {
-			select({ kind: 'card', id: editing.id })
+			clear()
 			setEditingCard(editing)
 		},
-		[select],
+		[clear],
 	)
 	const endCardEdit = useCallback(() => setEditingCard(null), [])
 
@@ -204,7 +206,8 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 		<div
 			{...stylex.props(
 				styles.groups,
-				selected !== null && styles.clearsActionBar,
+				// Kept while editing, so the page doesn't shift.
+				(selected !== null || isEditingCard) && styles.clearsActionBar,
 			)}
 		>
 			<CollectionHotkeys
@@ -266,7 +269,7 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 					onEditCardEnd={endCardEdit}
 				/>
 			))}
-			{selected !== null && !isEditingCard ? (
+			{selected !== null ? (
 				<SelectionActionBar
 					collectionId={collectionId}
 					contents={contents}
