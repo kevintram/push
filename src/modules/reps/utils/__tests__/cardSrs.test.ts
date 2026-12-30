@@ -31,7 +31,6 @@ describe('deriveCardSrsState', () => {
 	it('represents a card without SRS state as unreviewed', () => {
 		expect(deriveCardSrsState(card(), '2026-02-16')).toEqual({
 			lastRepAt: null,
-			lastRating: null,
 			nextDueAt: null,
 			retrievability: null,
 			stability: null,
@@ -53,7 +52,6 @@ describe('deriveCardSrsState', () => {
 		)
 
 		expect(srs.lastRepAt).toBe('2026-02-11')
-		expect(srs.lastRating).toBe('good')
 		expect(srs.nextDueAt).toBe('2026-02-20')
 		expect(srs.stability).toBe(10)
 		expect(srs.retrievability).toBeCloseTo(0.9403442888929227, 14)
