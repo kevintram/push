@@ -1,96 +1,176 @@
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import type { ComponentProps, ReactNode } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AuthGate } from '../AuthGate'
 
 const auth = vi.hoisted(() => ({
-	isAuthenticated: false,
-	isLoading: false,
-	openSignIn: vi.fn(),
+	clerkStatus: 'ready',
+	isConvexAuthenticated: false,
+	isLoaded: true,
+	isSignedIn: false as boolean | undefined,
+	signOut: vi.fn(async () => {}),
 }))
 
 vi.mock('@clerk/react', () => ({
-	SignInButton: ({
-		children,
-		mode,
+	SignIn: ({
+		fallbackRedirectUrl,
+		signUpFallbackRedirectUrl,
 	}: {
-		children: ReactNode
-		mode: string
+		fallbackRedirectUrl: string
+		signUpFallbackRedirectUrl: string
 	}) => (
-		<span data-mode={mode} data-testid='sign-in-button'>
-			<span onClick={() => auth.openSignIn()}>{children}</span>
-		</span>
+		<div
+			data-sign-in-return-url={fallbackRedirectUrl}
+			data-sign-up-return-url={signUpFallbackRedirectUrl}
+			data-testid='sign-in-form'
+		/>
 	),
+	useAuth: () => ({ isLoaded: auth.isLoaded, isSignedIn: auth.isSignedIn }),
+	useClerk: () => ({ signOut: auth.signOut, status: auth.clerkStatus }),
 }))
 
 vi.mock('convex/react', () => ({
-	Authenticated: ({ children }: { children: ReactNode }) =>
-		auth.isAuthenticated && !auth.isLoading ? children : null,
-	AuthLoading: ({ children }: { children: ReactNode }) =>
-		auth.isLoading ? children : null,
-	Unauthenticated: ({ children }: { children: ReactNode }) =>
-		!auth.isAuthenticated && !auth.isLoading ? children : null,
+	useConvexAuth: () => ({ isAuthenticated: auth.isConvexAuthenticated }),
 }))
 
-vi.mock('~/components/ui', () => ({
-	Button: ({ children, ...props }: ComponentProps<'button'>) => (
-		<button {...props}>{children}</button>
-	),
-}))
-
-function renderAuthGate() {
-	return render(
+// A new element each time, since React skips one it has already rendered.
+function gate() {
+	return (
 		<AuthGate>
 			<p>Route content</p>
-		</AuthGate>,
+		</AuthGate>
 	)
+}
+
+function advance(ms: number) {
+	act(() => {
+		vi.advanceTimersByTime(ms)
+	})
 }
 
 describe('AuthGate', () => {
 	beforeEach(() => {
-		auth.isAuthenticated = false
-		auth.isLoading = false
-		auth.openSignIn.mockClear()
+		vi.useFakeTimers()
+		auth.clerkStatus = 'ready'
+		auth.isConvexAuthenticated = false
+		auth.isLoaded = true
+		auth.isSignedIn = false
+		auth.signOut.mockClear()
 	})
 
-	it('offers Clerk modal sign-in when Convex is unauthenticated', async () => {
-		const user = userEvent.setup()
+	afterEach(() => {
+		vi.useRealTimers()
+		window.history.replaceState(null, '', '/')
+	})
 
-		renderAuthGate()
+	it('shows the sign-in form on the page when signed out', () => {
+		render(gate())
 
-		expect(
-			screen.getByRole('heading', { name: 'Sign in to Push' }),
-		).toBeInTheDocument()
-		expect(screen.getByTestId('sign-in-button')).toHaveAttribute(
-			'data-mode',
-			'modal',
+		expect(screen.getByTestId('sign-in-form')).toBeInTheDocument()
+		expect(screen.queryByText('Route content')).not.toBeInTheDocument()
+	})
+
+	it("returns to the page that was asked for, without the form's hash", () => {
+		window.history.replaceState(
+			null,
+			'',
+			'/collection/abc?card=1#/factor-one',
 		)
 
-		await user.click(screen.getByRole('button', { name: 'Sign in' }))
-		expect(auth.openSignIn).toHaveBeenCalledOnce()
-		expect(screen.queryByText('Route content')).not.toBeInTheDocument()
+		render(gate())
+
+		const form = screen.getByTestId('sign-in-form')
+		expect(form).toHaveAttribute(
+			'data-sign-in-return-url',
+			'/collection/abc?card=1',
+		)
+		expect(form).toHaveAttribute(
+			'data-sign-up-return-url',
+			'/collection/abc?card=1',
+		)
 	})
 
-	it('shows delayed loading UI while Convex validates authentication', async () => {
-		auth.isLoading = true
+	it('shows a spinner only once loading takes a while', () => {
+		auth.isLoaded = false
+		auth.isSignedIn = undefined
+		auth.clerkStatus = 'loading'
 
-		renderAuthGate()
+		render(gate())
 
 		expect(screen.queryByRole('status')).not.toBeInTheDocument()
-		expect(await screen.findByRole('status')).toBeInTheDocument()
-		expect(screen.queryByText('Route content')).not.toBeInTheDocument()
+		advance(500)
+		expect(screen.getByRole('status')).toBeInTheDocument()
+		expect(screen.queryByTestId('sign-in-form')).not.toBeInTheDocument()
 	})
 
-	it('renders protected routes only after Convex authenticates', () => {
-		auth.isAuthenticated = true
+	it('explains when Clerk fails to load', () => {
+		auth.isLoaded = false
+		auth.isSignedIn = undefined
+		auth.clerkStatus = 'error'
 
-		renderAuthGate()
+		render(gate())
+
+		expect(screen.getByRole('alert')).toHaveTextContent(
+			'Can’t reach sign-in',
+		)
+		expect(
+			screen.getByRole('button', { name: 'Try again' }),
+		).toBeInTheDocument()
+	})
+
+	it('waits for Convex to accept a session before calling it refused', () => {
+		auth.isSignedIn = true
+
+		render(gate())
+
+		advance(9_999)
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+		expect(screen.queryByTestId('sign-in-form')).not.toBeInTheDocument()
+
+		advance(1)
+		expect(screen.getByRole('alert')).toHaveTextContent(
+			'We couldn’t verify your session',
+		)
+		act(() => screen.getByRole('button', { name: 'Sign out' }).click())
+		expect(auth.signOut).toHaveBeenCalledOnce()
+	})
+
+	it('does not count the time Clerk took to load against Convex', () => {
+		auth.isLoaded = false
+		auth.isSignedIn = undefined
+		const view = render(gate())
+		advance(9_000)
+
+		auth.isLoaded = true
+		auth.isSignedIn = true
+		view.rerender(gate())
+		advance(9_999)
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+		advance(1)
+		expect(screen.getByRole('alert')).toBeInTheDocument()
+	})
+
+	it('gives way to the app when Convex accepts the session late', () => {
+		auth.isSignedIn = true
+		const view = render(gate())
+		advance(10_000)
+		expect(screen.getByRole('alert')).toBeInTheDocument()
+
+		auth.isConvexAuthenticated = true
+		view.rerender(gate())
 
 		expect(screen.getByText('Route content')).toBeInTheDocument()
-		expect(
-			screen.queryByRole('button', { name: 'Sign in' }),
-		).not.toBeInTheDocument()
+		expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+	})
+
+	it('renders the app once Convex accepts the session', () => {
+		auth.isSignedIn = true
+		const view = render(gate())
+
+		auth.isConvexAuthenticated = true
+		view.rerender(gate())
+
+		expect(screen.getByText('Route content')).toBeInTheDocument()
 	})
 })

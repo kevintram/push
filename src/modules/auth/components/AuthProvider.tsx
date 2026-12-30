@@ -14,6 +14,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
 		<ClerkProvider
 			afterSignOutUrl='/'
 			publishableKey={config.clerk.publishableKey}
+			// Without it, the sign-up step's "Sign in" link leaves for Clerk's
+			// hosted page.
+			signInUrl='/'
 		>
 			<ConvexProviderWithClerk client={convexClient} useAuth={useAuth}>
 				{children}
