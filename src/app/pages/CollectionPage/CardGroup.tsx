@@ -25,7 +25,12 @@ const styles = stylex.create({
 })
 
 /** The card whose text is being edited, and the field it starts in. */
-export type EditingCard = { id: Id<'cards'>; field: EditableCardField }
+export type EditingCard = {
+	id: Id<'cards'>
+	field: EditableCardField
+	/** Just added, so it goes away if it is left blank. */
+	isNew?: boolean
+}
 
 type CardGroupProps = {
 	cards: ReadonlyArray<Card>
@@ -42,7 +47,7 @@ type CardGroupProps = {
 	onSelectCard: (cardId: Id<'cards'>, mode: SelectMode) => void
 	editingCard: EditingCard | null
 	onEditCard: (card: EditingCard) => void
-	onEditCardEnd: () => void
+	onEditCardEnd: (isBlank: boolean) => void
 }
 
 /** One group of cards on the collection page, followed by its "Add" menu. */

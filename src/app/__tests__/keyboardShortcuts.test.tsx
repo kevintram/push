@@ -316,7 +316,7 @@ describe('keyboard shortcuts', () => {
 			return { ...rendered, mutation }
 		}
 
-		it('creates a card in the unsectioned group with C, and opens it ready to type', async () => {
+		it('creates a card in the unsectioned group with C, ready to type', async () => {
 			const user = userEvent.setup()
 			// The new card resolves to one the cache already holds.
 			const { mutation, router } = renderCollection(cardId)
@@ -324,14 +324,14 @@ describe('keyboard shortcuts', () => {
 
 			await user.keyboard('c')
 			expect(lastMutationArgs(mutation)).toEqual({ collectionId })
-			await waitFor(() =>
-				expect(router.state.location.pathname).toBe(`/cards/${cardId}`),
-			)
 			expect(
 				await screen.findByRole('textbox', {
 					name: 'Card prompt',
 				}),
 			).toHaveFocus()
+			expect(router.state.location.pathname).toBe(
+				`/collection/${collectionId}`,
+			)
 		})
 
 		it('adds to the selection’s group with Shift+C and C', async () => {
@@ -352,6 +352,31 @@ describe('keyboard shortcuts', () => {
 			await user.click(
 				screen.getByRole('button', { name: sectionCard.prompt }),
 			)
+			await user.keyboard('c')
+			expect(lastMutationArgs(mutation)).toEqual({
+				collectionId,
+				sectionId: section._id,
+			})
+		})
+
+		it('keeps adding to a section after a new card there is left blank', async () => {
+			const user = userEvent.setup()
+			const mutation = spyOnMutations(sectionCard._id)
+			renderRoute(`/collection/${collectionId}`, {
+				collectionCards: [{ ...sectionCard, prompt: '', answer: '' }],
+				sections: [section],
+			})
+			await user.click(
+				await screen.findByRole('button', { name: section.title }),
+			)
+
+			await user.keyboard('c')
+			await screen.findByRole('textbox', { name: 'Card prompt' })
+			await user.keyboard('{Escape}')
+			expect(lastMutationArgs(mutation)).toEqual({
+				cardIds: [sectionCard._id],
+			})
+
 			await user.keyboard('c')
 			expect(lastMutationArgs(mutation)).toEqual({
 				collectionId,
