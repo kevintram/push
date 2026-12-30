@@ -4,7 +4,7 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Archive } from 'lucide-react'
 import { DateTime } from 'luxon'
-import type { ComponentProps, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SelectionActionBar } from '~/app/pages/CollectionPage/SelectionActionBar'
@@ -12,23 +12,8 @@ import type { Collection } from '~/modules/collections/types/collection.types'
 import { cardStatusStyles } from '~/modules/reps/components/cardStatusStyles'
 import { toastTitleText } from '~/testing/toastTitleText'
 
-import { CardActions } from '../CardActions'
-
-vi.mock('@tanstack/react-router', () => ({
-	Link: ({
-		children,
-		params,
-		...props
-	}: ComponentProps<'a'> & {
-		params?: { cardId: string }
-		to?: string
-	}) => (
-		<a href={`/cards/${params?.cardId}`} {...props}>
-			{children}
-		</a>
-	),
-	useNavigate: () => vi.fn(),
-}))
+import { CardMenu } from '../CardMenu'
+import { CardStatusToggles } from '../CardStatusToggles'
 
 const updateMutate = vi.fn()
 const deleteMutate = vi.fn()
@@ -123,8 +108,8 @@ const secondCard = { ...card, _id: 'card-2' as Card['_id'] }
 function renderWithSelection(menuCard = card) {
 	render(
 		<>
-			<CardActions card={menuCard} />
-			<CardActions card={secondCard} />
+			<CardMenu card={menuCard} />
+			<CardMenu card={secondCard} />
 			<SelectionActionBar
 				collectionId={collections[0]._id}
 				contents={{
@@ -143,7 +128,7 @@ function openMenu() {
 		.click(screen.getByRole('button', { name: 'Card actions' }))
 }
 
-describe('CardActions', () => {
+describe('CardMenu', () => {
 	beforeEach(() => {
 		updateMutate.mockClear()
 		deleteMutate.mockClear()
@@ -215,11 +200,11 @@ describe('CardActions', () => {
 
 	it('keeps row shortcuts inactive when closed and page shortcuts active', async () => {
 		const user = userEvent.setup()
-		const { rerender } = render(<CardActions card={card} />)
+		const { rerender } = render(<CardMenu card={card} />)
 		await user.keyboard('f')
 		expect(updateMutate).not.toHaveBeenCalled()
 
-		rerender(<CardActions card={card} hasHotkeys />)
+		rerender(<CardMenu card={card} hasHotkeys />)
 		await user.keyboard('f')
 		expect(updateMutate).toHaveBeenCalledExactlyOnceWith(
 			expect.objectContaining({ cardIds: [card._id] }),
@@ -234,7 +219,7 @@ describe('CardActions', () => {
 
 	it('flags an unflagged card with the current time', async () => {
 		const before = DateTime.now().toMillis()
-		render(<CardActions card={card} />)
+		render(<CardMenu card={card} />)
 
 		await openMenu()
 		await userEvent
@@ -250,7 +235,11 @@ describe('CardActions', () => {
 	})
 
 	it('clears the flag on a flagged card', async () => {
-		render(<CardActions card={{ ...card, flaggedAt: 1_700_000_000_000 }} />)
+		render(
+			<CardStatusToggles
+				card={{ ...card, flaggedAt: 1_700_000_000_000 }}
+			/>,
+		)
 
 		await userEvent
 			.setup()
@@ -264,7 +253,7 @@ describe('CardActions', () => {
 
 	it('retires an active card with the current time', async () => {
 		const before = DateTime.now().toMillis()
-		render(<CardActions card={card} />)
+		render(<CardMenu card={card} />)
 
 		await openMenu()
 		await userEvent
@@ -291,7 +280,11 @@ describe('CardActions', () => {
 	})
 
 	it('clears the retirement on a retired card', async () => {
-		render(<CardActions card={{ ...card, retiredAt: 1_700_000_000_000 }} />)
+		render(
+			<CardStatusToggles
+				card={{ ...card, retiredAt: 1_700_000_000_000 }}
+			/>,
+		)
 
 		await userEvent
 			.setup()
@@ -304,7 +297,7 @@ describe('CardActions', () => {
 	})
 
 	it('offers no quick-access unretire button on an active card', () => {
-		render(<CardActions card={card} />)
+		render(<CardStatusToggles card={card} />)
 
 		expect(
 			screen.queryByRole('button', { name: 'Unretire' }),
@@ -313,7 +306,7 @@ describe('CardActions', () => {
 
 	it('deletes only after the confirmation is accepted', async () => {
 		const user = userEvent.setup()
-		render(<CardActions card={card} />)
+		render(<CardMenu card={card} />)
 
 		await openMenu()
 		await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
@@ -330,7 +323,7 @@ describe('CardActions', () => {
 
 	it('moves to the selected collection and closes after success', async () => {
 		const user = userEvent.setup()
-		render(<CardActions card={card} />)
+		render(<CardMenu card={card} />)
 
 		await openMenu()
 		await user.click(screen.getByRole('menuitem', { name: 'Move' }))

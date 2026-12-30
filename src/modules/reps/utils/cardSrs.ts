@@ -11,11 +11,9 @@ export function deriveCardSrsState(
 ): CardSrsState {
 	const stability = card.stability ?? null
 	const lastRepAt = (card.lastRep?.date as DateString | undefined) ?? null
-	const lastRating = card.lastRep?.rating ?? null
 	const nextDueAt = (card.dueDate as DateString | undefined) ?? null
 	return {
 		lastRepAt,
-		lastRating,
 		nextDueAt,
 		retrievability: calculateRetrievability(stability, lastRepAt, today),
 		stability,

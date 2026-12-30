@@ -31,7 +31,6 @@ const card = {
 
 const reviewed: CardSrsState = {
 	lastRepAt: '2026-08-01',
-	lastRating: 'good',
 	nextDueAt: '2026-08-10',
 	retrievability: 0.85,
 	stability: 12,
@@ -39,7 +38,6 @@ const reviewed: CardSrsState = {
 
 const unreviewed: CardSrsState = {
 	lastRepAt: null,
-	lastRating: null,
 	nextDueAt: null,
 	retrievability: null,
 	stability: null,

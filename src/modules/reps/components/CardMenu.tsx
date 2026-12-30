@@ -25,7 +25,7 @@ import { MoveCardDialog } from './MoveCardDialog'
 type CardMenuProps = {
 	card: Card
 	/**
-	 * Also binds keys while the menu is closed, for the open card's page.
+	 * Also binds keys while the menu is closed, for the card under review.
 	 * List rows bind keys only inside their open menu.
 	 */
 	hasHotkeys?: boolean

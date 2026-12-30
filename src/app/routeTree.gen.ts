@@ -19,7 +19,6 @@ import { Route as ReviewFlaggedRouteImport } from './routes/review/flagged'
 import { Route as ReviewDueRouteImport } from './routes/review/due'
 import { Route as CollectionCollectionIdRouteImport } from './routes/collection/$collectionId'
 import { Route as CardsCardIdRouteRouteImport } from './routes/cards/$cardId/route'
-import { Route as CardsCardIdIndexRouteImport } from './routes/cards/$cardId/index'
 import { Route as CardsCardIdRepsRouteImport } from './routes/cards/$cardId/reps'
 
 const FlaggedRoute = FlaggedRouteImport.update({
@@ -72,11 +71,6 @@ const CardsCardIdRouteRoute = CardsCardIdRouteRouteImport.update({
   path: '/cards/$cardId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CardsCardIdIndexRoute = CardsCardIdIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => CardsCardIdRouteRoute,
-} as any)
 const CardsCardIdRepsRoute = CardsCardIdRepsRouteImport.update({
   id: '/reps',
   path: '/reps',
@@ -95,11 +89,11 @@ export interface FileRoutesByFullPath {
   '/review/new': typeof ReviewNewRoute
   '/review/': typeof ReviewIndexRoute
   '/cards/$cardId/reps': typeof CardsCardIdRepsRoute
-  '/cards/$cardId/': typeof CardsCardIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/flagged': typeof FlaggedRoute
+  '/cards/$cardId': typeof CardsCardIdRouteRouteWithChildren
   '/collection/$collectionId': typeof CollectionCollectionIdRoute
   '/review/due': typeof ReviewDueRoute
   '/review/flagged': typeof ReviewFlaggedRoute
@@ -107,7 +101,6 @@ export interface FileRoutesByTo {
   '/review/new': typeof ReviewNewRoute
   '/review': typeof ReviewIndexRoute
   '/cards/$cardId/reps': typeof CardsCardIdRepsRoute
-  '/cards/$cardId': typeof CardsCardIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -122,7 +115,6 @@ export interface FileRoutesById {
   '/review/new': typeof ReviewNewRoute
   '/review/': typeof ReviewIndexRoute
   '/cards/$cardId/reps': typeof CardsCardIdRepsRoute
-  '/cards/$cardId/': typeof CardsCardIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -138,11 +130,11 @@ export interface FileRouteTypes {
     | '/review/new'
     | '/review/'
     | '/cards/$cardId/reps'
-    | '/cards/$cardId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/flagged'
+    | '/cards/$cardId'
     | '/collection/$collectionId'
     | '/review/due'
     | '/review/flagged'
@@ -150,7 +142,6 @@ export interface FileRouteTypes {
     | '/review/new'
     | '/review'
     | '/cards/$cardId/reps'
-    | '/cards/$cardId'
   id:
     | '__root__'
     | '/'
@@ -164,7 +155,6 @@ export interface FileRouteTypes {
     | '/review/new'
     | '/review/'
     | '/cards/$cardId/reps'
-    | '/cards/$cardId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -247,13 +237,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CardsCardIdRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/cards/$cardId/': {
-      id: '/cards/$cardId/'
-      path: '/'
-      fullPath: '/cards/$cardId/'
-      preLoaderRoute: typeof CardsCardIdIndexRouteImport
-      parentRoute: typeof CardsCardIdRouteRoute
-    }
     '/cards/$cardId/reps': {
       id: '/cards/$cardId/reps'
       path: '/reps'
@@ -286,12 +269,10 @@ const ReviewRouteRouteWithChildren = ReviewRouteRoute._addFileChildren(
 
 interface CardsCardIdRouteRouteChildren {
   CardsCardIdRepsRoute: typeof CardsCardIdRepsRoute
-  CardsCardIdIndexRoute: typeof CardsCardIdIndexRoute
 }
 
 const CardsCardIdRouteRouteChildren: CardsCardIdRouteRouteChildren = {
   CardsCardIdRepsRoute: CardsCardIdRepsRoute,
-  CardsCardIdIndexRoute: CardsCardIdIndexRoute,
 }
 
 const CardsCardIdRouteRouteWithChildren =

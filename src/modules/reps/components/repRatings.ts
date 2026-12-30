@@ -1,8 +1,6 @@
 import { Check, CheckCheck, Circle, Construction, X } from 'lucide-react'
 
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
-import type { DateString } from '~/types/date'
-import { formatAbsoluteDate } from '~/utils/date'
 
 import type { Rating } from '../types/rep.types'
 
@@ -25,21 +23,4 @@ export const ratingChoices = Object.entries(ratings).map(([value, rating]) => ({
 
 export function getRating(value: Rating | undefined) {
 	return value === undefined ? null : ratings[value]
-}
-
-/** Icon and descriptive text for a card's most recent rep. */
-export function getLastRepDetails(
-	lastRepAt: DateString,
-	lastRating: Rating | null,
-) {
-	const rating = getRating(lastRating ?? undefined)
-	const absoluteDate = formatAbsoluteDate(lastRepAt)
-
-	return {
-		Icon: rating?.Icon ?? null,
-		ariaLabel: rating
-			? `${rating.label}, last rep ${absoluteDate}`
-			: `Last rep ${absoluteDate}`,
-		tooltip: rating ? `${rating.label} on ${absoluteDate}` : absoluteDate,
-	}
 }

@@ -1,4 +1,3 @@
-import type { StyleXStyles } from '@stylexjs/stylex'
 import * as stylex from '@stylexjs/stylex'
 
 import type { ButtonSize } from '~/components/ui'
@@ -22,19 +21,13 @@ const sizeVariants = stylex.create({
 
 type RepStrengthProps = {
 	rep: Rep
-	changeXstyle?: StyleXStyles
 	size?: ButtonSize
 }
 
-export function RepStrength({
-	rep,
-	changeXstyle,
-	size = 'medium',
-}: RepStrengthProps) {
+export function RepStrength({ rep, size = 'medium' }: RepStrengthProps) {
 	return (
 		<StrengthSignal
 			stability={rep.stabilityAfter ?? null}
-			changeXstyle={changeXstyle}
 			stabilityBefore={rep.stabilityBefore ?? null}
 			xstyle={[styles.strength, sizeVariants[size]]}
 		/>

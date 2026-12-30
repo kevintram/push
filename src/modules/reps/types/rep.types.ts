@@ -9,7 +9,6 @@ export type { Card, Rep }
 export type CardSrsState = {
 	stability: number | null
 	lastRepAt: DateString | null
-	lastRating: Rating | null
 	nextDueAt: DateString | null
 	/** Recall probability today, between zero and one. */
 	retrievability: number | null

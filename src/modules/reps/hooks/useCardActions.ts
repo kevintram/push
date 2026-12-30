@@ -26,8 +26,8 @@ type UseCardActionsReturn = {
 
 /**
  * The mutations behind a card's action menu, for one card or several. Shared
- * so the list card and the card detail page cannot drift apart on what those
- * actions do.
+ * so the menu and the collection page's action bar cannot drift apart on what
+ * those actions do.
  *
  * Retiring, and anything done to several cards at once, offers an undo: a
  * retired card vanishes from the review queues, and a bulk change is easy to

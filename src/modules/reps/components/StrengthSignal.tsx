@@ -58,10 +58,6 @@ type StrengthSignalProps = {
 	 * hide the change.
 	 */
 	stabilityBefore?: number | null
-	/** Skip the screen-reader label when a visible label already names it. */
-	hasVisibleLabel?: boolean
-	/** Style the change, such as hiding it where space runs out. */
-	changeXstyle?: StyleXStyles
 	xstyle?: StyleXStyles
 }
 
@@ -69,13 +65,9 @@ type StrengthSignalProps = {
 export function StrengthSignal({
 	stability,
 	stabilityBefore,
-	hasVisibleLabel = false,
-	changeXstyle,
 	xstyle,
 }: StrengthSignalProps) {
-	const label = hasVisibleLabel ? null : (
-		<span {...stylex.props(a11y.visuallyHidden)}>Strength </span>
-	)
+	const label = <span {...stylex.props(a11y.visuallyHidden)}>Strength </span>
 
 	if (stability === null) {
 		return (
@@ -124,7 +116,6 @@ export function StrengthSignal({
 									delta !== null && delta < 0
 										? styles.negativeChange
 										: styles.positiveChange,
-									changeXstyle,
 								)}
 							>
 								{formatStrengthDelta(delta)}
