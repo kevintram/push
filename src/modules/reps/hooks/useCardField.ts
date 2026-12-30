@@ -6,7 +6,7 @@ import { useAutoSave } from '~/hooks/useAutoSave'
 import { useUpdateCard } from '../api/cardQueries'
 
 /** The card fields that are edited as free text. */
-type EditableCardField = 'prompt' | 'answer'
+export type EditableCardField = 'prompt' | 'answer'
 
 type UseCardFieldOptions = {
 	field: EditableCardField

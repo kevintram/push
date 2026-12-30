@@ -6,7 +6,6 @@ import {
 	type MouseEvent,
 	useRef,
 } from 'react'
-import { flushSync } from 'react-dom'
 
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
@@ -19,10 +18,10 @@ import {
 } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 
+import type { EditableCardField } from '../hooks/useCardField'
 import type { Card, CardSrsState } from '../types/rep.types'
 import { isCardClick } from '../utils/isCardClick'
-import { textOffsetAtPoint } from '../utils/textOffsetAtPoint'
-import { type CardCursor, CardFields } from './CardFields'
+import { CardFields } from './CardFields'
 import { CardMetadataRow } from './CardMetadataRow'
 
 // A local string, not a shared constant: StyleX can leave an imported
@@ -182,12 +181,15 @@ type CollectionCardProps = {
 	srs: CardSrsState
 	today: DateString
 	active: boolean
-	/** Where editing starts, or null while the card is only shown. */
-	editingFrom: CardCursor | null
-	/** Run on a click, with its Shift and Mod keys left to the caller. */
-	onSelect: (event: MouseEvent) => void
+	/** The field editing starts in, or null while the card is only shown. */
+	editingFrom: EditableCardField | null
+	/**
+	 * Run on a click, or Escape while editing, with its Shift and Mod keys
+	 * left to the caller.
+	 */
+	onSelect: (event: MouseEvent | KeyboardEvent) => void
 	/** Run on a double click on the text, or Enter while the card has focus. */
-	onEdit: (cursor: CardCursor) => void
+	onEdit: (field: EditableCardField) => void
 	/** Run on Escape, or once focus leaves the text. */
 	onEditEnd: () => void
 }
@@ -211,20 +213,15 @@ export function CollectionCard({
 
 	// Scoped to the button, which otherwise keeps Enter for its click. A
 	// click, including a screen reader's, still selects.
-	useHotkey(
-		appHotkeys.openSelection,
-		() => onEdit({ field: 'prompt', offset: null }),
-		{ target: promptRef },
-	)
+	useHotkey(appHotkeys.openSelection, () => onEdit('prompt'), {
+		target: promptRef,
+	})
 
-	const editAtPointer = (
-		field: CardCursor['field'],
-		event: MouseEvent<HTMLElement>,
-	) => {
+	const handleDoubleClick = (field: EditableCardField, event: MouseEvent) => {
 		// Those keys change the selection, however fast the clicks.
 		if (event.shiftKey || event.metaKey || event.ctrlKey) return
 
-		onEdit({ field, offset: textOffsetAtPoint(event) })
+		onEdit(field)
 	}
 
 	const handleFieldsBlur = (event: FocusEvent<HTMLElement>) => {
@@ -243,16 +240,15 @@ export function CollectionCard({
 		if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
 
 		event.preventDefault()
+		// Blurring saves the text and ends editing. Focus follows the selection.
 		const field = event.target as HTMLElement
-		// Blurring saves the text and ends editing. The prompt has to be back
-		// before it can take focus.
-		flushSync(() => field.blur())
-		promptRef.current?.focus()
+		field.blur()
+		onSelect(event)
 	}
 
 	return (
 		<li
-			data-active={(active && !isEditing) || undefined}
+			data-active={active || undefined}
 			data-collection-row
 			// Keeps the cursor when the press is between or around the fields.
 			onMouseDown={event => {
@@ -267,7 +263,7 @@ export function CollectionCard({
 			}}
 			{...stylex.props(
 				styles.card,
-				active && !isEditing && styles.active,
+				active && styles.active,
 				isEditing && styles.editing,
 				card.retiredAt !== undefined && retiredTheme,
 			)}
@@ -280,7 +276,7 @@ export function CollectionCard({
 				>
 					<CardFields
 						card={card}
-						initialCursor={editingFrom}
+						initialField={editingFrom}
 						// Escape ends editing instead; see handleFieldsKeyDown.
 						stopEditingOnEscape={false}
 						promptXstyle={[styles.side, styles.field]}
@@ -291,7 +287,9 @@ export function CollectionCard({
 			) : (
 				<div {...stylex.props(styles.sides)}>
 					<div
-						onDoubleClick={event => editAtPointer('prompt', event)}
+						onDoubleClick={event =>
+							handleDoubleClick('prompt', event)
+						}
 						{...stylex.props(styles.side)}
 					>
 						<button
@@ -305,7 +303,9 @@ export function CollectionCard({
 						</button>
 					</div>
 					<div
-						onDoubleClick={event => editAtPointer('answer', event)}
+						onDoubleClick={event =>
+							handleDoubleClick('answer', event)
+						}
 						{...stylex.props(styles.side, styles.answer)}
 					>
 						{card.answer}
