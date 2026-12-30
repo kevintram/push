@@ -16,7 +16,7 @@ import type { DateString } from '~/types/date'
 
 import { useHideMode } from '../hide-mode/useHideMode'
 import type { Card, CardSrsState } from '../types/rep.types'
-import { isOwnControl } from '../utils/isOwnControl'
+import { isCardClick } from '../utils/isCardClick'
 import { CardMetadataRow } from './CardMetadataRow'
 import { Hideable } from './Hideable'
 
@@ -241,10 +241,10 @@ export function CollectionCard({
 			<div
 				// The buttons inside answer for themselves.
 				onClick={event => {
-					if (!isOwnControl(event)) onSelect(event)
+					if (isCardClick(event)) onSelect(event)
 				}}
 				onDoubleClick={event => {
-					if (!isOwnControl(event)) open()
+					if (isCardClick(event)) open()
 				}}
 				{...stylex.props(styles.raised)}
 			>

@@ -4,7 +4,7 @@ import { FadeText } from '~/components/ui'
 import { CardMetadataRow } from '~/modules/reps/components/CardMetadataRow'
 import type { Card } from '~/modules/reps/types/rep.types'
 import { deriveCardSrsState } from '~/modules/reps/utils/cardSrs'
-import { isOwnControl } from '~/modules/reps/utils/isOwnControl'
+import { isCardClick } from '~/modules/reps/utils/isCardClick'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { fontSizes, radii, spacing } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
@@ -102,7 +102,7 @@ export function ReviewQueueItem({
 			<div
 				// The buttons inside answer for themselves.
 				onClick={event => {
-					if (!isOwnControl(event)) onSelect()
+					if (isCardClick(event)) onSelect()
 				}}
 				{...stylex.props(styles.raised)}
 			>
