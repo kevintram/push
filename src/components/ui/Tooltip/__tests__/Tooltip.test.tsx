@@ -13,19 +13,19 @@ describe('Tooltip', () => {
 		render(
 			<TooltipProvider delay={0}>
 				<Tooltip>
-					<TooltipTrigger render={<button>Hide mode</button>} />
+					<TooltipTrigger render={<button>Search</button>} />
 					<TooltipContent>
-						Turn on hide mode
-						<Kbd>{formatForDisplay('R')}</Kbd>
+						Search cards
+						<Kbd>{formatForDisplay('K')}</Kbd>
 					</TooltipContent>
 				</Tooltip>
 			</TooltipProvider>,
 		)
 
-		await user.hover(screen.getByRole('button', { name: 'Hide mode' }))
+		await user.hover(screen.getByRole('button', { name: 'Search' }))
 
 		const tooltip = await screen.findByRole('tooltip')
-		expect(tooltip).toHaveTextContent('Turn on hide mode')
-		expect(tooltip.querySelector('kbd')).toHaveTextContent('R')
+		expect(tooltip).toHaveTextContent('Search cards')
+		expect(tooltip.querySelector('kbd')).toHaveTextContent('K')
 	})
 })

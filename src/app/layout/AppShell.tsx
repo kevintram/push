@@ -9,16 +9,13 @@ import { usePersistedBoolean } from '~/hooks/usePersistedBoolean'
 import { useResizableWidth } from '~/hooks/useResizableWidth'
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
 import { ReviewNavigationHotkeys } from '~/modules/reps/components/review-navigation/ReviewNavigationHotkeys'
-import { useHideMode } from '~/modules/reps/hide-mode/useHideMode'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ShortcutReferenceDialog } from '~/modules/shortcuts/components/ShortcutReferenceDialog'
-import { slate } from '~/styles/colors/colorsPrimitive.stylex'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { breakpoints, layout, radii } from '~/styles/tokens.stylex'
 
 import { CollapsedAppSidebar } from './CollapsedAppSidebar'
 import { ExpandedAppSidebar } from './ExpandedAppSidebar'
-import { hideModeSidebarTheme } from './hideModeSidebarTheme'
 
 const SIDEBAR_STORAGE_KEY = 'appSidebarExpanded'
 const SIDEBAR_ID = 'app-sidebar'
@@ -32,12 +29,6 @@ const styles = stylex.create({
 		height: '100svh',
 
 		backgroundColor: colorsSemantic.surfaceSunken,
-	},
-	hideModeShell: {
-		backgroundColor: {
-			default: slate.s700,
-			'@media (prefers-color-scheme: dark)': slate.s900,
-		},
 	},
 	// Positions the resize handle and leaves overflow visible so it can sit
 	// over the page edge; the shell clips at the viewport.
@@ -77,12 +68,10 @@ type AppShellProps = {
 }
 
 export function AppShell({ children }: AppShellProps) {
-	const { hideMode } = useHideMode()
 	// Keeps the collection list subscribed while the sidebar is collapsed, so
 	// expanding it renders the tree from cache instead of an empty one.
 	// The shell never reads the data, so it opts out of re-rendering on it.
 	useQuery({ ...collectionQueries.list(), notifyOnChangeProps: [] })
-	const isHideMode = hideMode === 'on'
 	const [isSidebarExpanded, setSidebarExpanded] = usePersistedBoolean(
 		SIDEBAR_STORAGE_KEY,
 		false,
@@ -138,17 +127,11 @@ export function AppShell({ children }: AppShellProps) {
 	}, [isSidebarExpanded])
 
 	return (
-		<div
-			data-hide-mode={isHideMode ? 'on' : 'off'}
-			{...stylex.props(styles.shell, isHideMode && styles.hideModeShell)}
-		>
+		<div {...stylex.props(styles.shell)}>
 			<nav
 				id={SIDEBAR_ID}
 				aria-label='primary'
-				{...stylex.props(
-					styles.sidebar,
-					isHideMode && hideModeSidebarTheme,
-				)}
+				{...stylex.props(styles.sidebar)}
 			>
 				{isSidebarExpanded ? (
 					<ExpandedAppSidebar

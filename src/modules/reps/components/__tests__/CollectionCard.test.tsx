@@ -9,7 +9,6 @@ import type { Card, CardSrsState } from '../../types/rep.types'
 import { CollectionCard } from '../CollectionCard'
 
 const navigate = vi.fn()
-const hide = vi.hoisted(() => ({ mode: 'off' as 'on' | 'off' }))
 
 vi.mock('@tanstack/react-router', () => ({
 	Link: ({
@@ -25,10 +24,6 @@ vi.mock('@tanstack/react-router', () => ({
 		</a>
 	),
 	useNavigate: () => navigate,
-}))
-
-vi.mock('../../hide-mode/useHideMode', () => ({
-	useHideMode: () => ({ hideMode: hide.mode }),
 }))
 
 vi.mock('../CardMenu', () => ({
@@ -102,7 +97,6 @@ function expectMetadata(row: HTMLElement) {
 
 describe('CollectionCard', () => {
 	beforeEach(() => {
-		hide.mode = 'off'
 		navigate.mockClear()
 	})
 
@@ -114,30 +108,6 @@ describe('CollectionCard', () => {
 		).toHaveAttribute('href', '/cards/card-1')
 		expect(screen.getByText('DNA replicates')).toBeVisible()
 		expectMetadata(row)
-	})
-
-	it('keeps the metadata in hide mode, and reveals the answer on click', async () => {
-		hide.mode = 'on'
-		const user = userEvent.setup()
-		const { row, onSelect } = renderCard()
-
-		expect(screen.getByText('DNA replicates')).toHaveAttribute('inert')
-		expectMetadata(row)
-
-		await user.click(screen.getByRole('button', { name: /Reveal/ }))
-
-		expect(screen.getByText('DNA replicates')).not.toHaveAttribute('inert')
-		expect(onSelect).not.toHaveBeenCalled()
-	})
-
-	it('reveals the selected card with R', async () => {
-		hide.mode = 'on'
-		const user = userEvent.setup()
-		renderCard({ active: true })
-
-		await user.keyboard('r')
-
-		expect(screen.getByText('DNA replicates')).not.toHaveAttribute('inert')
 	})
 
 	it('calls a card without reps new', () => {

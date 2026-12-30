@@ -15,7 +15,6 @@ import { sectionQueries } from '~/modules/collections/api/sectionQueries'
 import { cardQueries } from '~/modules/reps/api/cardQueries'
 import { dueQueries } from '~/modules/reps/api/dueQueries'
 import { repQueries } from '~/modules/reps/api/repQueries'
-import { HideModeProvider } from '~/modules/reps/hide-mode/HideModeProvider'
 import type { Rep } from '~/modules/reps/types/rep.types'
 import { createTestConvexClient } from '~/testing/createTestConvexClient'
 import { createTestQueryClient } from '~/testing/createTestQueryClient'
@@ -188,9 +187,7 @@ export function renderRoute(
 	const rendered = render(
 		<ConvexProvider client={convexClient}>
 			<QueryClientProvider client={queryClient}>
-				<HideModeProvider>
-					<RouterProvider router={router} />
-				</HideModeProvider>
+				<RouterProvider router={router} />
 			</QueryClientProvider>
 		</ConvexProvider>,
 	)

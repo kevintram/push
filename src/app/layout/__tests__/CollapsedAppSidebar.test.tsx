@@ -8,7 +8,6 @@ import { describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '~/components/ui'
 import { cardQueries } from '~/modules/reps/api/cardQueries'
 import { dueQueries } from '~/modules/reps/api/dueQueries'
-import { HideModeProvider } from '~/modules/reps/hide-mode/HideModeProvider'
 import { createTestQueryClient } from '~/testing/createTestQueryClient'
 import { todayIso } from '~/utils/date'
 
@@ -29,10 +28,6 @@ vi.mock('@tanstack/react-router', async importOriginal => ({
 			{children}
 		</a>
 	),
-}))
-
-vi.mock('~/modules/reps/components/HideModeButton', () => ({
-	HideModeButton: () => <button aria-label='Hide mode' type='button' />,
 }))
 
 vi.mock(
@@ -84,13 +79,11 @@ describe('CollapsedAppSidebar', () => {
 		return render(
 			<QueryClientProvider client={queryClient}>
 				<TooltipProvider delay={0}>
-					<HideModeProvider>
-						<CollapsedAppSidebar
-							navId='app-sidebar'
-							onToggle={() => {}}
-							toggleRef={null}
-						/>
-					</HideModeProvider>
+					<CollapsedAppSidebar
+						navId='app-sidebar'
+						onToggle={() => {}}
+						toggleRef={null}
+					/>
 				</TooltipProvider>
 			</QueryClientProvider>,
 		)
@@ -100,7 +93,6 @@ describe('CollapsedAppSidebar', () => {
 		renderSidebar()
 
 		const toggle = screen.getByRole('button', { name: 'Expand sidebar' })
-		const hideMode = screen.getByRole('button', { name: 'Hide mode' })
 		const search = screen.getByRole('button', { name: 'Search' })
 		const due = screen.getByRole('link', { name: 'Due' })
 		const newLink = screen.getByRole('link', { name: 'New' })
@@ -113,11 +105,7 @@ describe('CollapsedAppSidebar', () => {
 		expect(toggle).toHaveAttribute('aria-expanded', 'false')
 		expect(toggle).toHaveAttribute('aria-controls', 'app-sidebar')
 		expect(
-			toggle.compareDocumentPosition(hideMode) &
-				Node.DOCUMENT_POSITION_FOLLOWING,
-		).toBeTruthy()
-		expect(
-			hideMode.compareDocumentPosition(search) &
+			toggle.compareDocumentPosition(search) &
 				Node.DOCUMENT_POSITION_FOLLOWING,
 		).toBeTruthy()
 		expect(

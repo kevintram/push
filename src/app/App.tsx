@@ -4,7 +4,6 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { Toaster, TooltipProvider } from '~/components/ui'
 import { queryClient } from '~/lib/convex'
 import { AuthProvider } from '~/modules/auth/components/AuthProvider'
-import { HideModeProvider } from '~/modules/reps/hide-mode/HideModeProvider'
 
 import { AuthedRouterProvider } from './AuthedRouterProvider'
 
@@ -15,9 +14,7 @@ export function App() {
 		<AuthProvider>
 			<QueryClientProvider client={queryClient}>
 				<TooltipProvider>
-					<HideModeProvider>
-						<AuthedRouterProvider />
-					</HideModeProvider>
+					<AuthedRouterProvider />
 				</TooltipProvider>
 				<Toaster />
 				{showDevtools && <ReactQueryDevtools />}

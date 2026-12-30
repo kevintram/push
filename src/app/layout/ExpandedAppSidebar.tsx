@@ -7,7 +7,6 @@ import { SidebarItem } from '~/components/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui'
 import { CollectionsNavigation } from '~/modules/collections/components/collections-navigation/CollectionsNavigation'
 import { collectionsNavigationVars } from '~/modules/collections/components/collections-navigation/collectionsNavigation.stylex'
-import { HideModeButton } from '~/modules/reps/components/HideModeButton'
 import { ReviewNavigation } from '~/modules/reps/components/review-navigation/ReviewNavigation'
 import { SearchDialog } from '~/modules/search/components/SearchDialog'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
@@ -102,7 +101,6 @@ export function ExpandedAppSidebar({
 					Push
 				</Link>
 				<div {...stylex.props(styles.actions)}>
-					<HideModeButton showLabel />
 					<SearchDialog />
 				</div>
 			</div>
