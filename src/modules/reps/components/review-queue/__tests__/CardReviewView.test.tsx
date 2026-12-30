@@ -80,7 +80,7 @@ async function reviewFirstCard(user: ReturnType<typeof userEvent.setup>) {
 	await user.click(screen.getByRole('button', { name: 'Create rep' }))
 }
 
-describe('ReviewQueueCard', () => {
+describe('CardReviewView', () => {
 	beforeEach(() => {
 		mutate.mockReset()
 		vi.restoreAllMocks()

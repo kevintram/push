@@ -110,7 +110,7 @@ const styles = stylex.create({
 	},
 })
 
-type ReviewQueueCardProps = Pick<
+type CardReviewViewProps = Pick<
 	RepFormProps,
 	'onCreated' | 'onUndone' | 'restoredDraft'
 > & {
@@ -122,11 +122,11 @@ type ReviewQueueCardProps = Pick<
  * The card under review, with a new rep's form under it. Render it with the
  * card's ID as its key, so each card starts hidden with an empty form.
  */
-export function ReviewQueueCard({
+export function CardReviewView({
 	card,
 	today,
 	...formProps
-}: ReviewQueueCardProps) {
+}: CardReviewViewProps) {
 	const { data: collection } = useQuery(
 		collectionQueries.detail(card.collectionId, { expandPath: true }),
 	)

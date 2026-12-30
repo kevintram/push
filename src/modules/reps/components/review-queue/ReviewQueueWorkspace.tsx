@@ -14,7 +14,7 @@ import { breakpoints, fontSizes, radii, spacing } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 import { readStoredBoolean, writeStoredBoolean } from '~/utils/storage'
 
-import { ReviewQueueCard } from './ReviewQueueCard'
+import { CardReviewView } from './CardReviewView'
 import { ReviewQueueSidebar } from './ReviewQueueSidebar'
 import { ReviewQueueToolbar } from './ReviewQueueToolbar'
 import { useReviewQueueSelection } from './useReviewQueueSelection'
@@ -291,7 +291,7 @@ export function ReviewQueueWorkspace({
 								No cards to review.
 							</div>
 						) : (
-							<ReviewQueueCard
+							<CardReviewView
 								// Starts over once a draft is restored, even if
 								// the user is already back on its card.
 								key={`${currentCard._id}:${showingRestored}`}
