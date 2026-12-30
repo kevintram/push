@@ -3,6 +3,7 @@ import { MessageCircleQuestionMark } from 'lucide-react'
 
 import { a11y } from '~/styles/a11y'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import {
 	fontSizes,
 	iconSizes,
@@ -68,7 +69,6 @@ const styles = stylex.create({
 		backgroundColor: colorsSemantic.surfaceTransparent,
 		color: 'inherit',
 		cursor: 'pointer',
-		outlineStyle: 'none',
 
 		'::after': {
 			inset: 0,
@@ -81,14 +81,6 @@ const styles = stylex.create({
 				[stylex.when.ancestor(':hover')]:
 					colorsSemantic.surfaceTransparentHover,
 			},
-
-			outlineColor: {
-				default: colorsSemantic.surfaceTransparent,
-				':focus-visible': colorsSemantic.borderFocus,
-			},
-			outlineOffset: '-2px',
-			outlineStyle: 'solid',
-			outlineWidth: '2px',
 		},
 	},
 	raised: {
@@ -185,7 +177,7 @@ export function RepTimelineItem({
 					aria-haspopup='dialog'
 					onClick={onOpen}
 					type='button'
-					{...stylex.props(styles.trigger)}
+					{...stylex.props(styles.trigger, focusRing.stretched)}
 				>
 					<span {...stylex.props(a11y.visuallyHidden)}>
 						Open rep from{' '}

@@ -2,6 +2,7 @@ import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import * as stylex from '@stylexjs/stylex'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import {
 	buttonSizes,
 	fontSizes,
@@ -36,15 +37,6 @@ const styles = stylex.create({
 			default: 'none',
 			':active': 'none',
 		},
-		// The outline is only the focus ring; each variant sets the visible edge
-		// with borderColor.
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 		transform: {
 			default: 'scale(1)',
 			':active': 'scale(0.97)',
@@ -281,6 +273,7 @@ export function Button({
 	const styleProps = stylex.props(
 		styles.base,
 		variants[variant],
+		variant === 'ghost' ? focusRing.inside : focusRing.outside,
 		active && activeVariants[variant],
 		sizeVariants[size],
 		iconOnly && styles.iconButton,

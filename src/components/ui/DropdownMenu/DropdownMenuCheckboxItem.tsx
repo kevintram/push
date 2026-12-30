@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex'
 import { Check } from 'lucide-react'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { fontSizes, iconSizes, radii, spacing } from '~/styles/tokens.stylex'
 
 import { DropdownMenuItemTrailing } from './DropdownMenuItemTrailing'
@@ -18,7 +19,6 @@ const styles = stylex.create({
 		position: 'relative',
 
 		borderRadius: radii.s6,
-		outline: 'none',
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,
 			':is([data-highlighted])': colorsSemantic.surfaceTransparentHover,
@@ -82,7 +82,11 @@ export function DropdownMenuCheckboxItem({
 	return (
 		<Menu.CheckboxItem
 			disabled={disabled}
-			{...stylex.props(styles.item, disabled && styles.disabled)}
+			{...stylex.props(
+				styles.item,
+				focusRing.inside,
+				disabled && styles.disabled,
+			)}
 			{...props}
 		>
 			<Menu.CheckboxItemIndicator {...stylex.props(styles.indicator)}>

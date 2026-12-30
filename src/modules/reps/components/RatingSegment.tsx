@@ -6,6 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui'
 import { ariaKeyShortcuts } from '~/modules/shortcuts/ariaKeyShortcuts'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import {
 	fontSizes,
 	fontWeights,
@@ -60,13 +61,6 @@ const styles = stylex.create({
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.regular,
 		lineHeight: lineHeights.single,
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 		transitionDuration: {
 			default: '125ms',
 			'@media (prefers-reduced-motion: reduce)': '1ms',
@@ -138,6 +132,7 @@ export function RatingSegment({ checked, rating }: RatingSegmentProps) {
 						value={rating}
 						{...stylex.props(
 							styles.segment,
+							focusRing.inside,
 							checked && styles.checked,
 						)}
 					/>

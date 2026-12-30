@@ -12,7 +12,14 @@ import { SearchDialog } from '~/modules/search/components/SearchDialog'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { fontSizes, fontWeights, layout, spacing } from '~/styles/tokens.stylex'
+import { focusRing } from '~/styles/focusRing'
+import {
+	fontSizes,
+	fontWeights,
+	layout,
+	radii,
+	spacing,
+} from '~/styles/tokens.stylex'
 
 import { ProfilePopover } from './ProfilePopover'
 
@@ -37,6 +44,10 @@ const styles = stylex.create({
 		paddingBlockStart: layout.topBarInset,
 	},
 	brand: {
+		paddingBlock: spacing.s2,
+		paddingInline: spacing.s8,
+
+		borderRadius: radii.s10,
 		textDecoration: 'none',
 		alignItems: 'center',
 		color: {
@@ -47,7 +58,8 @@ const styles = stylex.create({
 		display: 'flex',
 		fontSize: fontSizes.lg,
 		fontWeight: fontWeights.semibold,
-		marginInlineStart: spacing.s2,
+		// Pulled back by its padding, which only the focus ring shows.
+		marginInlineStart: `calc(${spacing.s2} - ${spacing.s8})`,
 	},
 	actions: {
 		display: 'flex',
@@ -97,7 +109,10 @@ export function ExpandedAppSidebar({
 						<ShortcutKeys hotkey={appHotkeys.toggleSidebar} />
 					</TooltipContent>
 				</Tooltip>
-				<Link to='/review' {...stylex.props(styles.brand)}>
+				<Link
+					to='/review'
+					{...stylex.props(styles.brand, focusRing.inside)}
+				>
 					Push
 				</Link>
 				<div {...stylex.props(styles.actions)}>

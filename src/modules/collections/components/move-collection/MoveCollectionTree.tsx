@@ -11,6 +11,7 @@ import {
 } from '~/components/ui'
 import type { CollectionWithChildren } from '~/modules/collections/types/collection.types'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import {
 	appSidebar,
 	fontSizes,
@@ -44,7 +45,7 @@ const styles = stylex.create({
 		paddingInlineEnd: spacing.s2,
 	},
 	headerLabel: {
-		borderRadius: radii.s12,
+		borderRadius: radii.s10,
 		borderWidth: 0,
 		paddingBlock: 0,
 		paddingInline: appSidebar.rowInset,
@@ -65,13 +66,6 @@ const styles = stylex.create({
 			':hover': colorsSemantic.textInteractiveHover,
 		},
 		cursor: 'pointer',
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '-2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 	},
 	headerButtonSelected: {
 		color: colorsSemantic.textInteractiveActive,
@@ -126,6 +120,7 @@ export function MoveCollectionTree({
 						{...stylex.props(
 							styles.headerLabel,
 							styles.headerButton,
+							focusRing.inside,
 							isRootSelected && styles.headerButtonSelected,
 						)}
 					>

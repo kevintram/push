@@ -3,6 +3,7 @@ import { ChevronsUpDown } from 'lucide-react'
 
 import { FadeText } from '~/components/ui'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { textFadeVars } from '~/styles/textFade.stylex'
 import {
 	buttonSizes,
@@ -61,13 +62,6 @@ const styles = stylex.create({
 		},
 		animationTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
 		cursor: 'pointer',
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 		transform: {
 			default: 'scale(1)',
 			':active': 'scale(0.97)',
@@ -104,7 +98,7 @@ export function RevealSelectionPill({
 			type='button'
 			aria-label={`Show ${title} in Collections`}
 			onClick={onClick}
-			{...stylex.props(styles.pill)}
+			{...stylex.props(styles.pill, focusRing.inside)}
 		>
 			{/* Mirrors the Collapse all button's ChevronsDownUp. */}
 			<ChevronsUpDown

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import {
 	fontSizes,
 	fontWeights,
@@ -39,10 +40,7 @@ const styles = stylex.create({
 		'--toast-scale': 'calc(max(0, 1 - (var(--toast-index) * 0.1)))',
 		'--toast-shrink': 'calc(1 - var(--toast-scale))',
 
-		borderColor: {
-			default: colorsSemantic.borderPrimary,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
+		borderColor: colorsSemantic.borderPrimary,
 		borderRadius: radii.s16,
 		borderStyle: 'solid',
 		borderWidth: 1,
@@ -67,13 +65,6 @@ const styles = stylex.create({
 			default: 1,
 			':is([data-limited])': 0,
 		},
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: 2,
-		outlineStyle: 'solid',
-		outlineWidth: 2,
 		pointerEvents: 'auto',
 		transform: {
 			default:
@@ -233,7 +224,11 @@ export function ToastItem({
 		<ToastPrimitive.Root
 			swipeDirection='up'
 			toast={toastItem}
-			{...stylex.props(styles.root, styles.stackOrder(index))}
+			{...stylex.props(
+				styles.root,
+				focusRing.inside,
+				styles.stackOrder(index),
+			)}
 		>
 			<ToastPrimitive.Content {...stylex.props(styles.content)}>
 				<div {...stylex.props(styles.heading)}>

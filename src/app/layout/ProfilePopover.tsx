@@ -12,6 +12,7 @@ import {
 	toastError,
 } from '~/components/ui'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import {
 	fontSizes,
 	fontWeights,
@@ -98,13 +99,6 @@ const styles = stylex.create({
 		fontFamily: 'inherit',
 		fontSize: fontSizes.sm,
 		inlineSize: '100%',
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '-2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 		textAlign: 'start',
 	},
 })
@@ -176,7 +170,7 @@ export function ProfilePopover({ collapsed = false }: ProfilePopoverProps) {
 					type='button'
 					disabled={isSigningOut}
 					onClick={handleSignOut}
-					{...stylex.props(styles.signOut)}
+					{...stylex.props(styles.signOut, focusRing.inside)}
 				>
 					<span
 						aria-hidden='true'

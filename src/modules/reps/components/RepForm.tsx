@@ -9,6 +9,7 @@ import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ariaKeyShortcuts } from '~/modules/shortcuts/ariaKeyShortcuts'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { fontSizes, lineHeights, radii, spacing } from '~/styles/tokens.stylex'
 import { todayIso } from '~/utils/date'
 
@@ -28,13 +29,12 @@ const styles = stylex.create({
 		rowGap: spacing.s8,
 	},
 	guess: {
+		marginBlock: 0,
+		marginInline: 0,
 		paddingBlock: spacing.s6,
 		paddingInline: spacing.s16,
 
-		borderColor: {
-			default: colorsSemantic.borderSubtle,
-			':focus': colorsSemantic.borderFocus,
-		},
+		borderColor: colorsSemantic.borderSubtle,
 		borderRadius: radii.s12,
 		borderStyle: 'solid',
 		borderWidth: '1px',
@@ -42,12 +42,9 @@ const styles = stylex.create({
 			default: colorsSemantic.surfaceSecondary,
 			':focus': colorsSemantic.surfaceInteractiveRaised,
 		},
-		boxShadow: {
-			default: 'none',
-			':focus': `0 0 0 3px color-mix(in srgb, ${colorsSemantic.borderFocus} 20%, transparent)`,
-		},
 
 		boxSizing: 'border-box',
+		inlineSize: '100%',
 		maxBlockSize: '160px',
 		minBlockSize: '36px',
 
@@ -149,7 +146,7 @@ export function RepForm({
 				placeholder='Guess…'
 				rows={1}
 				value={guess}
-				xstyle={styles.guess}
+				xstyle={[styles.guess, focusRing.inside]}
 			/>
 			<div {...stylex.props(styles.row)}>
 				<RatingButtons

@@ -2,6 +2,7 @@ import { Menu } from '@base-ui/react/menu'
 import * as stylex from '@stylexjs/stylex'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { fontSizes, radii, spacing } from '~/styles/tokens.stylex'
 
 import { DropdownMenuItemTrailing } from './DropdownMenuItemTrailing'
@@ -32,7 +33,6 @@ const styles = stylex.create({
 		position: 'relative',
 
 		borderRadius: radii.s6,
-		outline: 'none',
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,
 			':is([data-highlighted])': colorsSemantic.surfaceTransparentHover,
@@ -91,6 +91,7 @@ export function DropdownMenuItem({
 			disabled={disabled}
 			{...stylex.props(
 				styles.item,
+				focusRing.inside,
 				variant === 'danger' && styles.danger,
 				disabled && styles.disabled,
 			)}

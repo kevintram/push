@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react'
 
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { radii, spacing } from '~/styles/tokens.stylex'
 
 export interface TextareaProps extends Omit<
@@ -26,10 +27,12 @@ const styles = stylex.create({
 	textarea: {
 		fieldSizing: 'content',
 		borderColor: colorsSemantic.surfaceTransparent,
-		// Rounds the focus ring, which follows it.
 		borderRadius: radii.s6,
-		paddingBlock: spacing.s0,
-		paddingInline: spacing.s0,
+		// Room for the focus ring, without moving the text.
+		marginBlock: `calc(${spacing.s4} * -1)`,
+		marginInline: `calc(${spacing.s8} * -1)`,
+		paddingBlock: spacing.s4,
+		paddingInline: spacing.s8,
 		backgroundColor: colorsSemantic.surfaceTransparent,
 		color: {
 			default: colorsSemantic.textPrimary,
@@ -40,7 +43,7 @@ const styles = stylex.create({
 		fontFamily: 'inherit',
 		fontSize: 'inherit',
 		fontWeight: 'inherit',
-		inlineSize: '100%',
+		inlineSize: `calc(100% + ${spacing.s16})`,
 		lineHeight: 'inherit',
 		outlineStyle: 'none',
 		resize: 'none',
@@ -50,13 +53,6 @@ const styles = stylex.create({
 	// without a caret.
 	stopped: {
 		caretColor: 'transparent',
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 	},
 })
 
@@ -104,7 +100,7 @@ export function Textarea({
 		<textarea
 			{...stylex.props(
 				styles.textarea,
-				isStopped && styles.stopped,
+				isStopped && [styles.stopped, focusRing.inside],
 				xstyle,
 			)}
 			{...props}

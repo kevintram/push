@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react'
 
 import { CollapsibleTrigger } from '~/components/ui'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import {
 	appSidebar,
 	fontSizes,
@@ -18,7 +19,7 @@ const styles = stylex.create({
 		paddingBlock: 0,
 		paddingInline: appSidebar.rowInset,
 
-		borderRadius: radii.s12,
+		borderRadius: radii.s10,
 		alignItems: 'center',
 		backgroundColor: 'transparent',
 		blockSize: appSidebar.rowHeight,
@@ -90,7 +91,7 @@ export function SidebarCollapsibleTrigger({
 					</span>
 				</button>
 			)}
-			xstyle={[styles.trigger, xstyle]}
+			xstyle={[styles.trigger, focusRing.inside, xstyle]}
 			{...props}
 		/>
 	)

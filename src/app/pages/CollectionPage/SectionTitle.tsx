@@ -8,7 +8,8 @@ import { useAutoSave } from '~/hooks/useAutoSave'
 import { useUpdateSection } from '~/modules/collections/api/sectionQueries'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { layout, radii } from '~/styles/tokens.stylex'
+import { focusRing } from '~/styles/focusRing'
+import { layout, radii, spacing } from '~/styles/tokens.stylex'
 
 // Typography comes from the section's h3, set by `CardGroupHeader`.
 const styles = stylex.create({
@@ -39,21 +40,25 @@ const styles = stylex.create({
 		backgroundColor: 'transparent',
 		color: 'inherit',
 		cursor: 'default',
-		outlineStyle: 'none',
 
-		// The click target, over the column labels.
+		// The click target and the focus ring, over the highlight.
 		'::after': {
-			inset: 0,
-			content: '""',
-			position: 'absolute',
-			zIndex: 1,
-		},
-		// The highlight, behind the header's text. It bleeds past the text like
-		// a card row, and stops above the section's rule.
-		'::before': {
-			insetBlock: 0,
 			insetInline: `calc(${layout.rowBleed} * -1)`,
 			content: '""',
+			insetBlockEnd: spacing.s4,
+			insetBlockStart: `calc(${spacing.s2} * -1)`,
+			position: 'absolute',
+			zIndex: 1,
+
+			borderRadius: radii.s10,
+		},
+		// The highlight, behind the header's text. It bleeds past the text like
+		// a card row, and stops above the section's rule, centered on the text.
+		'::before': {
+			insetInline: `calc(${layout.rowBleed} * -1)`,
+			content: '""',
+			insetBlockEnd: spacing.s4,
+			insetBlockStart: `calc(${spacing.s2} * -1)`,
 			position: 'absolute',
 			zIndex: -1,
 
@@ -62,14 +67,6 @@ const styles = stylex.create({
 				default: colorsSemantic.surfaceTransparent,
 				':hover': colorsSemantic.surfaceTransparentHover,
 			},
-
-			outlineColor: {
-				default: colorsSemantic.surfaceTransparent,
-				':focus-visible': colorsSemantic.borderFocus,
-			},
-			outlineOffset: '-2px',
-			outlineStyle: 'solid',
-			outlineWidth: '2px',
 		},
 	},
 	selected: {
@@ -173,6 +170,7 @@ export function SectionTitle({
 			onDoubleClick={onRename}
 			{...stylex.props(
 				styles.label,
+				focusRing.stretched,
 				isSelected && styles.selected,
 				!title.value && styles.untitled,
 			)}

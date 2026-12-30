@@ -6,7 +6,8 @@ import type { Card } from '~/modules/reps/types/rep.types'
 import { deriveCardSrsState } from '~/modules/reps/utils/cardSrs'
 import { isCardClick } from '~/modules/reps/utils/isCardClick'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { fontSizes, radii, spacing } from '~/styles/tokens.stylex'
+import { focusRing } from '~/styles/focusRing'
+import { buttonSizes, fontSizes, radii, spacing } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 
 const styles = stylex.create({
@@ -38,7 +39,9 @@ const styles = stylex.create({
 		fontFamily: 'inherit',
 		fontSize: fontSizes.md,
 		minInlineSize: 0,
-		outlineStyle: 'none',
+		// Scrolls the whole item into view on focus, not just its title.
+		scrollMarginBlockEnd: `calc(${buttonSizes.micro} + ${spacing.s8})`,
+		scrollMarginBlockStart: spacing.s6,
 		textAlign: 'start',
 
 		// Stretched over the item, so the whole item is the target.
@@ -48,14 +51,6 @@ const styles = stylex.create({
 			position: 'absolute',
 
 			borderRadius: radii.s12,
-
-			outlineColor: {
-				default: colorsSemantic.surfaceTransparent,
-				':focus-visible': colorsSemantic.borderFocus,
-			},
-			outlineOffset: '-2px',
-			outlineStyle: 'solid',
-			outlineWidth: '2px',
 		},
 	},
 	// Above the stretched target, for its tooltips and buttons.
@@ -89,7 +84,7 @@ export function ReviewQueueItem({
 				aria-label={`Select ${title}`}
 				onClick={onSelect}
 				type='button'
-				{...stylex.props(styles.title)}
+				{...stylex.props(styles.title, focusRing.stretched)}
 			>
 				<FadeText
 					tooltipAlign='start'

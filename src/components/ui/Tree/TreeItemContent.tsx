@@ -27,6 +27,8 @@ const styles = stylex.create({
 		// sidebar row inset.
 		minBlockSize: appSidebar.rowHeight,
 		paddingInlineStart: appSidebar.rowInset,
+		// Contains the label's focus ring.
+		position: 'relative',
 	},
 	selected: {
 		backgroundColor: {

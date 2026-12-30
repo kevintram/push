@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex'
 import { ChevronRight } from 'lucide-react'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { fontSizes, iconSizes, radii, spacing } from '~/styles/tokens.stylex'
 
 import { menuVars } from './menu.stylex'
@@ -23,7 +24,6 @@ const styles = stylex.create({
 		display: 'flex',
 
 		borderRadius: radii.s6,
-		outline: 'none',
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,
 			':is([data-highlighted], [data-popup-open])':
@@ -50,7 +50,10 @@ export function DropdownMenuSubTrigger({
 	...props
 }: DropdownMenuSubTriggerProps) {
 	return (
-		<Menu.SubmenuTrigger {...stylex.props(styles.trigger)} {...props}>
+		<Menu.SubmenuTrigger
+			{...stylex.props(styles.trigger, focusRing.inside)}
+			{...props}
+		>
 			{children}
 			<ChevronRight
 				aria-hidden

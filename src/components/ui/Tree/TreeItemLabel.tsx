@@ -3,7 +3,8 @@ import { useRender } from '@base-ui/react/use-render'
 import * as stylex from '@stylexjs/stylex'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { fontSizes, spacing } from '~/styles/tokens.stylex'
+import { focusRing } from '~/styles/focusRing'
+import { fontSizes, radii, spacing } from '~/styles/tokens.stylex'
 
 import { FadeText } from '../FadeText'
 import { useTreeItemContext } from './TreeItemContext'
@@ -32,16 +33,19 @@ const styles = stylex.create({
 		display: 'flex',
 		fontFamily: 'inherit',
 		fontSize: fontSizes.sm,
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '-2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 		paddingInlineEnd: spacing.s4,
 		paddingInlineStart: spacing.s0,
 		textAlign: 'start',
+
+		// The focus ring, around the whole row.
+		'::after': {
+			inset: 0,
+			content: '""',
+			pointerEvents: 'none',
+			position: 'absolute',
+
+			borderRadius: radii.s10,
+		},
 	},
 	selected: {
 		color: colorsSemantic.textInteractiveActive,
@@ -60,7 +64,12 @@ export function TreeItemLabel({
 		defaultTagName: 'button',
 		props: mergeProps<'button'>(
 			{ type: render ? undefined : 'button' },
-			stylex.props(styles.label, selected && styles.selected, xstyle),
+			stylex.props(
+				styles.label,
+				focusRing.stretched,
+				selected && styles.selected,
+				xstyle,
+			),
 			props,
 			// The label keeps its focus ring, so only the text fades.
 			{ children: <FadeText>{children}</FadeText> },
