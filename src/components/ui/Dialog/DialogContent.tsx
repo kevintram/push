@@ -5,6 +5,7 @@ import { X } from 'lucide-react'
 import { useId } from 'react'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { iconSizes, radii, spacing } from '~/styles/tokens.stylex'
 
 import { DialogOverlay } from './DialogOverlay'
@@ -84,13 +85,6 @@ const styles = stylex.create({
 		},
 		color: 'inherit',
 		cursor: 'pointer',
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 		transitionDuration: '120ms',
 		transitionProperty: 'background-color',
 	},
@@ -126,7 +120,10 @@ export function DialogContent({
 						{showCloseButton && (
 							<DialogPrimitive.Close
 								aria-label='Close'
-								{...stylex.props(styles.close)}
+								{...stylex.props(
+									styles.close,
+									focusRing.inside,
+								)}
 							>
 								<X
 									aria-hidden='true'

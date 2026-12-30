@@ -175,7 +175,12 @@ export function CollectionTreeItem({
 				isDropTarget && styles.containerIsDropTarget,
 			]}
 		>
-			<TreeItemContent ref={rowRef}>
+			<TreeItemContent
+				ref={rowRef}
+				// dnd-kit makes a handle a tab stop unless it has a tabindex. The
+				// row only drags with a pointer, so Tab should skip it.
+				tabIndex={-1}
+			>
 				<TreeItemCollapsibleTrigger
 					aria-label={`Toggle ${collectionTitle}`}
 				/>

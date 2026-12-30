@@ -5,6 +5,7 @@ import { ChevronDown } from 'lucide-react'
 import { Fragment } from 'react'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import {
 	fontSizes,
 	fontWeights,
@@ -62,13 +63,6 @@ const styles = stylex.create({
 			default: 'pointer',
 			':disabled': 'not-allowed',
 		},
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 		transitionDuration: {
 			default: '125ms',
 			'@media (prefers-reduced-motion: reduce)': '1ms',
@@ -192,7 +186,10 @@ export function RatingButtons({
 				onSetRating={onSetRating}
 				rating={rating}
 				trigger={
-					<button type='button' {...stylex.props(styles.pill)} />
+					<button
+						type='button'
+						{...stylex.props(styles.pill, focusRing.inside)}
+					/>
 				}
 			>
 				{rating ? (

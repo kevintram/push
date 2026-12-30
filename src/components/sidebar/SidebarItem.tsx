@@ -5,6 +5,7 @@ import { type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import {
 	appSidebar,
 	fontSizes,
@@ -45,14 +46,6 @@ const styles = stylex.create({
 		cursor: 'pointer',
 		fontFamily: 'inherit',
 		fontSize: fontSizes.sm,
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		// Inset to match the collection tree's rows, which share the sidebar.
-		outlineOffset: '-2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 		transitionDuration: {
 			default: '125ms, 125ms, 125ms, 389ms',
 			'@media (prefers-reduced-motion: reduce)': '1ms',
@@ -82,14 +75,12 @@ const styles = stylex.create({
 			':active': 'scale(0.97)',
 		},
 	},
-	// Round with an outset ring. Relative so badges can sit on the icon's
-	// corner.
+	// Relative so badges can sit on the icon's corner.
 	iconOnly: {
 		borderRadius: radii.full,
 		paddingInline: spacing.s0,
 		aspectRatio: '1 / 1',
 		justifyContent: 'center',
-		outlineOffset: '2px',
 		position: 'relative',
 	},
 	disabled: {
@@ -167,6 +158,7 @@ export function SidebarItem({
 			},
 			stylex.props(
 				styles.item,
+				focusRing.inside,
 				!render && styles.pressable,
 				iconOnly && styles.iconOnly,
 				variant === 'secondary' && styles.secondary,

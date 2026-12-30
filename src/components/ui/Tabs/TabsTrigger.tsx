@@ -2,6 +2,7 @@ import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
 import * as stylex from '@stylexjs/stylex'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import {
 	fontSizes,
 	fontWeights,
@@ -47,13 +48,6 @@ const styles = stylex.create({
 		fontWeight: fontWeights.medium,
 		justifyContent: 'center',
 		lineHeight: lineHeights.single,
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 		transitionDuration: '150ms',
 		transitionProperty: 'background-color, border-color, color, box-shadow',
 		transitionTimingFunction: 'ease-in-out',
@@ -105,7 +99,11 @@ export function TabsTrigger(props: TabsTriggerProps) {
 
 	return (
 		<TabsPrimitive.Tab
-			{...stylex.props(styles.base, variantStyles[variant])}
+			{...stylex.props(
+				styles.base,
+				focusRing.inside,
+				variantStyles[variant],
+			)}
 			{...props}
 		/>
 	)

@@ -3,6 +3,7 @@ import { useRender } from '@base-ui/react/use-render'
 import * as stylex from '@stylexjs/stylex'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import {
 	fontSizes,
 	fontWeights,
@@ -32,14 +33,6 @@ const styles = stylex.create({
 		inlineSize: 'fit-content',
 		lineHeight: lineHeights.single,
 		whiteSpace: 'nowrap',
-
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 	},
 	interactive: {
 		cursor: 'pointer',
@@ -172,6 +165,7 @@ export function Badge({
 		props: mergeProps<'span'>(
 			stylex.props(
 				styles.base,
+				focusRing.inside,
 				variants[variant],
 				interactive && styles.interactive,
 				interactive && interactiveVariants[variant],

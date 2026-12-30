@@ -7,6 +7,7 @@ import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ariaKeyShortcuts } from '~/modules/shortcuts/ariaKeyShortcuts'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { breakpoints, iconSizes, spacing } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
@@ -95,7 +96,13 @@ export function RepStepButtons({
 					shape='round'
 					size='large'
 					variant='outline'
-					xstyle={[styles.button, !onStep && styles.buttonDisabled]}
+					xstyle={[
+						styles.button,
+						// These are solid, not see-through like other outline
+						// buttons, and a gap would show the dimmed page.
+						focusRing.inside,
+						!onStep && styles.buttonDisabled,
+					]}
 				>
 					<Icon aria-hidden='true' size={iconSizes.sm} />
 					<ShortcutKeys aria-hidden hotkey={hotkey} />

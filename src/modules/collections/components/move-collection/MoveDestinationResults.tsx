@@ -4,6 +4,7 @@ import * as stylex from '@stylexjs/stylex'
 import { SearchResultContent } from '~/modules/search/components/SearchResultContent'
 import type { CollectionSearchResultItem } from '~/modules/search/utils/searchResults'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { fontSizes, radii, spacing } from '~/styles/tokens.stylex'
 
 const styles = stylex.create({
@@ -32,13 +33,6 @@ const styles = stylex.create({
 		color: colorsSemantic.textPrimary,
 		cursor: 'pointer',
 		fontFamily: 'inherit',
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '-2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 		textAlign: 'start',
 	},
 	resultSelected: {
@@ -104,6 +98,7 @@ export function MoveDestinationResults({
 							onClick={() => onSelect(result.id)}
 							{...stylex.props(
 								styles.result,
+								focusRing.inside,
 								isSelected && styles.resultSelected,
 							)}
 						>

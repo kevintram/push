@@ -3,17 +3,22 @@ import { DayButton } from 'react-day-picker'
 
 import { blue } from '~/styles/colors/colorsPrimitive.stylex'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { fontSizes, radii, spacing } from '~/styles/tokens.stylex'
 
 const DARK = '@media (prefers-color-scheme: dark)'
 
 const styles = stylex.create({
 	button: {
-		padding: spacing.s0,
-		borderColor: colorsSemantic.surfaceTransparent,
+		// Insets a focused day's fill past its ring and a 2px gap.
+		padding: spacing.s4,
 		borderRadius: radii.full,
-		borderStyle: 'solid',
-		borderWidth: '1px',
+		borderWidth: 0,
+		backgroundClip: {
+			default: 'border-box',
+			':is([data-selected-single="true"], [data-today="true"]):focus-visible':
+				'content-box',
+		},
 		backgroundColor: {
 			[DARK]: {
 				default: null,
@@ -38,13 +43,6 @@ const styles = stylex.create({
 		cursor: 'pointer',
 		fontSize: fontSizes.sm,
 		inlineSize: '32px',
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '1px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 	},
 })
 
@@ -60,7 +58,7 @@ export function CalendarDayButton({
 			data-today={modifiers.today || undefined}
 			modifiers={modifiers}
 			{...props}
-			{...stylex.props(styles.button)}
+			{...stylex.props(styles.button, focusRing.inside)}
 		/>
 	)
 }

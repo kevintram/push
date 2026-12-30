@@ -41,7 +41,7 @@ export function RepRowMenu({ onDelete }: RepRowMenuProps) {
 						aria-label='Rep actions'
 						iconOnly
 						shape='round'
-						size='micro'
+						size='tiny'
 						variant='ghost'
 						xstyle={styles.trigger}
 					/>

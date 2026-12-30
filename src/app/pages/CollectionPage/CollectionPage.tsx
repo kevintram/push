@@ -25,7 +25,9 @@ import { MoveCollectionDialog } from '~/modules/collections/components/MoveColle
 import { SubcollectionsPanel } from '~/modules/collections/components/subcollections/SubcollectionsPanel'
 import { formatBreadcrumbLabel } from '~/modules/collections/utils/formatBreadcrumbLabel'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { scrollFade } from '~/styles/scrollFade'
+import { scrollFadeVars } from '~/styles/scrollFade.stylex'
 import {
 	buttonSizes,
 	fontSizes,
@@ -85,9 +87,11 @@ const styles = stylex.create({
 		flexShrink: 1,
 		justifyContent: 'center',
 		// Focus follows the selection and scrolls the focused item into view.
-		// This keeps it above the selection's action bar, which floats over
-		// the bottom of this area whenever something is selected.
+		// These keep it above the selection's action bar, which floats over the
+		// bottom of this area whenever something is selected, and below the top
+		// fade.
 		scrollPaddingBlockEnd: `calc(${buttonSizes.small} + ${spacing.s64})`,
+		scrollPaddingBlockStart: `calc(${scrollFadeVars.size} + ${spacing.s8})`,
 		minHeight: 0,
 		minWidth: 0,
 	},
@@ -118,14 +122,23 @@ const styles = stylex.create({
 		overflowWrap: 'break-word',
 		whiteSpace: 'pre-wrap',
 	},
+	// As wide as the title, so its focus ring leaves out the "⋯". Browsers that
+	// can't size a field to its text fill the row instead.
 	titleField: {
-		fieldSizing: 'fixed',
+		borderRadius: radii.s10,
 		borderWidth: 0,
 		overflow: 'hidden',
-		blockSize: '100%',
-		inlineSize: '100%',
+		blockSize: {
+			default: `calc(100% + ${spacing.s8})`,
+			'@supports (field-sizing: content)': 'auto',
+		},
+		inlineSize: {
+			default: `calc(100% + ${spacing.s16})`,
+			'@supports (field-sizing: content)': 'auto',
+		},
 		insetBlockStart: 0,
 		insetInlineStart: 0,
+		maxInlineSize: `calc(100% + ${spacing.s16})`,
 		position: 'absolute',
 	},
 	// Holds the "⋯" right after the last word and gives the row its height,
@@ -141,13 +154,13 @@ const styles = stylex.create({
 		alignItems: 'center',
 		blockSize: buttonSizes.small,
 		display: 'inline-flex',
-		marginInlineStart: spacing.s8,
+		marginInlineStart: spacing.s12,
 		pointerEvents: 'auto',
 		verticalAlign: 'top',
 	},
 	menuTrigger: {
 		padding: 0,
-		borderRadius: radii.s8,
+		borderRadius: radii.full,
 		borderWidth: 0,
 		alignItems: 'center',
 		backgroundColor: {
@@ -165,13 +178,6 @@ const styles = stylex.create({
 		display: 'flex',
 		inlineSize: buttonSizes.tiny,
 		justifyContent: 'center',
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 	},
 	description: {
 		color: colorsSemantic.textSecondary,
@@ -282,6 +288,7 @@ export function CollectionPage() {
 												aria-label='Collection actions'
 												{...stylex.props(
 													styles.menuTrigger,
+													focusRing.inside,
 												)}
 											>
 												<Ellipsis

@@ -12,6 +12,7 @@ import type { Card } from '~/modules/reps/types/rep.types'
 import { baseColors } from '~/styles/colors/colorsPrimitive.stylex'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { scrollFade } from '~/styles/scrollFade'
+import { scrollFadeVars } from '~/styles/scrollFade.stylex'
 import {
 	breakpoints,
 	fontSizes,
@@ -84,7 +85,11 @@ const styles = stylex.create({
 		flexBasis: 0,
 		flexGrow: 1,
 		minBlockSize: 0,
+		paddingBlockEnd: spacing.s6,
 		paddingBlockStart: spacing.s4,
+		// Keeps the focused row clear of the edge fades.
+		scrollPaddingBlockEnd: scrollFadeVars.size,
+		scrollPaddingBlockStart: scrollFadeVars.size,
 		overflowY: 'auto',
 	},
 	items: {

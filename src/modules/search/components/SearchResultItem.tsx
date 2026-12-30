@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { DialogClose } from '~/components/ui'
 import { cardLinkOptions } from '~/modules/reps/utils/cardLinkOptions'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { radii, spacing } from '~/styles/tokens.stylex'
 
 import type { SearchResultItem as SearchResultItemModel } from '../utils/searchResults'
@@ -28,13 +29,6 @@ const styles = stylex.create({
 			':hover': colorsSemantic.surfaceTransparentHover,
 		},
 		color: colorsSemantic.textPrimary,
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '-2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 	},
 })
 
@@ -57,7 +51,7 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
 							to='/collection/$collectionId'
 						/>
 					}
-					{...stylex.props(styles.link)}
+					{...stylex.props(styles.link, focusRing.inside)}
 				>
 					{content}
 				</DialogClose>
@@ -73,7 +67,7 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
 							role='link'
 						/>
 					}
-					{...stylex.props(styles.link)}
+					{...stylex.props(styles.link, focusRing.inside)}
 				>
 					{content}
 				</DialogClose>

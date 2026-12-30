@@ -39,15 +39,14 @@ const styles = stylex.create({
 		display: 'flex',
 		marginInlineStart: 'auto',
 	},
+	// The menu is slightly taller than the rest of the row, which keeps its
+	// height.
 	controls: {
+		marginBlock: `calc((${buttonSizes.micro} - ${buttonSizes.tiny}) / 2)`,
+
 		alignItems: 'center',
 		columnGap: spacing.s4,
 		display: 'flex',
-	},
-	// Smaller than the menu's usual trigger, so the row stays one line tall.
-	menuTrigger: {
-		blockSize: buttonSizes.micro,
-		inlineSize: buttonSizes.micro,
 	},
 })
 
@@ -106,11 +105,7 @@ export function CardMetadataRow({
 				/>
 				<div {...stylex.props(styles.controls)}>
 					<CardStatusToggles card={card} size='micro' />
-					<CardMenu
-						card={card}
-						hasHotkeys={hasHotkeys}
-						triggerXstyle={styles.menuTrigger}
-					/>
+					<CardMenu card={card} hasHotkeys={hasHotkeys} />
 				</div>
 			</div>
 			{end ? <div {...stylex.props(styles.end)}>{end}</div> : null}

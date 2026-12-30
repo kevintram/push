@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex'
 import { DayPicker } from 'react-day-picker'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { fontSizes, fontWeights, radii, spacing } from '~/styles/tokens.stylex'
 
 import { CalendarChevron } from './CalendarChevron'
@@ -47,13 +48,6 @@ const styles = stylex.create({
 		display: 'inline-flex',
 		inlineSize: '32px',
 		justifyContent: 'center',
-		outlineColor: {
-			default: colorsSemantic.surfaceTransparent,
-			':focus-visible': colorsSemantic.borderFocus,
-		},
-		outlineOffset: '2px',
-		outlineStyle: 'solid',
-		outlineWidth: '2px',
 	},
 	monthGrid: { borderCollapse: 'collapse' },
 	weekdays: { display: 'flex' },
@@ -92,8 +86,12 @@ export function Calendar({
 				month_caption: stylex.props(styles.monthCaption).className,
 				caption_label: stylex.props(styles.captionLabel).className,
 				nav: stylex.props(styles.nav).className,
-				button_previous: stylex.props(styles.navButton).className,
-				button_next: stylex.props(styles.navButton).className,
+				button_previous: stylex.props(
+					styles.navButton,
+					focusRing.inside,
+				).className,
+				button_next: stylex.props(styles.navButton, focusRing.inside)
+					.className,
 				month_grid: stylex.props(styles.monthGrid).className,
 				weekdays: stylex.props(styles.weekdays).className,
 				weekday: stylex.props(styles.weekday).className,

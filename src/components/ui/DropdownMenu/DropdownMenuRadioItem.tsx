@@ -2,6 +2,7 @@ import { Menu } from '@base-ui/react/menu'
 import * as stylex from '@stylexjs/stylex'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
+import { focusRing } from '~/styles/focusRing'
 import { fontSizes, fontWeights, radii, spacing } from '~/styles/tokens.stylex'
 
 import { DropdownMenuItemTrailing } from './DropdownMenuItemTrailing'
@@ -16,7 +17,6 @@ const styles = stylex.create({
 		position: 'relative',
 
 		borderRadius: radii.s10,
-		outline: 'none',
 		backgroundColor: {
 			default: colorsSemantic.surfaceTransparent,
 			// The picked item is a raised chip, which stands in for a radio dot.
@@ -80,7 +80,11 @@ export function DropdownMenuRadioItem({
 	return (
 		<Menu.RadioItem
 			disabled={disabled}
-			{...stylex.props(styles.item, disabled && styles.disabled)}
+			{...stylex.props(
+				styles.item,
+				focusRing.inside,
+				disabled && styles.disabled,
+			)}
 			{...props}
 		>
 			<div {...stylex.props(styles.innerContainer)}>

@@ -73,6 +73,17 @@ const styles = stylex.create({
 				':has([data-popup-open])': colorsSemantic.surfaceTertiary,
 				':hover': colorsSemantic.surfaceTertiary,
 			},
+
+			// `focusRing.inside`, drawn here so it keeps the highlight's
+			// corners when cards join.
+			outlineColor: {
+				default: colorsSemantic.surfaceTransparent,
+				':has([data-card-id]:focus-visible)':
+					colorsSemantic.borderFocus,
+			},
+			outlineOffset: '-2px',
+			outlineStyle: 'solid',
+			outlineWidth: '2px',
 		},
 	},
 	// Adjacent active cards join into one block, squaring the corners where
@@ -151,25 +162,6 @@ const styles = stylex.create({
 		textAlign: 'start',
 		userSelect: 'inherit',
 		whiteSpace: 'inherit',
-
-		// The focus ring, around the whole card.
-		'::after': {
-			insetBlock: 0,
-			insetInline: `calc(${layout.rowBleed} * -1)`,
-			content: '""',
-			pointerEvents: 'none',
-			position: 'absolute',
-
-			borderRadius: radii.s12,
-
-			outlineColor: {
-				default: colorsSemantic.surfaceTransparent,
-				':focus-visible': colorsSemantic.borderFocus,
-			},
-			outlineOffset: '-2px',
-			outlineStyle: 'solid',
-			outlineWidth: '2px',
-		},
 	},
 	answer: { color: colorsSemantic.textSecondary },
 	// Lines the fields' text up with the text they replace.

@@ -150,8 +150,7 @@ const styles = stylex.create({
 			[breakpoints.tablet]: 'inline-flex',
 		},
 	},
-	// Unclipped, so the ratings' focus rings show; the editor below scrolls
-	// on its own.
+	// The editor below scrolls on its own.
 	body: {
 		gap: spacing.s12,
 		display: 'flex',
@@ -174,10 +173,11 @@ const styles = stylex.create({
 	// its own. Sized by its content so the compact dialog fits it, it shrinks and
 	// scrolls once out of room.
 	editor: {
-		// Room for a focused field's ring, which this scroll area would
-		// otherwise clip: its 2px offset plus its 2px width.
-		margin: `calc(${spacing.s4} * -1)`,
-		padding: spacing.s4,
+		// Room for the field's bleed, which this scroll area would clip.
+		marginBlock: `calc(${spacing.s4} * -1)`,
+		marginInline: `calc(${spacing.s8} * -1)`,
+		paddingBlock: spacing.s4,
+		paddingInline: spacing.s8,
 
 		display: 'flex',
 		flexBasis: 'auto',
@@ -196,7 +196,7 @@ const styles = stylex.create({
 		fontSize: fontSizes.md,
 		fontWeight: fontWeights.regular,
 		lineHeight: lineHeights.body,
-		minBlockSize: '96px',
+		minBlockSize: '104px',
 		overflowWrap: 'anywhere',
 	},
 	footer: {
@@ -368,7 +368,7 @@ export function RepDialogContent({
 									aria-label='Rep actions'
 									iconOnly
 									shape='round'
-									size='micro'
+									size='tiny'
 									variant='ghost'
 								/>
 							}
