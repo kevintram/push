@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 
 import { Textarea } from '~/components/ui'
 
-import { useCardField } from '../hooks/useCardField'
+import { type EditableCardField, useCardField } from '../hooks/useCardField'
 import type { Card } from '../types/rep.types'
 import { takePromptFocus } from '../utils/newCardFocus'
 
@@ -12,17 +12,10 @@ const styles = stylex.create({
 	hidden: { visibility: 'hidden' },
 })
 
-/** Where to put the cursor in a card's text. */
-export type CardCursor = {
-	field: 'prompt' | 'answer'
-	/** How far into the text, or null for its end. */
-	offset: number | null
-}
-
 type CardFieldsProps = {
 	card: Card
-	/** Focuses a field as the fields mount. */
-	initialCursor?: CardCursor
+	/** Focuses this field as the fields mount, at the end of its text. */
+	initialField?: EditableCardField
 	/** See `Textarea`. */
 	stopEditingOnEscape?: boolean
 	isAnswerShown?: boolean
@@ -40,7 +33,7 @@ type CardFieldsProps = {
  */
 export function CardFields({
 	card,
-	initialCursor,
+	initialField,
 	stopEditingOnEscape,
 	isAnswerShown = true,
 	promptXstyle,
@@ -50,19 +43,18 @@ export function CardFields({
 	const cardId = card._id
 	const promptRef = useRef<HTMLTextAreaElement>(null)
 	const answerRef = useRef<HTMLTextAreaElement>(null)
-	const initialCursorRef = useRef(initialCursor)
+	const initialFieldRef = useRef(initialField)
 
 	useEffect(() => {
-		const cursor = initialCursorRef.current
-		if (!cursor) return
+		if (!initialFieldRef.current) return
 
-		const field = (cursor.field === 'prompt' ? promptRef : answerRef)
-			.current
+		const field = (
+			initialFieldRef.current === 'prompt' ? promptRef : answerRef
+		).current
 		if (!field) return
 
-		const offset = cursor.offset ?? field.value.length
 		field.focus()
-		field.setSelectionRange(offset, offset)
+		field.setSelectionRange(field.value.length, field.value.length)
 	}, [])
 
 	useEffect(() => {
