@@ -142,29 +142,26 @@ describe('ReviewQueueCard', () => {
 		expect(screen.getByRole('radio', { name: 'Good' })).toBeChecked()
 	})
 
-	it('writes in the guess again with C after Escape', async () => {
+	it('rates with a key after Escape, then writes in the guess again', async () => {
 		const user = userEvent.setup()
 		renderQueue()
 
 		await user.type(guess(), 'one{Escape}')
 		await user.keyboard('2')
-		await user.keyboard('c')
-		await user.keyboard(' two')
+		await user.type(guess(), ' two')
 
 		expect(guess()).toHaveValue('one two')
 		expect(screen.getByRole('radio', { name: 'Hard' })).toBeChecked()
 	})
 
-	it('rates with a key without focusing the form, and focuses the guess with C', async () => {
+	it('rates with a key without focusing the form, but not while writing a guess', async () => {
 		const user = userEvent.setup()
 		renderQueue()
 
 		await user.keyboard('2')
 		expect(screen.getByRole('radio', { name: 'Hard' })).toBeChecked()
 
-		await user.keyboard('c')
-		expect(guess()).toHaveFocus()
-		await user.keyboard('3')
+		await user.type(guess(), '3')
 		expect(guess()).toHaveValue('3')
 		expect(screen.getByRole('radio', { name: 'Hard' })).toBeChecked()
 	})

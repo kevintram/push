@@ -145,7 +145,6 @@ export function RepForm({
 			<Textarea
 				aria-label='Guess'
 				disabled={isPending}
-				editHotkey={appHotkeys.focusGuess}
 				onChange={event => setGuess(event.target.value)}
 				placeholder='Guess…'
 				rows={1}

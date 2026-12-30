@@ -1,5 +1,5 @@
 import * as stylex from '@stylexjs/stylex'
-import { type AppHotkey, useHotkey, useHotkeys } from '@tanstack/react-hotkeys'
+import { useHotkey } from '@tanstack/react-hotkeys'
 import { useCallback, useState } from 'react'
 
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
@@ -16,8 +16,6 @@ export interface TextareaProps extends Omit<
 	 * it off for a field that ends itself on Escape.
 	 */
 	stopEditingOnEscape?: boolean
-	/** A key that starts editing the field from anywhere on the page. */
-	editHotkey?: AppHotkey
 	/** Runs when the user is done with the field: on blur, or on Escape. */
 	onCommit?: () => void
 	// TODO: remove this maybe?
@@ -63,7 +61,6 @@ const styles = stylex.create({
 })
 
 export function Textarea({
-	editHotkey,
 	onBlur,
 	onCommit,
 	onPointerDown,
@@ -76,7 +73,7 @@ export function Textarea({
 	// State, not a ref, so the keys register once the field mounts.
 	const [field, setField] = useState<HTMLTextAreaElement | null>(null)
 	// Survives a blur, so focus returned from a dialog the field opened
-	// lands where it left off; only a click, Enter, or `editHotkey` edits again.
+	// lands where it left off; only a click or Enter edits again.
 	const [isStopped, setIsStopped] = useState(false)
 
 	const setRefs = useCallback(
@@ -102,20 +99,6 @@ export function Textarea({
 		enabled: isStopped,
 		target: field,
 	})
-	useHotkeys(
-		editHotkey
-			? [
-					{
-						hotkey: editHotkey,
-						callback: () => {
-							setIsStopped(false)
-							field?.focus()
-						},
-					},
-				]
-			: [],
-		{ enabled: !props.disabled },
-	)
 
 	return (
 		<textarea
