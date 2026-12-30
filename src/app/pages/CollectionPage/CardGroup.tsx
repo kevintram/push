@@ -2,10 +2,10 @@ import type { Id } from '@convex/_generated/dataModel'
 import * as stylex from '@stylexjs/stylex'
 import type { ReactNode } from 'react'
 
-import type { CardCursor } from '~/modules/reps/components/CardFields'
 import { CollectionCard } from '~/modules/reps/components/CollectionCard'
 // StyleX's dev server only resolves shared constants through the `~` alias.
 import { tableMarker } from '~/modules/reps/components/table.stylex'
+import type { EditableCardField } from '~/modules/reps/hooks/useCardField'
 import type { Card } from '~/modules/reps/types/rep.types'
 import { deriveCardSrsState } from '~/modules/reps/utils/cardSrs'
 import type { DateString } from '~/types/date'
@@ -24,8 +24,8 @@ const styles = stylex.create({
 	},
 })
 
-/** The card whose text is being edited, and where its cursor starts. */
-export type EditingCard = { id: Id<'cards'>; cursor: CardCursor }
+/** The card whose text is being edited, and the field it starts in. */
+export type EditingCard = { id: Id<'cards'>; field: EditableCardField }
 
 type CardGroupProps = {
 	cards: ReadonlyArray<Card>
@@ -77,10 +77,10 @@ export function CardGroup({
 						}
 						editingFrom={
 							editingCard?.id === card._id
-								? editingCard.cursor
+								? editingCard.field
 								: null
 						}
-						onEdit={cursor => onEditCard({ id: card._id, cursor })}
+						onEdit={field => onEditCard({ id: card._id, field })}
 						onEditEnd={onEditCardEnd}
 					/>
 				))}

@@ -124,36 +124,9 @@ describe('CollectionCard', () => {
 		expect(onEdit).not.toHaveBeenCalled()
 
 		await user.dblClick(screen.getByText('DNA replicates'))
-		expect(onEdit).toHaveBeenLastCalledWith(
-			expect.objectContaining({ field: 'answer' }),
-		)
+		expect(onEdit).toHaveBeenLastCalledWith('answer')
 		await user.dblClick(screen.getByText('What happens in S phase?'))
-		expect(onEdit).toHaveBeenLastCalledWith(
-			expect.objectContaining({ field: 'prompt' }),
-		)
-	})
-
-	it('edits with the cursor where the double click was', async () => {
-		const user = userEvent.setup()
-		const { onEdit } = renderCard()
-		const answer = screen.getByText('DNA replicates')
-		document.caretPositionFromPoint = () =>
-			({
-				offsetNode: answer.firstChild,
-				offset: 4,
-			}) as unknown as CaretPosition
-
-		await user.dblClick(answer)
-		expect(onEdit).toHaveBeenLastCalledWith({ field: 'answer', offset: 4 })
-
-		// Text of another card, say, is no place for this card's cursor.
-		await user.dblClick(screen.getByText('What happens in S phase?'))
-		expect(onEdit).toHaveBeenLastCalledWith({
-			field: 'prompt',
-			offset: null,
-		})
-
-		Reflect.deleteProperty(document, 'caretPositionFromPoint')
+		expect(onEdit).toHaveBeenLastCalledWith('prompt')
 	})
 
 	it.each(['Shift', 'Meta', 'Control'])(

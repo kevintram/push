@@ -184,10 +184,7 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 		if (!item || rest.length > 0) return
 
 		if (item.kind === 'card') {
-			editCard({
-				id: item.id,
-				cursor: { field: 'prompt', offset: null },
-			})
+			editCard({ id: item.id, field: 'prompt' })
 		} else {
 			setRenamingSectionId(item.id)
 		}
