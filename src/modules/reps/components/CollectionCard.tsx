@@ -102,19 +102,15 @@ const styles = stylex.create({
 			},
 		},
 	},
-	// Outlined rather than filled, which would read as selected.
+	// Unfilled, even on hover: a fill reads as selected.
 	editing: {
 		userSelect: 'auto',
 		'::before': {
-			borderColor: colorsSemantic.borderPrimary,
-			borderStyle: 'solid',
-			borderWidth: '1px',
 			backgroundColor: {
 				default: colorsSemantic.surfacePrimary,
 				':has([data-popup-open])': colorsSemantic.surfacePrimary,
 				':hover': colorsSemantic.surfacePrimary,
 			},
-			boxShadow: `0 1px 3px ${colorsSemantic.shadowSubtle}`,
 		},
 	},
 	sides: {
