@@ -1,4 +1,5 @@
 import type { Doc } from '@convex/_generated/dataModel'
+import type { ParsedLocation } from '@tanstack/react-router'
 import { DateTime } from 'luxon'
 
 declare module '@tanstack/react-router' {
@@ -20,4 +21,15 @@ export function cardLinkOptions({
 		// already open goes back to the card.
 		state: () => ({ followedAt: DateTime.now().toMillis() }),
 	} as const
+}
+
+/**
+ * Whether an address was made by `cardLinkOptions`: a collection, and the card
+ * to go to in it.
+ */
+export function isCardLink({
+	pathname,
+	search,
+}: Pick<ParsedLocation, 'pathname' | 'search'>) {
+	return pathname.startsWith('/collection/') && 'card' in search
 }

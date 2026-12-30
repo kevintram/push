@@ -1,19 +1,17 @@
 import type { Id } from '@convex/_generated/dataModel'
-import { useParams, useRouterState, useSearch } from '@tanstack/react-router'
+import { useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
-
-const from = '/collection/$collectionId'
 
 /**
  * Runs `onSelect` with the card the page's address links to, then focuses it
  * and scrolls to it, each time a link to it is followed.
  */
 export function useLinkedCard(onSelect: (cardId: Id<'cards'>) => void) {
-	const { collectionId } = useParams({ from })
-	const { card: cardId } = useSearch({ from })
-	// Changes once a followed link has settled, which is after the router
-	// restores the page's scroll position and would undo an earlier scroll.
+	// Read once a followed link has settled, so each visit runs this once.
 	// Reloading the page's data leaves it alone.
+	const cardId = useRouterState({
+		select: state => state.resolvedLocation?.search.card,
+	})
 	const visit = useRouterState({
 		select: state => state.resolvedLocation?.state.__TSR_key,
 	})
@@ -35,5 +33,5 @@ export function useLinkedCard(onSelect: (cardId: Id<'cards'>) => void) {
 		// to its trigger.
 		card?.focus({ preventScroll: true })
 		card?.scrollIntoView({ block: 'center' })
-	}, [cardId, collectionId, visit])
+	}, [cardId, visit])
 }
