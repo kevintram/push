@@ -28,8 +28,11 @@ const styles = stylex.create({
 type CollectionPathBreadcrumbsProps = {
 	/** Root-first collections. */
 	collections: Array<Collection>
-	/** Breadcrumb items after the collections, such as the current page. */
-	children: ReactNode
+	/**
+	 * Breadcrumb items after the collections, such as the current page. Without
+	 * any, the trail ends at the last collection.
+	 */
+	children?: ReactNode
 	/** Called when any collection link, visible or hidden, is clicked. */
 	onNavigate?: () => void
 }
@@ -41,6 +44,7 @@ export function CollectionPathBreadcrumbs({
 }: CollectionPathBreadcrumbsProps) {
 	const { head, hidden, tail } = collapseCollectionPath(collections)
 
+	const lastCollection = collections.at(-1)
 	const renderCollection = (collection: Collection) => (
 		<Fragment key={collection._id}>
 			<BreadcrumbItem>
@@ -58,7 +62,9 @@ export function CollectionPathBreadcrumbs({
 					{formatBreadcrumbLabel(collection.title)}
 				</BreadcrumbLink>
 			</BreadcrumbItem>
-			<BreadcrumbSeparator />
+			{(children != null || collection !== lastCollection) && (
+				<BreadcrumbSeparator />
+			)}
 		</Fragment>
 	)
 

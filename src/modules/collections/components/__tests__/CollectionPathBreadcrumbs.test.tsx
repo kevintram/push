@@ -102,6 +102,16 @@ describe('CollectionPathBreadcrumbs', () => {
 		expect(trail()).toEqual(expected)
 	})
 
+	it('ends at the last collection when nothing follows it', () => {
+		render(
+			<CollectionPathBreadcrumbs
+				collections={[collection('one'), collection('two')]}
+			/>,
+		)
+
+		expect(trail()).toEqual(['one', '/', 'two'])
+	})
+
 	it('renders the complete trail at the four-item boundary', () => {
 		render(
 			<Trail

@@ -111,6 +111,10 @@ export const appHotkeys = defineAppHotkeys({
 		meta: { name: 'Older rep', group: 'Rep dialog' },
 	},
 
+	toggleAnswer: {
+		hotkey: 'R',
+		meta: { name: 'Show or hide answer', group: 'Review queue' },
+	},
 	nextCard: {
 		hotkey: 'J',
 		meta: { name: 'Next card', group: 'Review queue' },
