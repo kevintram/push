@@ -31,10 +31,35 @@ export function useCreateCard() {
 	})
 }
 
+/** Edits a card, showing its new text before the server confirms it. */
 export function useUpdateCard() {
-	const mutationFn = useConvexMutation(api.cards.update)
+	const mutationFn = useConvexMutation(api.cards.update).withOptimisticUpdate(
+		(localStore, { cardId, prompt, answer }) => {
+			for (const { args, value: cards } of localStore.getAllQueries(
+				api.cards.listByCollection,
+			)) {
+				if (!cards?.some(card => card._id === cardId)) continue
+
+				localStore.setQuery(
+					api.cards.listByCollection,
+					args,
+					cards.map(card =>
+						card._id === cardId
+							? {
+									...card,
+									prompt: prompt ?? card.prompt,
+									answer: answer ?? card.answer,
+								}
+							: card,
+					),
+				)
+			}
+		},
+	)
 	return useMutation({
 		mutationFn,
+		// Shows the new text offline too; Convex sends it once back online.
+		networkMode: 'always',
 		onError: error => toastError('Failed to update card', error),
 	})
 }

@@ -1,30 +1,12 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { TooltipProvider } from '~/components/ui'
 
 import type { Card, CardSrsState } from '../../types/rep.types'
 import { CollectionCard } from '../CollectionCard'
-
-const navigate = vi.fn()
-
-vi.mock('@tanstack/react-router', () => ({
-	Link: ({
-		children,
-		params,
-		...props
-	}: ComponentProps<'a'> & {
-		params?: { cardId: string }
-		to?: string
-	}) => (
-		<a href={`/cards/${params?.cardId}`} {...props}>
-			{children}
-		</a>
-	),
-	useNavigate: () => navigate,
-}))
 
 vi.mock('../CardMenu', () => ({
 	CardMenu: () => <button type='button'>Card actions</button>,
@@ -67,6 +49,7 @@ function renderCard(
 	props: Partial<ComponentProps<typeof CollectionCard>> = {},
 ) {
 	const onSelect = vi.fn()
+	const onEdit = vi.fn()
 	render(
 		<TooltipProvider delay={0}>
 			<ul>
@@ -75,13 +58,16 @@ function renderCard(
 					srs={reviewed}
 					today='2026-08-09'
 					active={false}
+					editingFrom={null}
 					onSelect={onSelect}
+					onEdit={onEdit}
+					onEditEnd={vi.fn()}
 					{...props}
 				/>
 			</ul>
 		</TooltipProvider>,
 	)
-	return { onSelect, row: screen.getByRole('listitem') }
+	return { onSelect, onEdit, row: screen.getByRole('listitem') }
 }
 
 function expectMetadata(row: HTMLElement) {
@@ -96,16 +82,12 @@ function expectMetadata(row: HTMLElement) {
 }
 
 describe('CollectionCard', () => {
-	beforeEach(() => {
-		navigate.mockClear()
-	})
-
 	it('shows the prompt, answer, and metadata', () => {
 		const { row } = renderCard()
 
 		expect(
-			screen.getByRole('link', { name: 'What happens in S phase?' }),
-		).toHaveAttribute('href', '/cards/card-1')
+			screen.getByRole('button', { name: 'What happens in S phase?' }),
+		).toBeVisible()
 		expect(screen.getByText('DNA replicates')).toBeVisible()
 		expectMetadata(row)
 	})
@@ -129,19 +111,61 @@ describe('CollectionCard', () => {
 		expect(within(row).queryByText('Tomorrow')).not.toBeInTheDocument()
 	})
 
-	it('selects on a click and opens on a double click, metadata included', async () => {
+	it('selects on a click anywhere, and edits the side that is double-clicked', async () => {
 		const user = userEvent.setup()
-		const { onSelect } = renderCard()
+		const { onSelect, onEdit } = renderCard()
 
-		await user.click(screen.getByRole('link'))
+		await user.click(screen.getByText('What happens in S phase?'))
+		await user.click(screen.getByText('DNA replicates'))
 		await user.click(screen.getByText('Tomorrow'))
-		expect(onSelect).toHaveBeenCalledTimes(2)
-		expect(navigate).not.toHaveBeenCalled()
+		expect(onSelect).toHaveBeenCalledTimes(3)
 
 		await user.dblClick(screen.getByText('Tomorrow'))
-		expect(navigate).toHaveBeenCalledWith({
-			to: '/cards/$cardId',
-			params: { cardId: 'card-1' },
-		})
+		expect(onEdit).not.toHaveBeenCalled()
+
+		await user.dblClick(screen.getByText('DNA replicates'))
+		expect(onEdit).toHaveBeenLastCalledWith(
+			expect.objectContaining({ field: 'answer' }),
+		)
+		await user.dblClick(screen.getByText('What happens in S phase?'))
+		expect(onEdit).toHaveBeenLastCalledWith(
+			expect.objectContaining({ field: 'prompt' }),
+		)
 	})
+
+	it('edits with the cursor where the double click was', async () => {
+		const user = userEvent.setup()
+		const { onEdit } = renderCard()
+		const answer = screen.getByText('DNA replicates')
+		document.caretPositionFromPoint = () =>
+			({
+				offsetNode: answer.firstChild,
+				offset: 4,
+			}) as unknown as CaretPosition
+
+		await user.dblClick(answer)
+		expect(onEdit).toHaveBeenLastCalledWith({ field: 'answer', offset: 4 })
+
+		// Text of another card, say, is no place for this card's cursor.
+		await user.dblClick(screen.getByText('What happens in S phase?'))
+		expect(onEdit).toHaveBeenLastCalledWith({
+			field: 'prompt',
+			offset: null,
+		})
+
+		Reflect.deleteProperty(document, 'caretPositionFromPoint')
+	})
+
+	it.each(['Shift', 'Meta', 'Control'])(
+		'leaves a double click with %s to the selection',
+		async key => {
+			const user = userEvent.setup()
+			const { onEdit } = renderCard()
+
+			await user.keyboard(`{${key}>}`)
+			await user.dblClick(screen.getByText('DNA replicates'))
+			await user.keyboard(`{/${key}}`)
+			expect(onEdit).not.toHaveBeenCalled()
+		},
+	)
 })

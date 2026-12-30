@@ -21,7 +21,8 @@ vi.mock('@convex-dev/react-query', () => ({
 		queryKey: ['convex', args],
 		queryFn: () => null,
 	}),
-	useConvexMutation: () => mutate,
+	useConvexMutation: () =>
+		Object.assign(mutate, { withOptimisticUpdate: () => mutate }),
 }))
 vi.mock('@tanstack/react-router', () => ({
 	Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,

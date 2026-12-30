@@ -12,8 +12,19 @@ const styles = stylex.create({
 	hidden: { visibility: 'hidden' },
 })
 
+/** Where to put the cursor in a card's text. */
+export type CardCursor = {
+	field: 'prompt' | 'answer'
+	/** How far into the text, or null for its end. */
+	offset: number | null
+}
+
 type CardFieldsProps = {
 	card: Card
+	/** Focuses a field as the fields mount. */
+	initialCursor?: CardCursor
+	/** See `Textarea`. */
+	stopEditingOnEscape?: boolean
 	isAnswerShown?: boolean
 	/** Styles for the prompt's field. */
 	promptXstyle?: stylex.StyleXStyles
@@ -29,6 +40,8 @@ type CardFieldsProps = {
  */
 export function CardFields({
 	card,
+	initialCursor,
+	stopEditingOnEscape,
 	isAnswerShown = true,
 	promptXstyle,
 	answerXstyle,
@@ -36,6 +49,21 @@ export function CardFields({
 }: CardFieldsProps) {
 	const cardId = card._id
 	const promptRef = useRef<HTMLTextAreaElement>(null)
+	const answerRef = useRef<HTMLTextAreaElement>(null)
+	const initialCursorRef = useRef(initialCursor)
+
+	useEffect(() => {
+		const cursor = initialCursorRef.current
+		if (!cursor) return
+
+		const field = (cursor.field === 'prompt' ? promptRef : answerRef)
+			.current
+		if (!field) return
+
+		const offset = cursor.offset ?? field.value.length
+		field.focus()
+		field.setSelectionRange(offset, offset)
+	}, [])
 
 	useEffect(() => {
 		if (takePromptFocus(cardId)) promptRef.current?.focus()
@@ -58,6 +86,7 @@ export function CardFields({
 				aria-label='Card prompt'
 				placeholder='Prompt'
 				ref={promptRef}
+				stopEditingOnEscape={stopEditingOnEscape}
 				onCommit={prompt.flush}
 				onChange={prompt.onChange}
 				value={prompt.value}
@@ -74,6 +103,8 @@ export function CardFields({
 				<Textarea
 					aria-label='Card answer'
 					placeholder='Answer'
+					ref={answerRef}
+					stopEditingOnEscape={stopEditingOnEscape}
 					onCommit={answer.flush}
 					onChange={answer.onChange}
 					value={answer.value}

@@ -672,7 +672,7 @@ describe('v2 app setup', () => {
 			sections: [section, emptySection],
 		})
 
-		await screen.findByRole('link', { name: card.prompt })
+		await screen.findByRole('button', { name: card.prompt })
 		const outline = [
 			...document.querySelectorAll('[data-card-id], [data-section-id]'),
 		].map(item => item.textContent)
@@ -723,30 +723,80 @@ describe('v2 app setup', () => {
 			vi.restoreAllMocks()
 		})
 
-		it('selects a card on click and opens it on double click', async () => {
+		it('edits a card in place on double click, saving and staying selected on Escape', async () => {
 			const user = userEvent.setup()
-			const { router } = renderCollection()
-			const link = await screen.findByRole('link', {
+			const { router, mutation } = renderCollection()
+			const prompt = await screen.findByRole('button', {
 				name: firstCard.prompt,
 			})
 
-			await user.click(link)
+			await user.click(prompt)
+			expect(prompt).toHaveFocus()
+			expect(
+				screen.queryByRole('textbox', { name: 'Card prompt' }),
+			).not.toBeInTheDocument()
+
+			await user.dblClick(
+				screen.getAllByText(firstCard.answer)[0] as HTMLElement,
+			)
+			const answer = screen.getByRole('textbox', { name: 'Card answer' })
+			expect(answer).toHaveFocus()
+			expect(answer).toHaveProperty(
+				'selectionStart',
+				firstCard.answer.length,
+			)
+			// The keys belong to the text now.
+			expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
+
+			await user.type(answer, ' Really.')
+			// Dragging over the text can end anywhere on the page.
+			fireEvent.click(document.body)
+			await user.keyboard('{Escape}')
+			expect(mutation).toHaveBeenCalledWith(
+				expect.anything(),
+				{ cardId, answer: `${firstCard.answer} Really.` },
+				expect.anything(),
+			)
+			expect(
+				screen.getByRole('button', { name: firstCard.prompt }),
+			).toHaveFocus()
+			expect(screen.getByRole('toolbar')).toHaveTextContent('1 card')
 			expect(router.state.location.pathname).toBe(
 				`/collection/${collectionId}`,
 			)
-			expect(link).toHaveFocus()
+		})
 
-			await user.dblClick(link)
-			await waitFor(() =>
-				expect(router.state.location.pathname).toBe(`/cards/${cardId}`),
+		it('keeps editing from prompt to answer, and stops once focus leaves both', async () => {
+			const user = userEvent.setup()
+			renderCollection()
+			await user.dblClick(
+				await screen.findByRole('button', { name: firstCard.prompt }),
 			)
+			expect(
+				screen.getByRole('textbox', { name: 'Card prompt' }),
+			).toHaveFocus()
+
+			await user.tab()
+			expect(
+				screen.getByRole('textbox', { name: 'Card answer' }),
+			).toHaveFocus()
+
+			await user.click(
+				screen.getByRole('button', { name: secondCard.prompt }),
+			)
+			expect(
+				screen.queryByRole('textbox', { name: 'Card answer' }),
+			).not.toBeInTheDocument()
+			expect(
+				screen.getByRole('button', { name: secondCard.prompt }),
+			).toHaveFocus()
 		})
 
 		it('moves the selected card with Mod+arrows, across into a section', async () => {
 			const user = userEvent.setup()
 			const { mutation } = renderCollection()
 			await user.click(
-				await screen.findByRole('link', {
+				await screen.findByRole('button', {
 					name: firstCard.prompt,
 				}),
 			)
@@ -762,7 +812,7 @@ describe('v2 app setup', () => {
 			// and from there down crosses into the section below.
 			await user.keyboard('{ArrowDown}')
 			expect(
-				screen.getByRole('link', { name: secondCard.prompt }),
+				screen.getByRole('button', { name: secondCard.prompt }),
 			).toHaveFocus()
 			await user.keyboard('{Control>}{ArrowDown}{/Control}')
 			expect(mutation).toHaveBeenLastCalledWith(
@@ -779,10 +829,10 @@ describe('v2 app setup', () => {
 		it('selects several items with Shift and Mod, and moves cards as one run', async () => {
 			const user = userEvent.setup()
 			const { mutation } = renderCollection()
-			const first = await screen.findByRole('link', {
+			const first = await screen.findByRole('button', {
 				name: firstCard.prompt,
 			})
-			const second = screen.getByRole('link', {
+			const second = screen.getByRole('button', {
 				name: secondCard.prompt,
 			})
 
@@ -848,7 +898,7 @@ describe('v2 app setup', () => {
 		it('starts a selection with the arrows: down at the first item, up at the last', async () => {
 			const user = userEvent.setup()
 			renderCollection()
-			const first = await screen.findByRole('link', {
+			const first = await screen.findByRole('button', {
 				name: firstCard.prompt,
 			})
 
@@ -877,7 +927,7 @@ describe('v2 app setup', () => {
 		it('selects everything with Mod+A, but leaves it to a field', async () => {
 			const user = userEvent.setup()
 			renderCollection()
-			const first = await screen.findByRole('link', {
+			const first = await screen.findByRole('button', {
 				name: firstCard.prompt,
 			})
 
@@ -896,11 +946,11 @@ describe('v2 app setup', () => {
 			expect(first).toHaveFocus()
 		})
 
-		it('opens the selected card with Enter, and clears the selection with Escape or an empty click', async () => {
+		it('edits the selected card with Enter, and clears the selection with Escape or an empty click', async () => {
 			const user = userEvent.setup()
-			const { router, mutation } = renderCollection()
+			const { mutation } = renderCollection()
 			await user.click(
-				await screen.findByRole('link', {
+				await screen.findByRole('button', {
 					name: secondCard.prompt,
 				}),
 			)
@@ -911,21 +961,20 @@ describe('v2 app setup', () => {
 
 			// So does a click on empty page space.
 			await user.click(
-				screen.getByRole('link', { name: secondCard.prompt }),
+				screen.getByRole('button', { name: secondCard.prompt }),
 			)
 			await user.click(screen.getByText('Subcollections'))
 			await user.keyboard('{Control>}{ArrowUp}{/Control}')
 			expect(mutation).not.toHaveBeenCalled()
 
 			await user.click(
-				screen.getByRole('link', { name: secondCard.prompt }),
+				screen.getByRole('button', { name: secondCard.prompt }),
 			)
 			await user.keyboard('{Enter}')
-			await waitFor(() =>
-				expect(router.state.location.pathname).toBe(
-					`/cards/${secondCard._id}`,
-				),
-			)
+			const prompt = screen.getByRole('textbox', { name: 'Card prompt' })
+			expect(prompt).toHaveFocus()
+			// The Enter that started editing isn't typed.
+			expect(prompt).toHaveValue(secondCard.prompt)
 		})
 
 		it('selects a section on click, moves it, and renames it on double click or Enter', async () => {
