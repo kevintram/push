@@ -24,7 +24,6 @@ import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { iconSizes, layout, spacing } from '~/styles/tokens.stylex'
 
 import { CardActions } from '../CardActions'
-import type { RepComposerDockProps } from '../repComposerContext'
 import { RepComposerProvider } from '../RepComposerProvider'
 import { CardBreadcrumbs } from './CardBreadcrumbs'
 import { CardDetailHotkeys } from './CardDetailHotkeys'
@@ -40,25 +39,12 @@ export type CardTab = 'overview' | 'reps'
 
 const DETAILS_SIDEBAR_STORAGE_KEY = 'cardDetailSidebarOpen'
 
-type CardDetailBaseProps = RepComposerDockProps & {
+type CardDetailProps = {
 	cardId: Id<'cards'>
 	activeTab: CardTab
-	showGoToCard?: boolean
-	/** Called when an internal breadcrumb link is about to navigate. */
-	onNavigate?: () => void
+	/** The tabs are links, so each has its own URL. */
+	tabLinks: Record<CardTab, ReactElement>
 }
-
-type CardDetailProps = CardDetailBaseProps &
-	(
-		| {
-				onTabChange: (tab: CardTab) => void
-				tabLinks?: never
-		  }
-		| {
-				onTabChange?: never
-				tabLinks: Record<CardTab, ReactElement>
-		  }
-	)
 
 const styles = stylex.create({
 	container: {
@@ -157,18 +143,7 @@ const styles = stylex.create({
 	},
 })
 
-export function CardDetail({
-	cardId,
-	activeTab,
-	onTabChange,
-	tabLinks,
-	showGoToCard = false,
-	onNavigate,
-	defaultDock,
-	onDockChange,
-	restoredDraft,
-	onRepUndone,
-}: CardDetailProps) {
+export function CardDetail({ cardId, activeTab, tabLinks }: CardDetailProps) {
 	const { data: card } = useSuspenseQuery(cardQueries.detail(cardId))
 	const today = useToday()
 	const srsState = deriveCardSrsState(card, today)
@@ -198,24 +173,8 @@ export function CardDetail({
 		setSidebarOpen(!sidebarOpen)
 	}
 
-	// The sidebar's reps panel hides on the Reps tab, so focus moves
-	// to the tab instead of falling to the page.
-	const showAllReps =
-		onTabChange &&
-		(() => {
-			onTabChange('reps')
-			repsTabRef.current?.focus()
-		})
-
 	return (
-		<RepComposerProvider
-			cardId={cardId}
-			defaultDock={defaultDock}
-			key={cardId}
-			onDockChange={onDockChange}
-			restoredDraft={restoredDraft}
-			onRepUndone={onRepUndone}
-		>
+		<RepComposerProvider cardId={cardId} key={cardId}>
 			<CardDetailHotkeys
 				activeTab={activeTab}
 				tabRefs={{ overview: overviewTabRef, reps: repsTabRef }}
@@ -231,28 +190,12 @@ export function CardDetail({
 						<CardBreadcrumbs
 							prompt={card.prompt}
 							collectionId={card.collectionId}
-							onNavigate={onNavigate}
 						/>
 					</div>
-					<CardActions
-						card={card}
-						hasHotkeys
-						showGoToCard={showGoToCard}
-					/>
+					<CardActions card={card} hasHotkeys />
 				</header>
 				<div {...stylex.props(styles.secondaryToolbar)}>
-					<Tabs
-						value={activeTab}
-						onValueChange={value => {
-							if (
-								onTabChange &&
-								(value === 'overview' || value === 'reps')
-							) {
-								onTabChange(value)
-							}
-						}}
-						xstyle={styles.tabsContainer}
-					>
+					<Tabs value={activeTab} xstyle={styles.tabsContainer}>
 						<TabsList
 							aria-label='Card sections'
 							xstyle={styles.tabs}
@@ -262,14 +205,14 @@ export function CardDetail({
 								value='overview'
 								label='Overview'
 								hotkey={appHotkeys.showOverview}
-								link={tabLinks?.overview}
+								link={tabLinks.overview}
 							/>
 							<CardTabTrigger
 								ref={repsTabRef}
 								value='reps'
 								label='Reps'
 								hotkey={appHotkeys.showReps}
-								link={tabLinks?.reps}
+								link={tabLinks.reps}
 							/>
 						</TabsList>
 					</Tabs>
@@ -332,7 +275,6 @@ export function CardDetail({
 								{...srsState}
 								cardId={cardId}
 								showReps={activeTab === 'overview'}
-								onSeeAllReps={showAllReps}
 								today={today}
 							/>
 						)}

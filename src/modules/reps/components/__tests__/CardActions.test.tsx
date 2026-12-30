@@ -232,22 +232,6 @@ describe('CardActions', () => {
 		)
 	})
 
-	it('hides the go-to-card action by default', () => {
-		render(<CardActions card={card} />)
-
-		expect(
-			screen.queryByRole('link', { name: 'Go to card' }),
-		).not.toBeInTheDocument()
-	})
-
-	it('shows the go-to-card action when enabled', () => {
-		render(<CardActions card={card} showGoToCard />)
-
-		expect(
-			screen.getByRole('link', { name: 'Go to card' }),
-		).toHaveAttribute('href', '/cards/card-1')
-	})
-
 	it('flags an unflagged card with the current time', async () => {
 		const before = DateTime.now().toMillis()
 		render(<CardActions card={card} />)

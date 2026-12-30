@@ -10,13 +10,11 @@ import { formatBreadcrumbLabel } from '~/modules/collections/utils/formatBreadcr
 type CardBreadcrumbsProps = {
 	prompt: string
 	collectionId: Id<'collections'>
-	onNavigate?: () => void
 }
 
 export function CardBreadcrumbs({
 	prompt,
 	collectionId,
-	onNavigate,
 }: CardBreadcrumbsProps) {
 	const { data: collection } = useSuspenseQuery(
 		collectionQueries.detail(collectionId, { expandPath: true }),
@@ -27,7 +25,6 @@ export function CardBreadcrumbs({
 				...(collection.path as Array<Collection>),
 				collection as Collection,
 			]}
-			onNavigate={onNavigate}
 		>
 			<BreadcrumbItem>
 				<BreadcrumbPage>{formatBreadcrumbLabel(prompt)}</BreadcrumbPage>

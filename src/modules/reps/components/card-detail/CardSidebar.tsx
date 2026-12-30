@@ -32,7 +32,6 @@ type CardSidebarProps = CardSrsState & {
 	id: string
 	cardId: Id<'cards'>
 	showReps: boolean
-	onSeeAllReps?: () => void
 	today: DateString
 }
 
@@ -40,7 +39,6 @@ export function CardSidebar({
 	id,
 	cardId,
 	showReps,
-	onSeeAllReps,
 	today,
 	...srsState
 }: CardSidebarProps) {
@@ -51,9 +49,7 @@ export function CardSidebar({
 			{...stylex.props(styles.container)}
 		>
 			<div {...stylex.props(styles.scroller, scrollFade.y)}>
-				{showReps && (
-					<CardRepsPanel cardId={cardId} onSeeAll={onSeeAllReps} />
-				)}
+				{showReps && <CardRepsPanel cardId={cardId} />}
 				<CardPropertiesPanel {...srsState} today={today} />
 			</div>
 		</aside>
