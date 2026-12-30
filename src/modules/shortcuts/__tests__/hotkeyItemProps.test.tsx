@@ -29,10 +29,10 @@ async function renderItem(props: ReturnType<typeof hotkeyItemProps>) {
 
 describe('hotkeyItemProps', () => {
 	it('shows a chord’s keys and announces them, out of the item name', async () => {
-		const item = await renderItem(hotkeyItemProps(appHotkeys.newRep))
+		const item = await renderItem(hotkeyItemProps(appHotkeys.toggleAnswer))
 
-		expect(item).toHaveAttribute('aria-keyshortcuts', 'C')
-		expect(item.querySelector('kbd')).toHaveTextContent('C')
+		expect(item).toHaveAttribute('aria-keyshortcuts', 'R')
+		expect(item.querySelector('kbd')).toHaveTextContent('R')
 	})
 
 	it('shows a sequence’s steps without announcing them', async () => {

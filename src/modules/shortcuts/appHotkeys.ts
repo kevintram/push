@@ -5,7 +5,6 @@ export const HOTKEY_GROUPS = [
 	'General',
 	'Go to',
 	'Card',
-	'Rep composer',
 	'Rating',
 	'Rep dialog',
 	'Review queue',
@@ -54,11 +53,6 @@ export const appHotkeys = defineAppHotkeys({
 		meta: { name: 'Flagged', group: 'Go to' },
 	},
 
-	newRep: { hotkey: 'C', meta: { name: 'New rep', group: 'Card' } },
-	openDatePicker: {
-		hotkey: 'S',
-		meta: { name: 'Change rep date', group: 'Card' },
-	},
 	rateMiss: { hotkey: '1', meta: { name: 'Miss', group: 'Rating' } },
 	rateHard: { hotkey: '2', meta: { name: 'Hard', group: 'Rating' } },
 	rateGood: { hotkey: '3', meta: { name: 'Good', group: 'Rating' } },
@@ -95,11 +89,7 @@ export const appHotkeys = defineAppHotkeys({
 
 	createRep: {
 		hotkey: 'Mod+Enter',
-		meta: { name: 'Create rep', group: 'Rep composer' },
-	},
-	minimizeComposer: {
-		hotkey: 'Escape',
-		meta: { name: 'Minimize', group: 'Rep composer' },
+		meta: { name: 'Create rep', group: 'Review queue' },
 	},
 
 	newerRep: {

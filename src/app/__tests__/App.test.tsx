@@ -1065,11 +1065,8 @@ describe('v2 app setup', () => {
 			within(sidebar).queryByRole('region', { name: 'Reps' }),
 		).not.toBeInTheDocument()
 		expect(
-			screen.queryByRole('form', { name: 'Add rep' }),
+			screen.queryByRole('button', { name: 'New rep' }),
 		).not.toBeInTheDocument()
-		expect(
-			screen.getByRole('button', { name: 'New rep' }),
-		).toBeInTheDocument()
 		expect(screen.getByRole('tab', { name: 'Reps' })).toHaveAttribute(
 			'aria-selected',
 			'true',
@@ -1077,7 +1074,7 @@ describe('v2 app setup', () => {
 		expect(router.state.location.pathname).toBe(`/cards/${cardId}/reps`)
 	})
 
-	it('renders history in the Overview sidebar and docks the composer', async () => {
+	it('renders history in the Overview sidebar', async () => {
 		renderRoute(`/cards/${cardId}`)
 
 		const sidebar = await screen.findByRole('complementary', {
@@ -1087,11 +1084,8 @@ describe('v2 app setup', () => {
 			within(sidebar).getByRole('region', { name: 'Properties' }),
 		).toBeInTheDocument()
 		expect(
-			within(sidebar).queryByRole('form', { name: 'Add rep' }),
+			screen.queryByRole('button', { name: 'New rep' }),
 		).not.toBeInTheDocument()
-		expect(
-			screen.getByRole('button', { name: 'New rep' }),
-		).toBeInTheDocument()
 		expect(
 			within(sidebar).getByRole('region', { name: 'Reps' }),
 		).toBeInTheDocument()

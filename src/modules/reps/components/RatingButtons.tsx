@@ -2,7 +2,7 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import * as stylex from '@stylexjs/stylex'
 import { useHotkeys } from '@tanstack/react-hotkeys'
 import { ChevronDown } from 'lucide-react'
-import { Fragment, useImperativeHandle, useRef } from 'react'
+import { Fragment } from 'react'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import {
@@ -127,11 +127,6 @@ type RatingButtonsProps = {
 	hotkeyTarget?: HTMLElement | React.RefObject<HTMLElement | null> | null
 	onSetRating: (rating: Rating) => void
 	rating: Rating | undefined
-	/**
-	 * Focuses the selected option, the group's tab stop, or the menu's trigger
-	 * while the tray is collapsed.
-	 */
-	ref?: React.Ref<Pick<HTMLElement, 'focus'>>
 	xstyle?: stylex.StyleXStyles
 }
 
@@ -145,24 +140,11 @@ export function RatingButtons({
 	hotkeyTarget,
 	onSetRating,
 	rating,
-	ref,
 	xstyle,
 }: RatingButtonsProps) {
 	const pick = (next: Rating) => {
 		if (next !== rating) onSetRating(next)
 	}
-
-	const checkedRef = useRef<HTMLElement>(null)
-	const pillRef = useRef<HTMLButtonElement>(null)
-	// Only one of the two shows. A hidden element refuses focus, so the pill
-	// takes it whenever the checked segment can't.
-	useImperativeHandle(ref, () => ({
-		focus: options => {
-			checkedRef.current?.focus(options)
-			if (document.activeElement !== checkedRef.current)
-				pillRef.current?.focus(options)
-		},
-	}))
 
 	useHotkeys(
 		ratingChoices.map(choice => ({
@@ -188,10 +170,6 @@ export function RatingButtons({
 					const checked = value === rating
 					const previousChecked =
 						index > 0 && ratingChoices[index - 1]?.value === rating
-					// The group's tab stop: the checked choice, or the first
-					// while unrated.
-					const isTabStop =
-						checked || (rating === undefined && index === 0)
 					return (
 						<Fragment key={value}>
 							{index > 0 ? (
@@ -204,11 +182,7 @@ export function RatingButtons({
 									)}
 								/>
 							) : null}
-							<RatingSegment
-								checked={checked}
-								rating={value}
-								ref={isTabStop ? checkedRef : undefined}
-							/>
+							<RatingSegment checked={checked} rating={value} />
 						</Fragment>
 					)
 				})}
@@ -218,11 +192,7 @@ export function RatingButtons({
 				onSetRating={onSetRating}
 				rating={rating}
 				trigger={
-					<button
-						ref={pillRef}
-						type='button'
-						{...stylex.props(styles.pill)}
-					/>
+					<button type='button' {...stylex.props(styles.pill)} />
 				}
 			>
 				{rating ? (
