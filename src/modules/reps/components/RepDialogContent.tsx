@@ -1,7 +1,7 @@
 import type { Id } from '@convex/_generated/dataModel'
 import * as stylex from '@stylexjs/stylex'
 import { useQuery } from '@tanstack/react-query'
-import { Ellipsis, Maximize2, Minimize2, X } from 'lucide-react'
+import { Ellipsis, Maximize2, Minimize2, Trash2, X } from 'lucide-react'
 import { type ComponentProps, useEffect, useState } from 'react'
 
 import {
@@ -379,7 +379,16 @@ export function RepDialogContent({
 							<Ellipsis aria-hidden='true' size={iconSizes.sm} />
 						</DropdownMenuTrigger>
 						<DropdownMenuContent align='end'>
-							<DropdownMenuItem onClick={onDelete}>
+							<DropdownMenuItem
+								icon={
+									<Trash2
+										aria-hidden='true'
+										size={iconSizes.sm}
+									/>
+								}
+								onClick={onDelete}
+								variant='danger'
+							>
 								Delete
 							</DropdownMenuItem>
 						</DropdownMenuContent>
