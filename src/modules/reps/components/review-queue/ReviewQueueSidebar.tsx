@@ -8,10 +8,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from '~/components/ui'
-import { CardItem } from '~/modules/reps/components/CardItem'
-import { CardList } from '~/modules/reps/components/CardList'
 import type { Card } from '~/modules/reps/types/rep.types'
-import { deriveCardSrsState } from '~/modules/reps/utils/cardSrs'
 import { baseColors } from '~/styles/colors/colorsPrimitive.stylex'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { scrollFade } from '~/styles/scrollFade'
@@ -25,6 +22,7 @@ import {
 } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 
+import { ReviewQueueItem } from './ReviewQueueItem'
 import { REVIEW_QUEUE_SIDEBAR_ID } from './ReviewQueueToolbar'
 
 type ReviewQueueSidebarProps = {
@@ -80,15 +78,25 @@ const styles = stylex.create({
 		flexShrink: 0,
 		marginInlineEnd: `calc(${spacing.s4} * -1)`,
 	},
+	// Lets the rows' highlight run past the title, their text in line with it.
 	list: {
-		paddingInline: spacing.s12,
+		paddingInline: spacing.s6,
 		flexBasis: 0,
 		flexGrow: 1,
 		minBlockSize: 0,
 		paddingBlockStart: spacing.s4,
 		overflowY: 'auto',
 	},
+	items: {
+		margin: 0,
+		padding: 0,
+		listStyle: 'none',
+		display: 'flex',
+		flexDirection: 'column',
+		rowGap: spacing.s2,
+	},
 	empty: {
+		paddingInline: spacing.s8,
 		color: colorsSemantic.textSecondary,
 		fontSize: fontSizes.sm,
 	},
@@ -138,25 +146,17 @@ export function ReviewQueueSidebar({
 				{cards.length === 0 ? (
 					<p {...stylex.props(styles.empty)}>No cards.</p>
 				) : null}
-				<CardList>
+				<ul {...stylex.props(styles.items)}>
 					{cards.map(card => (
-						<CardItem
+						<ReviewQueueItem
 							key={card._id}
 							card={card}
-							srs={deriveCardSrsState(card, today)}
+							isCurrent={card._id === currentCardId}
+							onSelect={() => onCardClick(card._id)}
 							today={today}
-							active={card._id === currentCardId}
-							onClick={() => onCardClick(card._id)}
-							buttonProps={{
-								'aria-label': `Select ${card.prompt.trim() || 'Untitled'}`,
-								'aria-current':
-									card._id === currentCardId
-										? 'true'
-										: undefined,
-							}}
 						/>
 					))}
-				</CardList>
+				</ul>
 			</div>
 		</aside>
 	)

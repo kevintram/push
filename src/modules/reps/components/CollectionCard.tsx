@@ -16,6 +16,7 @@ import type { DateString } from '~/types/date'
 
 import { useHideMode } from '../hide-mode/useHideMode'
 import type { Card, CardSrsState } from '../types/rep.types'
+import { isCardClick } from '../utils/isCardClick'
 import { CardMetadataRow } from './CardMetadataRow'
 import { Hideable } from './Hideable'
 
@@ -240,27 +241,15 @@ export function CollectionCard({
 			<div
 				// The buttons inside answer for themselves.
 				onClick={event => {
-					if (!isOwnControl(event)) onSelect(event)
+					if (isCardClick(event)) onSelect(event)
 				}}
 				onDoubleClick={event => {
-					if (!isOwnControl(event)) open()
+					if (isCardClick(event)) open()
 				}}
 				{...stylex.props(styles.raised)}
 			>
 				<CardMetadataRow card={card} srs={srs} today={today} />
 			</div>
 		</li>
-	)
-}
-
-/**
- * Whether the event belongs to a button in the metadata, or to a menu or dialog
- * one opened. React bubbles a popup's events here although it renders elsewhere.
- */
-function isOwnControl({ currentTarget, target }: MouseEvent) {
-	return (
-		!(target instanceof Element) ||
-		!currentTarget.contains(target) ||
-		target.closest('button') !== null
 	)
 }

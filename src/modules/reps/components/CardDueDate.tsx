@@ -1,9 +1,7 @@
 import * as stylex from '@stylexjs/stylex'
-import { Archive, Calendar } from 'lucide-react'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '~/components/ui'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { iconSizes, spacing } from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 import {
 	formatAbsoluteDate,
@@ -13,9 +11,6 @@ import {
 
 const styles = stylex.create({
 	date: {
-		alignItems: 'center',
-		columnGap: spacing.s4,
-		display: 'inline-flex',
 		whiteSpace: 'nowrap',
 
 		color: colorsSemantic.textSecondary,
@@ -30,11 +25,6 @@ const styles = stylex.create({
 type CardDueDateProps = {
 	date: DateString | null
 	today: DateString
-	/**
-	 * The table's column header already says "Due", so only the details line
-	 * under a stacked title shows the icon and prefix.
-	 */
-	variant: 'column' | 'details'
 	/** A retired card is never due, so it says so in place of a date. */
 	retired?: boolean
 }
@@ -43,18 +33,10 @@ type CardDueDateProps = {
 export function CardDueDate({
 	date,
 	today,
-	variant,
 	retired = false,
 }: CardDueDateProps) {
 	if (retired) {
-		return (
-			<span {...stylex.props(styles.date, styles.muted)}>
-				{variant === 'details' ? (
-					<Archive aria-hidden='true' size={iconSizes.sm} />
-				) : null}
-				Retired
-			</span>
-		)
+		return <span {...stylex.props(styles.date, styles.muted)}>Retired</span>
 	}
 
 	if (date === null) {
@@ -77,14 +59,7 @@ export function CardDueDate({
 					/>
 				}
 			>
-				{variant === 'details' ? (
-					<>
-						<Calendar aria-hidden='true' size={iconSizes.sm} />
-						Due {relativeDate}
-					</>
-				) : (
-					relativeDate.charAt(0).toUpperCase() + relativeDate.slice(1)
-				)}
+				{relativeDate.charAt(0).toUpperCase() + relativeDate.slice(1)}
 			</TooltipTrigger>
 			<TooltipContent>Due {formatAbsoluteDate(date)}</TooltipContent>
 		</Tooltip>

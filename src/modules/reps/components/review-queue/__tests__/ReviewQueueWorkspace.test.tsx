@@ -34,12 +34,7 @@ vi.mock('~/modules/reps/components/card-detail/CardDetailView', () => ({
 		</>
 	),
 }))
-vi.mock('~/modules/reps/components/CardItem', () => ({
-	CardItem: () => null,
-}))
-vi.mock('~/modules/reps/utils/cardSrs', () => ({
-	deriveCardSrsState: () => ({}),
-}))
+vi.mock('../ReviewQueueItem', () => ({ ReviewQueueItem: () => null }))
 
 const STORAGE_KEY = 'reviewQueueSidebarOpen'
 const queueCards = [
