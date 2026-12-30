@@ -27,19 +27,19 @@ describe('reps', () => {
 
 		await expect(
 			t.query(api.reps.listByCard, { cardId }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(t.query(api.reps.get, { repId })).rejects.toMatchObject({
-			data: "You've been signed out",
+			data: { code: 'signed_out' },
 		})
 		await expect(t.mutation(api.reps.create, newRep)).rejects.toMatchObject(
-			{ data: "You've been signed out" },
+			{ data: { code: 'signed_out' } },
 		)
 		await expect(
 			t.mutation(api.reps.update, { repId, rating: 'easy' }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.reps.remove, { repId }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 	})
 
 	it('lists only the caller’s reps for an owned card, newest first', async () => {

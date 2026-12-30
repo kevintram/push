@@ -22,32 +22,32 @@ describe('collections', () => {
 		)
 
 		await expect(t.query(api.collections.list, {})).rejects.toMatchObject({
-			data: "You've been signed out",
+			data: { code: 'signed_out' },
 		})
 		await expect(
 			t.query(api.collections.listChildren, { collectionId }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.query(api.collections.get, { expandPath: false, collectionId }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.query(api.collections.get, { expandPath: true, collectionId }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.query(api.collections.search, { query: 'Collection' }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.collections.create, {}),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.collections.update, {
 				collectionId,
 				title: 'Updated',
 			}),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.collections.remove, { collectionId }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 	})
 
 	it('stores the ancestor chain on each collection, root-first and excluding self', async () => {
