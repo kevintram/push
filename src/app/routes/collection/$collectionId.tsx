@@ -23,9 +23,7 @@ export const Route = createFileRoute('/collection/$collectionId')({
 		typeof search.card === 'string'
 			? { card: search.card as Id<'cards'> }
 			: {},
-	loader: async ({ context: { auth, queryClient }, params }) => {
-		if (!auth.isAuthenticated) return
-
+	loader: async ({ context: { queryClient }, params }) => {
 		await Promise.all([
 			queryClient.ensureQueryData(
 				collectionQueries.children(params.collectionId),

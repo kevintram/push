@@ -20,8 +20,7 @@ import {
 } from './renderRoute'
 
 vi.mock('@clerk/react', () => ({
-	useAuth: () => ({ isLoaded: true, isSignedIn: true }),
-	useClerk: () => ({ signOut: vi.fn(), status: 'ready' }),
+	useClerk: () => ({ signOut: vi.fn() }),
 	useUser: () => ({
 		isLoaded: true,
 		isSignedIn: true,
@@ -29,16 +28,6 @@ vi.mock('@clerk/react', () => ({
 			fullName: 'Test User',
 			primaryEmailAddress: { emailAddress: 'test@example.com' },
 		},
-	}),
-}))
-
-// Keep Convex's data provider real while rendering the auth gate as signed in.
-vi.mock('convex/react', async importOriginal => ({
-	...(await importOriginal<typeof import('convex/react')>()),
-	useConvexAuth: () => ({
-		isAuthenticated: true,
-		isLoading: false,
-		isRefreshing: false,
 	}),
 }))
 
@@ -1228,25 +1217,14 @@ describe('v2 app setup', () => {
 		},
 	)
 
-	it('leaves an old card address out of the history when sign-in finishes after it opens', async () => {
+	it('leaves an old card address out of the history', async () => {
 		const { router } = renderRoute('/review/due', {
 			collectionCards: [card],
-			isAuthenticated: false,
 		})
 		await screen.findByRole('heading', { level: 1, name: 'Due' })
 		await act(() =>
 			router.navigate({ to: '/cards/$cardId', params: { cardId } }),
 		)
-		expect(router.state.location.pathname).toBe(`/cards/${cardId}`)
-		expect(screen.getByLabelText('Loading')).toBeInTheDocument()
-
-		router.update({
-			context: {
-				...router.options.context,
-				auth: { isAuthenticated: true, isLoading: false },
-			},
-		})
-		await act(() => router.invalidate())
 		expect(
 			await screen.findByRole('button', { name: card.prompt }),
 		).toHaveFocus()

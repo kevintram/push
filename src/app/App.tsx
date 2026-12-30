@@ -1,11 +1,13 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+import { RouterProvider } from '@tanstack/react-router'
 
 import { Toaster, TooltipProvider } from '~/components/ui'
 import { queryClient } from '~/lib/convex'
+import { AuthGate } from '~/modules/auth/components/AuthGate'
 import { AuthProvider } from '~/modules/auth/components/AuthProvider'
 
-import { AuthedRouterProvider } from './AuthedRouterProvider'
+import { router } from './router'
 
 const showDevtools = import.meta.env.DEV && !import.meta.env.VITEST
 
@@ -14,7 +16,10 @@ export function App() {
 		<AuthProvider>
 			<QueryClientProvider client={queryClient}>
 				<TooltipProvider>
-					<AuthedRouterProvider />
+					{/* Above the router, so nothing loads until sign-in is done. */}
+					<AuthGate>
+						<RouterProvider router={router} />
+					</AuthGate>
 				</TooltipProvider>
 				<Toaster />
 				{showDevtools && <ReactQueryDevtools />}
