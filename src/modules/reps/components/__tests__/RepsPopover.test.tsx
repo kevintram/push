@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ComponentProps } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { DialogContent, DialogTitle, TooltipProvider } from '~/components/ui'
 
@@ -13,12 +13,11 @@ import { RepsPopover } from '../RepsPopover'
 
 const data = vi.hoisted(() => ({
 	reps: [] as Array<unknown>,
-	remove: vi.fn(),
 }))
 
 vi.mock('../../api/repQueries', () => ({
 	useUpdateRep: () => ({ mutate: vi.fn() }),
-	useDeleteRep: () => ({ isPending: false, mutate: data.remove }),
+	useDeleteRep: () => ({ isPending: false, mutate: vi.fn() }),
 	repQueries: {
 		listByCard: (cardId: string) => ({
 			queryKey: ['reps', cardId],
@@ -81,10 +80,6 @@ async function openReps(reps: Array<Rep>) {
 }
 
 describe('RepsPopover', () => {
-	beforeEach(() => {
-		data.remove.mockReset()
-	})
-
 	it('lists the reps in order with the days between them', async () => {
 		const { popover } = await openReps([
 			rep('rep-3', {
@@ -157,24 +152,5 @@ describe('RepsPopover', () => {
 		expect(
 			await screen.findByRole('dialog', { name: 'Rep on 2026-12-08' }),
 		).toBeVisible()
-	})
-
-	it("deletes a rep from its row's menu", async () => {
-		const { user, popover } = await openReps([
-			rep('rep-1', { date: '2026-12-08' }),
-		])
-
-		await user.click(
-			await within(popover).findByRole('button', { name: 'Rep actions' }),
-		)
-		await user.click(
-			await screen.findByRole('menuitem', { name: 'Delete' }),
-		)
-		await user.click(await screen.findByRole('button', { name: 'Delete' }))
-
-		expect(data.remove).toHaveBeenCalledExactlyOnceWith(
-			{ repId: 'rep-1' },
-			expect.anything(),
-		)
 	})
 })

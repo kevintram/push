@@ -17,9 +17,7 @@ type UseRepActionsReturn = {
 }
 
 /**
- * The mutations behind a rep's action menu. Shared so any future list of
- * reps and the rep's own controls cannot drift apart on what those
- * actions do.
+ * The mutations behind the rep dialog's controls.
  */
 export function useRepActions(rep: Rep): UseRepActionsReturn {
 	const updateRep = useUpdateRep()
