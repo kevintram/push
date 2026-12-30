@@ -66,18 +66,6 @@ export const appHotkeys = defineAppHotkeys({
 		hotkey: 'Mod+Backspace',
 		meta: { name: 'Delete', group: 'Card' },
 	},
-	showOverview: {
-		hotkey: '1',
-		meta: { name: 'Show Overview', group: 'Card' },
-	},
-	showReps: {
-		hotkey: '2',
-		meta: { name: 'Show Reps', group: 'Card' },
-	},
-	toggleDetails: {
-		hotkey: 'D',
-		meta: { name: 'Show or hide details', group: 'Card' },
-	},
 
 	createRep: {
 		hotkey: 'Mod+Enter',

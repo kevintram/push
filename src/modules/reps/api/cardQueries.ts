@@ -4,7 +4,6 @@ import type { Card, CardBatchPatch } from '@convex/validators/cards'
 import { convexQuery, useConvexMutation } from '@convex-dev/react-query'
 import { placeInLine } from '@shared/ordering'
 import { useMutation } from '@tanstack/react-query'
-import { useMatchRoute, useNavigate } from '@tanstack/react-router'
 
 import {
 	toastDeleted,
@@ -200,9 +199,6 @@ export function useDiscardCard() {
 }
 
 export function useDeleteCards() {
-	const navigate = useNavigate()
-	const matchRoute = useMatchRoute()
-
 	const mutationFn = useConvexMutation(api.cards.remove)
 
 	return useMutation({
@@ -217,20 +213,6 @@ export function useDeleteCards() {
 						? toastName(card.prompt, 'Untitled card')
 						: pluralize(removed.length, 'card'),
 				)
-			}
-			// if a deleted card is currently open, fall back to its collection
-			const open = removed.find(({ _id }) =>
-				matchRoute({
-					to: '/cards/$cardId',
-					params: { cardId: _id },
-					fuzzy: true,
-				}),
-			)
-			if (open) {
-				void navigate({
-					to: '/collection/$collectionId',
-					params: { collectionId: open.collectionId },
-				})
 			}
 		},
 	})

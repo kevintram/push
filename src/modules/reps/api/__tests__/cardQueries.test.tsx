@@ -13,14 +13,7 @@ import { toastTitleText } from '~/testing/toastTitleText'
 
 import { useDeleteCards, useUpdateCards } from '../cardQueries'
 
-const navigate = vi.fn()
-const matchRoute = vi.fn()
 const convexMutation = vi.fn()
-
-vi.mock('@tanstack/react-router', () => ({
-	useNavigate: () => navigate,
-	useMatchRoute: () => matchRoute,
-}))
 
 vi.mock('@convex-dev/react-query', () => ({
 	convexQuery: vi.fn(),
@@ -88,36 +81,6 @@ describe('useDeleteCards', () => {
 				title: 'Failed to delete card',
 			}),
 		)
-	})
-
-	it('falls back to the collection when the open card is deleted', async () => {
-		matchRoute.mockReturnValue({ cardId })
-		const { result } = renderHook(() => useDeleteCards(), { wrapper })
-
-		await act(async () => {
-			result.current.mutate({ cardIds: [cardId] })
-		})
-
-		await waitFor(() => {
-			expect(navigate).toHaveBeenCalledWith({
-				to: '/collection/$collectionId',
-				params: { collectionId },
-			})
-		})
-	})
-
-	it('stays put when a card other than the open one is deleted', async () => {
-		matchRoute.mockReturnValue(false)
-		const { result } = renderHook(() => useDeleteCards(), { wrapper })
-
-		await act(async () => {
-			result.current.mutate({ cardIds: [cardId] })
-		})
-
-		await waitFor(() => {
-			expect(result.current.isSuccess).toBe(true)
-		})
-		expect(navigate).not.toHaveBeenCalled()
 	})
 })
 

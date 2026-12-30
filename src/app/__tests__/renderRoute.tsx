@@ -67,6 +67,7 @@ export function renderRoute(
 	path: string,
 	{
 		ancestors = [],
+		isAuthenticated = true,
 		dueCards = [],
 		lateCards = [],
 		flaggedCards = [],
@@ -78,6 +79,7 @@ export function renderRoute(
 		sections = [],
 	}: {
 		ancestors?: Array<Doc<'collections'>>
+		isAuthenticated?: boolean
 		dueCards?: Array<Card>
 		lateCards?: Array<Card>
 		flaggedCards?: Array<Card>
@@ -176,7 +178,7 @@ export function renderRoute(
 		routeTree,
 		context: {
 			auth: {
-				isAuthenticated: true,
+				isAuthenticated,
 				isLoading: false,
 			},
 			queryClient,

@@ -1191,38 +1191,49 @@ describe('v2 app setup', () => {
 		expect(screen.getByText('Collection not found')).toBeInTheDocument()
 	})
 
-	it('renders a card at its standalone route', async () => {
-		const root: Doc<'collections'> = {
-			...collection,
-			_id: 'collection-root' as Id<'collections'>,
-			title: 'Programming',
-		}
+	it.each(['', '/reps'])(
+		'leads the old card address %s to the card in its collection',
+		async tab => {
+			const { router } = renderRoute(`/cards/${cardId}${tab}`, {
+				collectionCards: [card],
+			})
 
-		renderRoute(`/cards/${cardId}`, { ancestors: [root] })
+			expect(
+				await screen.findByRole('button', { name: card.prompt }),
+			).toHaveFocus()
+			expect(router.state.location.href).toBe(
+				`/collection/${collectionId}?card=${cardId}`,
+			)
+		},
+	)
 
-		const prompt = await screen.findByLabelText('Card prompt')
-		expect(prompt).toHaveValue('What problem do generics solve?')
-		expect(prompt).toHaveAttribute('placeholder', 'Prompt')
-		expect(screen.getByLabelText('Card answer')).toHaveAttribute(
-			'placeholder',
-			'Answer',
-		)
-		const breadcrumb = screen.getByRole('navigation', {
-			name: 'Collection path',
+	it('leaves an old card address out of the history when sign-in finishes after it opens', async () => {
+		const { router } = renderRoute('/review/due', {
+			collectionCards: [card],
+			isAuthenticated: false,
 		})
-		const links = within(breadcrumb).getAllByRole('link')
-		expect(links.map(link => link.textContent)).toEqual([
-			'Programming',
-			'Learning TypeScript',
-		])
-		expect(links[0]).toHaveAttribute('href', `/collection/${root._id}`)
-		expect(links[1]).toHaveAttribute('href', `/collection/${collectionId}`)
+		await screen.findByRole('heading', { level: 1, name: 'Due' })
+		await act(() =>
+			router.navigate({ to: '/cards/$cardId', params: { cardId } }),
+		)
+		expect(router.state.location.pathname).toBe(`/cards/${cardId}`)
+		expect(screen.getByLabelText('Loading')).toBeInTheDocument()
+
+		router.update({
+			context: {
+				...router.options.context,
+				auth: { isAuthenticated: true, isLoading: false },
+			},
+		})
+		await act(() => router.invalidate())
 		expect(
-			within(breadcrumb).getByText('What problem do generics solve?'),
-		).toHaveAttribute('aria-current', 'page')
-		expect(
-			screen.queryByRole('navigation', { name: 'Collection tree' }),
-		).not.toBeInTheDocument()
+			await screen.findByRole('button', { name: card.prompt }),
+		).toHaveFocus()
+
+		act(() => router.history.back())
+		await waitFor(() =>
+			expect(router.state.location.pathname).toBe('/review/due'),
+		)
 	})
 
 	it('renders the shared error page when a card does not exist', async () => {
@@ -1236,68 +1247,6 @@ describe('v2 app setup', () => {
 			}),
 		).toBeInTheDocument()
 		expect(screen.getByText('Card not found')).toBeInTheDocument()
-	})
-
-	it('renders review history under the standalone card route', async () => {
-		const { router } = renderRoute(`/cards/${cardId}/reps`)
-
-		expect(
-			await screen.findAllByText('Correctly described generics.'),
-		).not.toHaveLength(0)
-		const sidebar = screen.getByRole('complementary', {
-			name: 'Card details',
-		})
-		expect(
-			within(sidebar).getByRole('region', { name: 'Properties' }),
-		).toBeInTheDocument()
-		expect(
-			within(sidebar).queryByRole('region', { name: 'Reps' }),
-		).not.toBeInTheDocument()
-		expect(
-			screen.queryByRole('button', { name: 'New rep' }),
-		).not.toBeInTheDocument()
-		expect(screen.getByRole('tab', { name: 'Reps' })).toHaveAttribute(
-			'aria-selected',
-			'true',
-		)
-		expect(router.state.location.pathname).toBe(`/cards/${cardId}/reps`)
-	})
-
-	it('renders history in the Overview sidebar', async () => {
-		renderRoute(`/cards/${cardId}`)
-
-		const sidebar = await screen.findByRole('complementary', {
-			name: 'Card details',
-		})
-		expect(
-			within(sidebar).getByRole('region', { name: 'Properties' }),
-		).toBeInTheDocument()
-		expect(
-			screen.queryByRole('button', { name: 'New rep' }),
-		).not.toBeInTheDocument()
-		expect(
-			within(sidebar).getByRole('region', { name: 'Reps' }),
-		).toBeInTheDocument()
-	})
-
-	it('updates the standalone URL when changing card tabs', async () => {
-		const user = userEvent.setup()
-		const { router } = renderRoute(`/cards/${cardId}`)
-		const reviewsTab = await screen.findByRole('tab', { name: 'Reps' })
-
-		expect(reviewsTab.tagName).toBe('A')
-		expect(reviewsTab).toHaveAttribute('href', `/cards/${cardId}/reps`)
-		await user.click(reviewsTab)
-
-		await waitFor(() =>
-			expect(router.state.location.pathname).toBe(
-				`/cards/${cardId}/reps`,
-			),
-		)
-		expect(screen.getByRole('tab', { name: 'Reps' })).toHaveAttribute(
-			'aria-selected',
-			'true',
-		)
 	})
 
 	it('renders the not found route', async () => {

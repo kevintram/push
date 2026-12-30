@@ -1,13 +1,12 @@
 import type { Id } from '@convex/_generated/dataModel'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { CardPage } from '~/app/pages/CardPage'
-import { collectionQueries } from '~/modules/collections/api/collectionQueries'
+import { LoadingIndicator } from '~/components/LoadingIndicator'
 import { cardQueries } from '~/modules/reps/api/cardQueries'
-import { repQueries } from '~/modules/reps/api/repQueries'
 
+// Cards had pages here, at this address and the ones under it. Links to them
+// lead to the card in its collection.
 export const Route = createFileRoute('/cards/$cardId')({
-	component: CardPage,
 	// The path segment is only ever a card document id, so brand it once
 	// here instead of casting at every consumer.
 	params: {
@@ -18,27 +17,20 @@ export const Route = createFileRoute('/cards/$cardId')({
 			cardId: params.cardId,
 		}),
 	},
-	loader: async ({ context: { auth, queryClient }, params }) => {
+	loader: async ({ context: { auth, queryClient }, params: { cardId } }) => {
 		if (!auth.isAuthenticated) return
 
-		const card = queryClient.ensureQueryData(
-			cardQueries.detail(params.cardId),
+		const { collectionId } = await queryClient.ensureQueryData(
+			cardQueries.detail(cardId),
 		)
-
-		await Promise.all([
-			card,
-			queryClient.ensureQueryData(repQueries.listByCard(params.cardId)),
-			// The breadcrumb trail is keyed by the card's collection id, so it can
-			// only be fired once the card lands. That second hop buys not
-			// shipping the user's whole collection list to a route outside
-			// the collection page, which has no other use for it.
-			card.then(({ collectionId }) =>
-				queryClient.ensureQueryData(
-					collectionQueries.detail(collectionId, {
-						expandPath: true,
-					}),
-				),
-			),
-		])
+		throw redirect({
+			to: '/collection/$collectionId',
+			params: { collectionId },
+			search: { card: cardId },
+			// Back skips the old address, which would only lead here again.
+			replace: true,
+		})
 	},
+	// Shows while the card loads, once signing in has reloaded the route.
+	component: LoadingIndicator,
 })

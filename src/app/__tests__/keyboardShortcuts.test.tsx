@@ -82,14 +82,6 @@ describe('keyboard shortcuts', () => {
 		)
 	})
 
-	it('always shows the answer on the card page', async () => {
-		renderRoute(`/cards/${cardId}`)
-		await screen.findByDisplayValue(card.prompt)
-		expect(
-			screen.getByRole('textbox', { name: 'Card answer' }),
-		).toBeInTheDocument()
-	})
-
 	it("hides a review card's answer and shows it with its button or R", async () => {
 		const user = userEvent.setup()
 		renderRoute('/review/new', { newCards: [card] })
@@ -138,21 +130,10 @@ describe('keyboard shortcuts', () => {
 		).toBeInTheDocument()
 	})
 
-	it('has no keys to add a rep on the card page', async () => {
-		const user = userEvent.setup()
-		renderRoute(`/cards/${cardId}`)
-		await screen.findByDisplayValue(card.prompt)
-
-		await user.keyboard('cs')
-		expect(
-			screen.queryByRole('textbox', { name: 'Guess' }),
-		).not.toBeInTheDocument()
-	})
-
 	it('keeps page shortcuts from acting behind a modal dialog', async () => {
 		const user = userEvent.setup()
 		const mutation = spyOnMutations()
-		renderRoute(`/cards/${cardId}`)
+		renderRoute('/review/new', { newCards: [card] })
 		await screen.findByDisplayValue(card.prompt)
 
 		await user.keyboard('m')
@@ -168,7 +149,7 @@ describe('keyboard shortcuts', () => {
 	it('runs card actions from the keyboard, except while typing in a card field', async () => {
 		const user = userEvent.setup()
 		const mutation = spyOnMutations()
-		renderRoute(`/cards/${cardId}`)
+		renderRoute('/review/new', { newCards: [card] })
 		const prompt = await screen.findByRole('textbox', {
 			name: 'Card prompt',
 		})
@@ -213,35 +194,6 @@ describe('keyboard shortcuts', () => {
 			}),
 		).toBeInTheDocument()
 		expect(mutation).toHaveBeenCalledTimes(calls)
-	})
-
-	it('switches card tabs with 1 and 2, and toggles details with D', async () => {
-		const user = userEvent.setup()
-		const { router } = renderRoute(`/cards/${cardId}`)
-		await screen.findByDisplayValue(card.prompt)
-
-		await user.keyboard('2')
-		await waitFor(() =>
-			expect(router.state.location.pathname).toBe(
-				`/cards/${cardId}/reps`,
-			),
-		)
-		await user.keyboard('1')
-		await waitFor(() =>
-			expect(router.state.location.pathname).toBe(`/cards/${cardId}`),
-		)
-
-		expect(
-			screen.getByRole('complementary', { name: 'Card details' }),
-		).toBeInTheDocument()
-		await user.keyboard('d')
-		expect(
-			screen.queryByRole('complementary', { name: 'Card details' }),
-		).not.toBeInTheDocument()
-		await user.keyboard('d')
-		expect(
-			screen.getByRole('complementary', { name: 'Card details' }),
-		).toBeInTheDocument()
 	})
 
 	it('toggles the queue sidebar with Q, handing focus to its toggle when closing from inside', async () => {
