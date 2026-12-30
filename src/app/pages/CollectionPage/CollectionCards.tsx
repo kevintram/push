@@ -32,16 +32,15 @@ import { SectionTitle } from './SectionTitle'
 import { SelectionActionBar } from './SelectionActionBar'
 import { selectionContents } from './selectionContents'
 import { useCollectionSelection } from './useCollectionSelection'
+import { useLinkedCard } from './useLinkedCard'
 
 const styles = stylex.create({
 	groups: {
 		gap: spacing.s48,
 		display: 'flex',
 		flexDirection: 'column',
-	},
-	// Room to scroll the last row clear of the action bar floating over the
-	// bottom of the page.
-	clearsActionBar: {
+		// Room to scroll the last row clear of the action bar floating over the
+		// bottom of the page. Always there, so selecting a card doesn't shift it.
 		paddingBlockEnd: `calc(${buttonSizes.small} + ${spacing.s64})`,
 	},
 })
@@ -215,19 +214,11 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 			select({ kind: 'card', id: cardId }, mode),
 		[select],
 	)
-	// Checked against the page's cards, since one deleted elsewhere while it is
-	// edited never reports that editing ended.
-	const isEditingCard = cards.some(card => card._id === editingCard?.id)
+	useLinkedCard(cardId => selectCard(cardId, 'only'))
 	const isAdding = createCard.isPending || createSection.isPending
 
 	return (
-		<div
-			{...stylex.props(
-				styles.groups,
-				// Kept while editing, so the page doesn't shift.
-				(selected !== null || isEditingCard) && styles.clearsActionBar,
-			)}
-		>
+		<div {...stylex.props(styles.groups)}>
 			<CollectionHotkeys
 				hasSelection={selected !== null}
 				hasItems={

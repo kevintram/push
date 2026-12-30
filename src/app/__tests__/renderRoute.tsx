@@ -16,6 +16,7 @@ import { cardQueries } from '~/modules/reps/api/cardQueries'
 import { dueQueries } from '~/modules/reps/api/dueQueries'
 import { repQueries } from '~/modules/reps/api/repQueries'
 import type { Rep } from '~/modules/reps/types/rep.types'
+import { isCardLink } from '~/modules/reps/utils/cardLinkOptions'
 import { createTestConvexClient } from '~/testing/createTestConvexClient'
 import { createTestQueryClient } from '~/testing/createTestQueryClient'
 import { todayIso } from '~/utils/date'
@@ -171,6 +172,7 @@ export function renderRoute(
 	const convexClient = createTestConvexClient()
 
 	const router = createRouter({
+		scrollRestoration: ({ location }) => !isCardLink(location),
 		routeTree,
 		context: {
 			auth: {

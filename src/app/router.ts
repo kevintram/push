@@ -2,6 +2,7 @@ import { createRouter } from '@tanstack/react-router'
 
 import { LoadingIndicator } from '~/components/LoadingIndicator'
 import { queryClient } from '~/lib/convex'
+import { isCardLink } from '~/modules/reps/utils/cardLinkOptions'
 
 import { NotFoundPage } from './pages/NotFoundPage'
 import { routeTree } from './routeTree.gen'
@@ -23,7 +24,8 @@ export const router = createRouter({
 	defaultPendingMs: 200,
 	defaultPendingMinMs: 200,
 
-	scrollRestoration: true,
+	// A link to a card scrolls to the card instead; see `useLinkedCard`.
+	scrollRestoration: ({ location }) => !isCardLink(location),
 })
 
 declare module '@tanstack/react-router' {

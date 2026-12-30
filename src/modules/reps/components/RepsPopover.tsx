@@ -120,7 +120,12 @@ export function RepsPopover({ card, today, anchor, align }: RepsPopoverProps) {
 			{/* Outside the popover, which closes as the dialog opens. */}
 			<RepDialog
 				cardId={card._id}
-				finalFocus={triggerRef}
+				// The card's name links to the card, which takes focus itself.
+				finalFocus={() =>
+					document.activeElement?.matches('[data-card-id]')
+						? false
+						: triggerRef.current
+				}
 				repId={openRepId}
 				onRepIdChange={setOpenRepId}
 			/>

@@ -186,7 +186,11 @@ export function CollectionTreeItem({
 								<Link
 									to='/collection/$collectionId'
 									params={{ collectionId: _id }}
-									activeOptions={{ exact: true }}
+									activeOptions={{
+										exact: true,
+										// The address may also name a card.
+										includeSearch: false,
+									}}
 									aria-label={collectionTitle}
 								/>
 							}

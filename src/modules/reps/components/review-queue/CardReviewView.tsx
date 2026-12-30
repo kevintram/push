@@ -13,6 +13,7 @@ import { CardFields } from '~/modules/reps/components/CardFields'
 import { CardMetadataRow } from '~/modules/reps/components/CardMetadataRow'
 import { RepForm, type RepFormProps } from '~/modules/reps/components/RepForm'
 import type { Card } from '~/modules/reps/types/rep.types'
+import { cardLinkOptions } from '~/modules/reps/utils/cardLinkOptions'
 import { deriveCardSrsState } from '~/modules/reps/utils/cardSrs'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { scrollFade } from '~/styles/scrollFade'
@@ -162,8 +163,7 @@ export function CardReviewView({
 					nativeButton={false}
 					render={
 						<Link
-							to='/cards/$cardId'
-							params={{ cardId: card._id }}
+							{...cardLinkOptions(card)}
 							// Base UI marks non-native buttons as `button`.
 							role='link'
 						/>

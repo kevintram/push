@@ -289,7 +289,6 @@ export function RepDialogContent({
 			<header {...stylex.props(styles.header)}>
 				<RepDialogBreadcrumbs
 					card={card}
-					cardId={rep.cardId}
 					collection={collection}
 					onNavigate={onClose}
 				/>
