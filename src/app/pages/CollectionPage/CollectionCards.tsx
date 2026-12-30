@@ -18,7 +18,7 @@ import {
 import { focusPromptWhenOpened } from '~/modules/reps/utils/newCardFocus'
 import { buttonSizes, spacing } from '~/styles/tokens.stylex'
 
-import { CardGroup } from './CardGroup'
+import { CardGroup, type EditingCard } from './CardGroup'
 import { CollectionHotkeys } from './CollectionHotkeys'
 import {
 	type MoveDirection,
@@ -92,6 +92,7 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 	// it can be named right away.
 	const [renamingSectionId, setRenamingSectionId] =
 		useState<Id<'sections'> | null>(null)
+	const [editingCard, setEditingCard] = useState<EditingCard | null>(null)
 	const createSection = useCreateSection()
 	const createCard = useCreateCard()
 	const moveSections = useMoveSections()
@@ -168,23 +169,38 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 		[grouped, selectedSectionIds, selectedCardIds, moveCard, moveSections],
 	)
 
-	// Only a single card or section opens; several have nowhere to go.
+	const editCard = useCallback(
+		(editing: EditingCard) => {
+			select({ kind: 'card', id: editing.id })
+			setEditingCard(editing)
+		},
+		[select],
+	)
+	const endCardEdit = useCallback(() => setEditingCard(null), [])
+
+	// Only a single card or section is edited at a time.
 	const handleOpen = useCallback(() => {
 		const [item, ...rest] = selected?.items ?? []
 		if (!item || rest.length > 0) return
 
 		if (item.kind === 'card') {
-			void navigate({ to: '/cards/$cardId', params: { cardId: item.id } })
+			editCard({
+				id: item.id,
+				cursor: { field: 'prompt', offset: null },
+			})
 		} else {
 			setRenamingSectionId(item.id)
 		}
-	}, [navigate, selected])
+	}, [editCard, selected])
 
 	const selectCard = useCallback(
 		(cardId: Id<'cards'>, mode: SelectMode) =>
 			select({ kind: 'card', id: cardId }, mode),
 		[select],
 	)
+	// Checked against the page's cards, since one deleted elsewhere while it is
+	// edited never reports that editing ended.
+	const isEditingCard = cards.some(card => card._id === editingCard?.id)
 	const isAdding = createCard.isPending || createSection.isPending
 
 	return (
@@ -217,6 +233,9 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 				onAddSection={() => handleCreateSection(null)}
 				selectedCardIds={selectedCardIds}
 				onSelectCard={selectCard}
+				editingCard={editingCard}
+				onEditCard={editCard}
+				onEditCardEnd={endCardEdit}
 			/>
 			{grouped.sections.map(({ section, cards: sectionCards }) => (
 				<CardGroup
@@ -245,9 +264,12 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 					onAddSection={() => handleCreateSection(section._id)}
 					selectedCardIds={selectedCardIds}
 					onSelectCard={selectCard}
+					editingCard={editingCard}
+					onEditCard={editCard}
+					onEditCardEnd={endCardEdit}
 				/>
 			))}
-			{selected !== null ? (
+			{selected !== null && !isEditingCard ? (
 				<SelectionActionBar
 					collectionId={collectionId}
 					contents={contents}

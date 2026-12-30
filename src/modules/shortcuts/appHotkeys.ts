@@ -148,7 +148,7 @@ export const appHotkeys = defineAppHotkeys({
 	},
 	openSelection: {
 		hotkey: 'Enter',
-		meta: { name: 'Open card or rename section', group: 'Collection' },
+		meta: { name: 'Edit card or rename section', group: 'Collection' },
 	},
 	clearSelection: {
 		hotkey: 'Escape',

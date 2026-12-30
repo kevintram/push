@@ -128,6 +128,15 @@ export function useCollectionSelection(grouped: GroupedCards) {
 		if (!selected) return
 
 		const handleClick = (event: MouseEvent) => {
+			// Selecting a field's text can end outside its row, which clicks
+			// whatever holds both ends. A real click there takes its focus.
+			if (
+				document.activeElement?.closest(
+					'[data-collection-row] textarea',
+				)
+			)
+				return
+
 			if (
 				event.target instanceof Element &&
 				!event.target.closest(INTERACTIVE_SELECTOR)

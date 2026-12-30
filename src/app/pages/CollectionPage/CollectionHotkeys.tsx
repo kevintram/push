@@ -25,7 +25,7 @@ type CollectionHotkeysProps = {
 	onSelectAdjacent: (step: -1 | 1, extend: boolean) => void
 	onSelectAll: () => void
 	onMove: (direction: MoveDirection) => void
-	/** Opens the selected card, or renames the selected section. */
+	/** Edits the selected card, or renames the selected section. */
 	onOpen: () => void
 	onClear: () => void
 	/** Whether a card or section can be created now, not while one is. */
@@ -36,7 +36,7 @@ type CollectionHotkeysProps = {
 
 /**
  * Keyboard control of the collection page's selection, and the keys that add
- * to the page. The arrows and Mod+A also start a selection; the move, open,
+ * to the page. The arrows and Mod+A also start a selection; the move, edit,
  * and clear keys act only on one. Keys typed into a field keep their own
  * meaning, as do a menu's own navigation keys.
  */

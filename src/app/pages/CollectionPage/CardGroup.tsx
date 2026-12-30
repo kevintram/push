@@ -2,6 +2,7 @@ import type { Id } from '@convex/_generated/dataModel'
 import * as stylex from '@stylexjs/stylex'
 import type { ReactNode } from 'react'
 
+import type { CardCursor } from '~/modules/reps/components/CardFields'
 import { CollectionCard } from '~/modules/reps/components/CollectionCard'
 // StyleX's dev server only resolves shared constants through the `~` alias.
 import { tableMarker } from '~/modules/reps/components/table.stylex'
@@ -23,6 +24,9 @@ const styles = stylex.create({
 	},
 })
 
+/** The card whose text is being edited, and where its cursor starts. */
+export type EditingCard = { id: Id<'cards'>; cursor: CardCursor }
+
 type CardGroupProps = {
 	cards: ReadonlyArray<Card>
 	today: DateString
@@ -36,6 +40,9 @@ type CardGroupProps = {
 	onAddSection: () => void
 	selectedCardIds: ReadonlySet<Id<'cards'>>
 	onSelectCard: (cardId: Id<'cards'>, mode: SelectMode) => void
+	editingCard: EditingCard | null
+	onEditCard: (card: EditingCard) => void
+	onEditCardEnd: () => void
 }
 
 /** One group of cards on the collection page, followed by its "Add" menu. */
@@ -50,6 +57,9 @@ export function CardGroup({
 	onAddSection,
 	selectedCardIds,
 	onSelectCard,
+	editingCard,
+	onEditCard,
+	onEditCardEnd,
 }: CardGroupProps) {
 	return (
 		<div {...stylex.props(styles.group, tableMarker)}>
@@ -65,6 +75,13 @@ export function CardGroup({
 						onSelect={event =>
 							onSelectCard(card._id, selectModeFor(event))
 						}
+						editingFrom={
+							editingCard?.id === card._id
+								? editingCard.cursor
+								: null
+						}
+						onEdit={cursor => onEditCard({ id: card._id, cursor })}
+						onEditEnd={onEditCardEnd}
 					/>
 				))}
 			</ul>

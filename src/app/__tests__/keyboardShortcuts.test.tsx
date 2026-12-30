@@ -320,7 +320,7 @@ describe('keyboard shortcuts', () => {
 			const user = userEvent.setup()
 			// The new card resolves to one the cache already holds.
 			const { mutation, router } = renderCollection(cardId)
-			await screen.findByRole('link', { name: card.prompt })
+			await screen.findByRole('button', { name: card.prompt })
 
 			await user.keyboard('c')
 			expect(lastMutationArgs(mutation)).toEqual({ collectionId })
@@ -338,7 +338,7 @@ describe('keyboard shortcuts', () => {
 			const user = userEvent.setup()
 			const { mutation } = renderCollection(cardId)
 			await user.click(
-				await screen.findByRole('link', {
+				await screen.findByRole('button', {
 					name: sectionCard.prompt,
 				}),
 			)
@@ -350,7 +350,7 @@ describe('keyboard shortcuts', () => {
 			})
 
 			await user.click(
-				screen.getByRole('link', { name: sectionCard.prompt }),
+				screen.getByRole('button', { name: sectionCard.prompt }),
 			)
 			await user.keyboard('c')
 			expect(lastMutationArgs(mutation)).toEqual({
@@ -362,7 +362,7 @@ describe('keyboard shortcuts', () => {
 		it('creates a subcollection with Alt+C', async () => {
 			const user = userEvent.setup()
 			const { mutation } = renderCollection(collectionId)
-			await screen.findByRole('link', { name: card.prompt })
+			await screen.findByRole('button', { name: card.prompt })
 
 			await user.keyboard('{Alt>}c{/Alt}')
 			expect(lastMutationArgs(mutation)).toEqual({
@@ -374,7 +374,7 @@ describe('keyboard shortcuts', () => {
 			const user = userEvent.setup()
 			const { mutation } = renderCollection()
 			await user.click(
-				await screen.findByRole('link', { name: card.prompt }),
+				await screen.findByRole('button', { name: card.prompt }),
 			)
 
 			await user.keyboard('f')

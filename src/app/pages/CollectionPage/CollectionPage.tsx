@@ -326,7 +326,10 @@ export function CollectionPage() {
 
 						<SubcollectionsPanel collectionId={collectionId} />
 
-						<CollectionCards collectionId={collectionId} />
+						<CollectionCards
+							key={collectionId}
+							collectionId={collectionId}
+						/>
 					</div>
 				</div>
 			</div>
