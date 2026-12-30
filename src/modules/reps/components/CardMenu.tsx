@@ -29,16 +29,10 @@ type CardMenuProps = {
 	 * List rows bind keys only inside their open menu.
 	 */
 	hasHotkeys?: boolean
-	/** Styles for the menu trigger, such as revealing it on hover. */
-	triggerXstyle?: stylex.StyleXStyles
 }
 
 /** A card's actions menu, with the dialogs its items open. */
-export function CardMenu({
-	card,
-	hasHotkeys = false,
-	triggerXstyle,
-}: CardMenuProps) {
+export function CardMenu({ card, hasHotkeys = false }: CardMenuProps) {
 	const scope = `card-menu-${useId()}`
 	const [isOpen, setIsOpen] = useState(false)
 	const [menuElement, setMenuElement] = useState<HTMLDivElement | null>(null)
@@ -76,8 +70,7 @@ export function CardMenu({
 							iconOnly
 							shape='round'
 							variant='ghost'
-							size='small'
-							xstyle={triggerXstyle}
+							size='tiny'
 						/>
 					}
 				>
