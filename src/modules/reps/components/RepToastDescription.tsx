@@ -12,11 +12,10 @@ const styles = stylex.create({
 	// Centers the strength bars on the text rather than its baseline.
 	root: {
 		alignItems: 'center',
-		columnGap: spacing.s12,
+		columnGap: spacing.s8,
 		display: 'inline-flex',
 		flexWrap: 'wrap',
 	},
-	// Bold values let the gap alone separate the due date from the strength.
 	value: {
 		color: colorsSemantic.textPrimary,
 		fontWeight: fontWeights.semibold,
@@ -44,6 +43,7 @@ export function RepToastDescription({ rep, card }: RepToastDescriptionProps) {
 			<span>
 				Due next <span {...stylex.props(styles.value)}>{due}</span>
 			</span>
+			<span aria-hidden='true'>·</span>
 			<span {...stylex.props(styles.value)}>
 				<RepStrength rep={rep} size='micro' />
 			</span>
