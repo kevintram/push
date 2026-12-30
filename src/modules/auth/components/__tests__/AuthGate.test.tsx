@@ -1,5 +1,13 @@
 import { act, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+	afterEach,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	type MockInstance,
+	vi,
+} from 'vitest'
 
 import { AuthGate } from '../AuthGate'
 
@@ -9,6 +17,7 @@ const auth = vi.hoisted(() => ({
 	isLoaded: true,
 	isSignedIn: false as boolean | undefined,
 	signOut: vi.fn(async () => {}),
+	userId: undefined as string | null | undefined,
 }))
 
 vi.mock('@clerk/react', () => ({
@@ -25,13 +34,23 @@ vi.mock('@clerk/react', () => ({
 			data-testid='sign-in-form'
 		/>
 	),
-	useAuth: () => ({ isLoaded: auth.isLoaded, isSignedIn: auth.isSignedIn }),
+	useAuth: () => ({
+		isLoaded: auth.isLoaded,
+		isSignedIn: auth.isSignedIn,
+		userId: auth.userId,
+	}),
 	useClerk: () => ({ signOut: auth.signOut, status: auth.clerkStatus }),
 }))
 
 vi.mock('convex/react', () => ({
 	useConvexAuth: () => ({ isAuthenticated: auth.isConvexAuthenticated }),
 }))
+
+function signInAs(userId: string | null) {
+	auth.userId = userId
+	auth.isSignedIn = userId !== null
+	auth.isConvexAuthenticated = userId !== null
+}
 
 // A new element each time, since React skips one it has already rendered.
 function gate() {
@@ -49,6 +68,8 @@ function advance(ms: number) {
 }
 
 describe('AuthGate', () => {
+	let reload: MockInstance
+
 	beforeEach(() => {
 		vi.useFakeTimers()
 		auth.clerkStatus = 'ready'
@@ -56,10 +77,15 @@ describe('AuthGate', () => {
 		auth.isLoaded = true
 		auth.isSignedIn = false
 		auth.signOut.mockClear()
+		auth.userId = null
+		reload = vi
+			.spyOn(window.location, 'reload')
+			.mockImplementation(() => {})
 	})
 
 	afterEach(() => {
 		vi.useRealTimers()
+		vi.restoreAllMocks()
 		window.history.replaceState(null, '', '/')
 	})
 
@@ -172,5 +198,33 @@ describe('AuthGate', () => {
 		view.rerender(gate())
 
 		expect(screen.getByText('Route content')).toBeInTheDocument()
+	})
+
+	it.each([
+		['after a sign-out', [null, 'user-b']],
+		['directly, as from another tab', ['user-b']],
+	])('reloads instead of showing the app to a new user %s', (_, users) => {
+		signInAs('user-a')
+		const view = render(gate())
+
+		for (const user of users) {
+			signInAs(user)
+			view.rerender(gate())
+		}
+
+		expect(reload).toHaveBeenCalledOnce()
+		expect(screen.queryByText('Route content')).not.toBeInTheDocument()
+	})
+
+	it('does not reload for the first sign-in, or the same user again', () => {
+		const view = render(gate())
+
+		for (const user of ['user-a', null, 'user-a']) {
+			signInAs(user)
+			view.rerender(gate())
+		}
+
+		expect(screen.getByText('Route content')).toBeInTheDocument()
+		expect(reload).not.toHaveBeenCalled()
 	})
 })
