@@ -1,4 +1,3 @@
-import type { Id } from '@convex/_generated/dataModel'
 import type {
 	Collection,
 	CollectionDetail,
@@ -6,13 +5,14 @@ import type {
 import * as stylex from '@stylexjs/stylex'
 import { Link } from '@tanstack/react-router'
 
-import { BreadcrumbItem, BreadcrumbLink } from '~/components/ui'
+import { BreadcrumbItem, BreadcrumbLink, BreadcrumbPage } from '~/components/ui'
 import { CollectionPathBreadcrumbs } from '~/modules/collections/components/CollectionPathBreadcrumbs'
 import { formatBreadcrumbLabel } from '~/modules/collections/utils/formatBreadcrumbLabel'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { breakpoints } from '~/styles/tokens.stylex'
 
 import type { Card } from '../types/rep.types'
+import { cardLinkOptions } from '../utils/cardLinkOptions'
 
 const styles = stylex.create({
 	// The trail's end, though still a way to the card.
@@ -27,7 +27,6 @@ const styles = stylex.create({
 
 type RepDialogBreadcrumbsProps = {
 	card: Card | undefined
-	cardId: Id<'cards'>
 	collection: CollectionDetail | undefined
 	/** Called when any breadcrumb link is clicked. */
 	onNavigate: () => void
@@ -35,7 +34,6 @@ type RepDialogBreadcrumbsProps = {
 
 export function RepDialogBreadcrumbs({
 	card,
-	cardId,
 	collection,
 	onNavigate,
 }: RepDialogBreadcrumbsProps) {
@@ -51,18 +49,21 @@ export function RepDialogBreadcrumbs({
 				onNavigate={onNavigate}
 			>
 				<BreadcrumbItem>
-					<BreadcrumbLink
-						xstyle={styles.card}
-						render={
-							<Link
-								to='/cards/$cardId'
-								params={{ cardId }}
-								onClick={onNavigate}
-							/>
-						}
-					>
-						{formatBreadcrumbLabel(card?.prompt ?? 'Card')}
-					</BreadcrumbLink>
+					{card ? (
+						<BreadcrumbLink
+							xstyle={styles.card}
+							render={
+								<Link
+									{...cardLinkOptions(card)}
+									onClick={onNavigate}
+								/>
+							}
+						>
+							{formatBreadcrumbLabel(card.prompt)}
+						</BreadcrumbLink>
+					) : (
+						<BreadcrumbPage>Card</BreadcrumbPage>
+					)}
 				</BreadcrumbItem>
 			</CollectionPathBreadcrumbs>
 		</div>

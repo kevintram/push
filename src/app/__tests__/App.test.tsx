@@ -6,7 +6,10 @@ import { ConvexReactClient } from 'convex/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { collectionQueries } from '~/modules/collections/api/collectionQueries'
+import { cardQueries } from '~/modules/reps/api/cardQueries'
 import { dueQueries } from '~/modules/reps/api/dueQueries'
+import { cardLinkOptions } from '~/modules/reps/utils/cardLinkOptions'
 import { todayIso } from '~/utils/date'
 
 import {
@@ -177,7 +180,10 @@ describe('v2 app setup', () => {
 			name: 'Open',
 		})
 		expect(openLink.tagName).toBe('A')
-		expect(openLink).toHaveAttribute('href', '/cards/card-1')
+		expect(openLink).toHaveAttribute(
+			'href',
+			`/collection/${collectionId}?card=card-1`,
+		)
 		expect(screen.getByRole('form', { name: 'New rep' })).toBeVisible()
 	})
 
@@ -794,6 +800,90 @@ describe('v2 app setup', () => {
 			await user.pointer({ keys: '[/MouseLeft]', target: second })
 			expect(second).toHaveFocus()
 			expect(screen.getByRole('toolbar')).toHaveTextContent('1 card')
+		})
+
+		it('selects and scrolls to the card in the address, each time its link is followed', async () => {
+			const user = userEvent.setup()
+			const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView')
+			const { router } = renderRoute(
+				`/collection/${collectionId}?card=${secondCard._id}`,
+				{ collectionCards: [firstCard, secondCard] },
+			)
+			const linked = await screen.findByRole('button', {
+				name: secondCard.prompt,
+			})
+			expect(linked).toHaveFocus()
+			expect(scrollIntoView.mock.contexts.at(-1)).toBe(linked)
+			expect(
+				screen.queryByRole('textbox', { name: 'Card prompt' }),
+			).not.toBeInTheDocument()
+
+			// The address only sets where the selection starts.
+			const first = screen.getByRole('button', { name: firstCard.prompt })
+			await user.click(first)
+			expect(first).toHaveFocus()
+
+			scrollIntoView.mockClear()
+			await act(() => router.navigate(cardLinkOptions(secondCard)))
+			expect(linked).toHaveFocus()
+			expect(scrollIntoView.mock.contexts.at(-1)).toBe(linked)
+
+			// Reloading the page's data is not following the link.
+			await user.click(first)
+			await act(() => router.invalidate())
+			expect(first).toHaveFocus()
+		})
+
+		it('shows a searched card over the scroll position and focus the page would restore', async () => {
+			const user = userEvent.setup()
+			const { queryClient } = renderCollection()
+			await screen.findByRole('button', { name: secondCard.prompt })
+			queryClient.setQueryData(cardQueries.search('second').queryKey, [
+				{
+					_id: secondCard._id,
+					collectionId,
+					pathTitles: [collection.title],
+					prompt: 'Found card',
+					answer: '',
+				},
+			])
+			queryClient.setQueryData(
+				collectionQueries.search('second').queryKey,
+				[],
+			)
+
+			const page = screen.getByRole('main')
+			vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(
+				() => {
+					page.scrollTop = 100
+				},
+			)
+			page.scrollTop = 500
+			fireEvent.scroll(page)
+
+			await user.click(screen.getByRole('button', { name: 'Search' }))
+			await user.type(await screen.findByRole('searchbox'), 'second')
+			await user.click(
+				await screen.findByRole('link', { name: /Found card/ }),
+			)
+
+			await waitFor(() =>
+				expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+			)
+			expect(
+				screen.getByRole('button', { name: secondCard.prompt }),
+			).toHaveFocus()
+			expect(page.scrollTop).toBe(100)
+
+			await user.click(
+				screen.getByRole('button', { name: 'Expand sidebar' }),
+			)
+			expect(
+				await screen.findByRole('link', {
+					name: collection.title,
+					current: 'page',
+				}),
+			).toBeInTheDocument()
 		})
 
 		it('discards a new card left blank, but keeps one with text and an old one cleared', async () => {

@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex'
 import { Link } from '@tanstack/react-router'
 
 import { DialogClose } from '~/components/ui'
+import { cardLinkOptions } from '~/modules/reps/utils/cardLinkOptions'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { radii, spacing } from '~/styles/tokens.stylex'
 
@@ -65,9 +66,11 @@ export function SearchResultItem({ result }: SearchResultItemProps) {
 					nativeButton={false}
 					render={
 						<Link
-							params={{ cardId: result.id }}
+							{...cardLinkOptions({
+								_id: result.id,
+								collectionId: result.collectionId,
+							})}
 							role='link'
-							to='/cards/$cardId'
 						/>
 					}
 					{...stylex.props(styles.link)}

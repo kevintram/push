@@ -18,6 +18,7 @@ describe('searchResults', () => {
 	it('builds collection and card labels', () => {
 		const card: CardSearchResult = {
 			_id: 'card-1' as Id<'cards'>,
+			collectionId: 'collection-1' as Id<'collections'>,
 			pathTitles: ['Science', 'Biology'],
 			prompt: 'What is mitosis?',
 			answer: 'Cell division',
@@ -48,6 +49,7 @@ describe('searchResults', () => {
 		}
 		const rootCard: CardSearchResult = {
 			_id: 'card-root' as Id<'cards'>,
+			collectionId: 'collection-1' as Id<'collections'>,
 			pathTitles: ['Root'],
 			prompt: 'Card',
 			answer: '',
@@ -64,6 +66,7 @@ describe('searchResults', () => {
 	it('falls back to Untitled for blank ancestor titles', () => {
 		const card: CardSearchResult = {
 			_id: 'card-blank' as Id<'cards'>,
+			collectionId: 'collection-1' as Id<'collections'>,
 			pathTitles: ['  ', 'Biology'],
 			prompt: 'Card',
 			answer: '',

@@ -9,7 +9,11 @@ type SearchResultBase = {
 }
 
 export type SearchResultItem =
-	| (SearchResultBase & { id: Id<'cards'>; kind: 'card' })
+	| (SearchResultBase & {
+			collectionId: Id<'collections'>
+			id: Id<'cards'>
+			kind: 'card'
+	  })
 	| (SearchResultBase & { id: Id<'collections'>; kind: 'collection' })
 
 export type CollectionSearchResultItem = Extract<
@@ -50,6 +54,7 @@ export function buildCardResults(
 	return cards.map(card => {
 		const title = card.prompt.trim() || UNTITLED
 		return {
+			collectionId: card.collectionId,
 			id: card._id,
 			kind: 'card',
 			pathText: buildPathText(card.pathTitles, title),

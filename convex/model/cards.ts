@@ -446,6 +446,7 @@ export async function search(
 
 		return {
 			_id: hit._id,
+			collectionId: hit.collectionId,
 			prompt: hit.prompt,
 			answer: hit.answer,
 			pathTitles: pathIds

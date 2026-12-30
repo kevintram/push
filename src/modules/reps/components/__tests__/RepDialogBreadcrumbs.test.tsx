@@ -7,20 +7,28 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
+import type { Card } from '../../types/rep.types'
 import { RepDialogBreadcrumbs } from '../RepDialogBreadcrumbs'
 
 vi.mock('@tanstack/react-router', () => ({
 	Link: ({
 		children,
 		params: _params,
+		search,
+		state: _state,
 		to,
 		...props
 	}: {
 		children?: ReactNode
 		params?: unknown
+		search?: { card?: string }
+		state?: unknown
 		to?: string
 	}) => (
-		<a href={to ?? '#'} {...props}>
+		<a
+			href={`${to}${search?.card ? `?card=${search.card}` : ''}`}
+			{...props}
+		>
 			{children}
 		</a>
 	),
@@ -48,11 +56,11 @@ function collectionDetail(ids: Array<string>): CollectionDetail {
 function renderBreadcrumbs(
 	collection: CollectionDetail | undefined,
 	onNavigate = vi.fn(),
+	card?: Card,
 ) {
 	return render(
 		<RepDialogBreadcrumbs
-			card={undefined}
-			cardId={'card' as Id<'cards'>}
+			card={card}
 			collection={collection}
 			onNavigate={onNavigate}
 		/>,
@@ -103,9 +111,17 @@ describe('RepDialogBreadcrumbs', () => {
 		renderBreadcrumbs(
 			collectionDetail(['root', 'grandparent', 'ancestor', 'collection']),
 			onNavigate,
+			{
+				_id: 'card' as Id<'cards'>,
+				collectionId: 'collection' as Id<'collections'>,
+				prompt: 'What is a cell?',
+			} as Card,
 		)
 
-		for (const label of ['root', 'collection', 'Card']) {
+		expect(
+			screen.getByRole('link', { name: 'What is a cell?' }),
+		).toHaveAttribute('href', '/collection/$collectionId?card=card')
+		for (const label of ['root', 'collection', 'What is a cell?']) {
 			fireEvent.click(screen.getByRole('link', { name: label }))
 		}
 		fireEvent.click(

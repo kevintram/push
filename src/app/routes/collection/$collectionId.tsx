@@ -18,6 +18,11 @@ export const Route = createFileRoute('/collection/$collectionId')({
 			collectionId: params.collectionId,
 		}),
 	},
+	// `card` links to one card in the collection.
+	validateSearch: (search): { card?: Id<'cards'> } =>
+		typeof search.card === 'string'
+			? { card: search.card as Id<'cards'> }
+			: {},
 	loader: async ({ context: { auth, queryClient }, params }) => {
 		if (!auth.isAuthenticated) return
 

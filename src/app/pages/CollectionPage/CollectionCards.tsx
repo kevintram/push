@@ -32,6 +32,7 @@ import { SectionTitle } from './SectionTitle'
 import { SelectionActionBar } from './SelectionActionBar'
 import { selectionContents } from './selectionContents'
 import { useCollectionSelection } from './useCollectionSelection'
+import { useLinkedCard } from './useLinkedCard'
 
 const styles = stylex.create({
 	groups: {
@@ -218,6 +219,7 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 	// Checked against the page's cards, since one deleted elsewhere while it is
 	// edited never reports that editing ended.
 	const isEditingCard = cards.some(card => card._id === editingCard?.id)
+	useLinkedCard(cardId => selectCard(cardId, 'only'))
 	const isAdding = createCard.isPending || createSection.isPending
 
 	return (

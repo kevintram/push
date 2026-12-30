@@ -171,6 +171,7 @@ export function renderRoute(
 	const convexClient = createTestConvexClient()
 
 	const router = createRouter({
+		scrollRestoration: true,
 		routeTree,
 		context: {
 			auth: {

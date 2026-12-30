@@ -820,7 +820,9 @@ describe('cards', () => {
 
 		await expect(
 			asUserA.query(api.cards.search, { query: 'Findme' }),
-		).resolves.toMatchObject([{ pathTitles: ['Root collection'] }])
+		).resolves.toMatchObject([
+			{ collectionId: rootId, pathTitles: ['Root collection'] },
+		])
 	})
 
 	it('includes every ancestor and the containing collection root-first for a deeply nested card', async () => {

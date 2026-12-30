@@ -128,6 +128,7 @@ export const cardPlacement = v.object({
 
 export const cardSearchResult = v.object({
 	_id: v.id('cards'),
+	collectionId: v.id('collections'),
 	prompt: v.string(),
 	answer: v.string(),
 	pathTitles: v.array(v.string()), // the titles of the card's collection path

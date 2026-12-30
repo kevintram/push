@@ -31,9 +31,16 @@ vi.mock('@tanstack/react-router', async importOriginal => {
 		Link: ({
 			children,
 			params: _params,
+			search: _search,
+			state: _state,
 			to,
 			...props
-		}: ComponentProps<'a'> & { params: unknown; to: string }) => (
+		}: ComponentProps<'a'> & {
+			params: unknown
+			search?: unknown
+			state?: unknown
+			to: string
+		}) => (
 			<a href={to} {...props}>
 				{children}
 			</a>
@@ -55,6 +62,7 @@ const cards: Array<CardSearchResult> = Array.from(
 	{ length: 4 },
 	(_, index) => ({
 		_id: `card-${index}` as Id<'cards'>,
+		collectionId: 'collection-0' as Id<'collections'>,
 		pathTitles: ['Collection 0'],
 		prompt: `Card ${index}`,
 		answer: `Answer ${index}`,
