@@ -796,6 +796,70 @@ describe('v2 app setup', () => {
 			expect(screen.getByRole('toolbar')).toHaveTextContent('1 card')
 		})
 
+		it('discards a new card left blank, but keeps one with text and an old one cleared', async () => {
+			const user = userEvent.setup()
+			const mutation = vi.spyOn(ConvexReactClient.prototype, 'mutation')
+			// The new card resolves to a blank one the cache already holds.
+			mutation.mockResolvedValue(secondCard._id)
+			renderRoute(`/collection/${collectionId}`, {
+				collectionCards: [
+					firstCard,
+					{ ...secondCard, prompt: '', answer: '' },
+				],
+			})
+			const calls = () => mutation.mock.calls.map(([, args]) => args)
+			const add = async () => {
+				await user.click(
+					screen.getByRole('button', { name: 'Add to cards' }),
+				)
+				await user.click(
+					await screen.findByRole('menuitem', { name: 'Card' }),
+				)
+				await waitFor(() =>
+					expect(
+						screen.getByRole('textbox', { name: 'Card prompt' }),
+					).toHaveFocus(),
+				)
+			}
+			await screen.findByRole('button', { name: firstCard.prompt })
+
+			await add()
+			await user.keyboard('Text{Escape}')
+			expect(calls()).toEqual([
+				{ collectionId },
+				{ cardId: secondCard._id, prompt: 'Text' },
+			])
+
+			await user.dblClick(
+				screen.getByRole('button', { name: firstCard.prompt }),
+			)
+			await user.clear(
+				screen.getByRole('textbox', { name: 'Card prompt' }),
+			)
+			await user.clear(
+				screen.getByRole('textbox', { name: 'Card answer' }),
+			)
+			await user.keyboard('{Escape}')
+			expect(calls()).not.toContainEqual({ cardIds: [cardId] })
+
+			mutation.mockClear()
+			await add()
+			await user.keyboard(' {Escape}')
+			// Saved before it is deleted, not after, which would fail.
+			expect(calls()).toEqual([
+				{ collectionId },
+				{ cardId: secondCard._id, prompt: ' ' },
+				{ cardIds: [secondCard._id] },
+			])
+			// The card above takes the selection, not the deleted one.
+			await waitFor(() =>
+				expect(
+					screen.getByRole('button', { name: firstCard.prompt }),
+				).toHaveFocus(),
+			)
+			expect(screen.getByRole('toolbar')).toHaveTextContent('1 card')
+		})
+
 		it('moves the selected card with Mod+arrows, across into a section', async () => {
 			const user = userEvent.setup()
 			const { mutation } = renderCollection()

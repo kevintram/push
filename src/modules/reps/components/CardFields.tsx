@@ -5,7 +5,6 @@ import { Textarea } from '~/components/ui'
 
 import { type EditableCardField, useCardField } from '../hooks/useCardField'
 import type { Card } from '../types/rep.types'
-import { takePromptFocus } from '../utils/newCardFocus'
 
 const styles = stylex.create({
 	// Keeps its space, so nothing moves when it shows.
@@ -56,10 +55,6 @@ export function CardFields({
 		field.focus()
 		field.setSelectionRange(field.value.length, field.value.length)
 	}, [])
-
-	useEffect(() => {
-		if (takePromptFocus(cardId)) promptRef.current?.focus()
-	}, [cardId])
 
 	const prompt = useCardField({
 		field: 'prompt',

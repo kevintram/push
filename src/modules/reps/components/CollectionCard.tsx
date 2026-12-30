@@ -190,8 +190,11 @@ type CollectionCardProps = {
 	onSelect: (event: MouseEvent | KeyboardEvent) => void
 	/** Run on a double click on the text, or Enter while the card has focus. */
 	onEdit: (field: EditableCardField) => void
-	/** Run on Escape, or once focus leaves the text. */
-	onEditEnd: () => void
+	/**
+	 * Run on Escape, or once focus leaves the text, with whether both fields
+	 * were left blank.
+	 */
+	onEditEnd: (isBlank: boolean) => void
 }
 
 /**
@@ -230,7 +233,11 @@ export function CollectionCard({
 		)
 		// Switching to another window blurs the field but leaves it active.
 		const isWindowBlur = document.activeElement === event.target
-		if (!isStillInFields && !isWindowBlur) onEditEnd()
+		if (isStillInFields || isWindowBlur) return
+
+		// Read from the fields, since `card` may not have their latest text.
+		const fields = [...event.currentTarget.querySelectorAll('textarea')]
+		onEditEnd(fields.every(field => !field.value.trim()))
 	}
 
 	const handleFieldsKeyDown = (event: KeyboardEvent) => {
@@ -240,10 +247,12 @@ export function CollectionCard({
 		if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
 
 		event.preventDefault()
-		// Blurring saves the text and ends editing. Focus follows the selection.
+		// Focus follows the selection. Selected first, so that ending the edit
+		// can select something else if the card goes away.
+		onSelect(event)
+		// Blurring saves the text and ends editing.
 		const field = event.target as HTMLElement
 		field.blur()
-		onSelect(event)
 	}
 
 	return (

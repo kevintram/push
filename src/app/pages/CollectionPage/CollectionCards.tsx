@@ -1,7 +1,6 @@
 import type { Id } from '@convex/_generated/dataModel'
 import * as stylex from '@stylexjs/stylex'
 import { queryOptions, useSuspenseQueries } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useMemo, useState } from 'react'
 
 import { useToday } from '~/hooks/useToday'
@@ -13,9 +12,9 @@ import {
 import {
 	cardQueries,
 	useCreateCard,
+	useDiscardCard,
 	useMoveCards,
 } from '~/modules/reps/api/cardQueries'
-import { focusPromptWhenOpened } from '~/modules/reps/utils/newCardFocus'
 import { buttonSizes, spacing } from '~/styles/tokens.stylex'
 
 import { CardGroup, type EditingCard } from './CardGroup'
@@ -24,6 +23,7 @@ import {
 	type MoveDirection,
 	planCardMove,
 	planSectionMove,
+	selectionOrder,
 } from './collectionOrder'
 import { type SelectMode, selectModeFor } from './collectionSelection'
 import { groupCardsBySection } from './groupCardsBySection'
@@ -95,28 +95,57 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 	const [editingCard, setEditingCard] = useState<EditingCard | null>(null)
 	const createSection = useCreateSection()
 	const createCard = useCreateCard()
+	const discardCard = useDiscardCard()
 	const moveSections = useMoveSections()
 	const moveCard = useMoveCards()
-	const navigate = useNavigate()
 	const today = useToday()
+
+	// A card is either selected or being edited. Were it both, its highlight
+	// would flash as a click elsewhere ends the edit and then clears it.
+	const editCard = useCallback(
+		(editing: EditingCard) => {
+			clear()
+			setEditingCard(editing)
+		},
+		[clear],
+	)
+	const endCardEdit = (isBlank: boolean) => {
+		setEditingCard(null)
+		if (!editingCard?.isNew || !isBlank) return
+
+		const discard = () => discardCard.mutate(editingCard.id)
+		// A press that ends editing finishes first, so that what it is on doesn't
+		// move from under the pointer. The press decides what is selected.
+		if (document.querySelector(':active')) {
+			document.addEventListener('mouseup', discard, { once: true })
+			return
+		}
+		discard()
+
+		// Stays in the group, so the keys keep adding there. Above a card is
+		// another of its group, or else its section.
+		const order = selectionOrder(grouped)
+		const above =
+			order[order.findIndex(({ id }) => id === editingCard.id) - 1]
+		if (above) select(above)
+		else clear()
+	}
 
 	const handleCreateCard = useCallback(
 		(sectionId?: Id<'sections'>) => {
 			createCard.mutate(
 				{ collectionId, sectionId },
 				{
-					onSuccess: cardId => {
-						// A new card is blank, so it opens ready to type.
-						focusPromptWhenOpened(cardId)
-						void navigate({
-							to: '/cards/$cardId',
-							params: { cardId },
-						})
-					},
+					onSuccess: cardId =>
+						editCard({
+							id: cardId,
+							field: 'prompt',
+							isNew: true,
+						}),
 				},
 			)
 		},
-		[createCard, navigate, collectionId],
+		[createCard, collectionId, editCard],
 	)
 
 	// A new section goes right below the group whose menu added it. The
@@ -168,17 +197,6 @@ export function CollectionCards({ collectionId }: CollectionCardsProps) {
 		},
 		[grouped, selectedSectionIds, selectedCardIds, moveCard, moveSections],
 	)
-
-	// A card is either selected or being edited. Were it both, its highlight
-	// would flash as a click elsewhere ends the edit and then clears it.
-	const editCard = useCallback(
-		(editing: EditingCard) => {
-			clear()
-			setEditingCard(editing)
-		},
-		[clear],
-	)
-	const endCardEdit = useCallback(() => setEditingCard(null), [])
 
 	// Only a single card or section is edited at a time.
 	const handleOpen = useCallback(() => {

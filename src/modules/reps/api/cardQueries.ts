@@ -174,6 +174,31 @@ export function useMoveCards() {
 	})
 }
 
+/** Deletes a new card that was left blank, without a word about it. */
+export function useDiscardCard() {
+	const mutationFn = useConvexMutation(api.cards.remove).withOptimisticUpdate(
+		(localStore, { cardIds }) => {
+			for (const { args, value: cards } of localStore.getAllQueries(
+				api.cards.listByCollection,
+			)) {
+				if (!cards?.some(card => cardIds.includes(card._id))) continue
+
+				localStore.setQuery(
+					api.cards.listByCollection,
+					args,
+					cards.filter(card => !cardIds.includes(card._id)),
+				)
+			}
+		},
+	)
+	return useMutation({
+		mutationFn: (cardId: Id<'cards'>) => mutationFn({ cardIds: [cardId] }),
+		// Goes away offline too, before anyone can type in it again.
+		networkMode: 'always',
+		onError: error => toastError('Failed to delete card', error),
+	})
+}
+
 export function useDeleteCards() {
 	const navigate = useNavigate()
 	const matchRoute = useMatchRoute()
