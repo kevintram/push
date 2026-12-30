@@ -2,7 +2,7 @@ import type { Id } from '@convex/_generated/dataModel'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { ComponentProps } from 'react'
+import { type ComponentProps, useRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { DialogContent, DialogTitle, TooltipProvider } from '~/components/ui'
@@ -50,30 +50,42 @@ function rep(id: string, overrides: Partial<Rep>): Rep {
 	} as Rep
 }
 
+let client: QueryClient
+
+/** The card row around the popover, which drops it once no reps are left. */
+function Row({ repCount }: { repCount: number }) {
+	const rowRef = useRef<HTMLDivElement>(null)
+	return (
+		<QueryClientProvider client={client}>
+			<TooltipProvider>
+				<div ref={rowRef}>
+					{repCount > 0 ? (
+						<RepsPopover
+							align='start'
+							anchor={rowRef}
+							card={
+								{ _id: 'card-1', repCount } as unknown as Card
+							}
+							today='2026-12-20'
+						/>
+					) : null}
+					<button type='button'>Card actions</button>
+				</div>
+			</TooltipProvider>
+		</QueryClientProvider>
+	)
+}
+
 async function openReps(reps: Array<Rep>) {
 	data.reps = reps
 	const user = userEvent.setup()
-	render(
-		<QueryClientProvider client={new QueryClient()}>
-			<TooltipProvider>
-				<RepsPopover
-					align='start'
-					card={
-						{
-							_id: 'card-1',
-							repCount: reps.length,
-						} as unknown as Card
-					}
-					today='2026-12-20'
-					anchor={null}
-				/>
-			</TooltipProvider>
-		</QueryClientProvider>,
-	)
+	client = new QueryClient()
+	const { rerender } = render(<Row repCount={reps.length} />)
 	await user.click(
 		screen.getByRole('button', { name: new RegExp(`^${reps.length} rep`) }),
 	)
 	return {
+		rerender,
 		user,
 		popover: await screen.findByRole('dialog', { name: 'Reps' }),
 	}
@@ -116,15 +128,6 @@ describe('RepsPopover', () => {
 		expect(oldest).toHaveTextContent(/^Good.*new$/)
 	})
 
-	it('says when a card has no reps', async () => {
-		const { popover } = await openReps([])
-
-		expect(
-			await within(popover).findByText('No reps yet'),
-		).toBeInTheDocument()
-		expect(within(popover).queryByRole('list')).not.toBeInTheDocument()
-	})
-
 	it('opens a rep from its row, by click or Enter', async () => {
 		const { user, popover } = await openReps([
 			rep('rep-2', { date: '2026-12-08' }),
@@ -152,5 +155,22 @@ describe('RepsPopover', () => {
 		expect(
 			await screen.findByRole('dialog', { name: 'Rep on 2026-12-08' }),
 		).toBeVisible()
+	})
+
+	it('moves focus along the row when the last rep is deleted', async () => {
+		const { rerender, user, popover } = await openReps([
+			rep('rep-1', { date: '2026-12-08' }),
+		])
+		await user.click(await within(popover).findByRole('button'))
+		await screen.findByRole('dialog', { name: 'Rep on 2026-12-08' })
+
+		rerender(<Row repCount={0} />)
+
+		await waitFor(() =>
+			expect(
+				screen.getByRole('button', { name: 'Card actions' }),
+			).toHaveFocus(),
+		)
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 	})
 })
