@@ -624,6 +624,31 @@ describe('v2 app setup', () => {
 		).toHaveAttribute('aria-current', 'page')
 	})
 
+	it('tabs between collections in the sidebar without stopping on their drag handles', async () => {
+		const user = userEvent.setup()
+		window.localStorage.setItem('appSidebarExpanded', 'true')
+		const second: Doc<'collections'> = {
+			...collection,
+			_id: 'collection-2' as Id<'collections'>,
+			title: 'Second',
+		}
+		renderRoute(`/collection/${collectionId}`, { collections: [second] })
+
+		const tree = await screen.findByRole('navigation', {
+			name: 'Collection tree',
+		})
+		await within(tree).findByRole('link', { name: 'Second' })
+		const [first, next] = within(tree).getAllByRole('link')
+		// dnd-kit sets up its handles after the rows mount.
+		await waitFor(() =>
+			expect(first?.closest('[aria-roledescription]')).toBeTruthy(),
+		)
+
+		first?.focus()
+		await user.tab()
+		expect(next).toHaveFocus()
+	})
+
 	it('lists only direct children in the subcollections panel', async () => {
 		const child: Doc<'collections'> = {
 			...collection,
