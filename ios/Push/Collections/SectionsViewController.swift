@@ -17,22 +17,20 @@ final class SectionsViewController: UICollectionViewController {
 
 	private let collection: CardCollection.ID
 	private let session: Session
-	private let sections: LiveQuery<[CardSection]>
-	private let cards: LiveQuery<[Card]>
+	private let page: CollectionPage
 	private var isAdding = false
-	private var isMoving = false
+	/// Dragged sections still being saved where they were dropped.
+	private var movesInProgress = 0
 	/// The row to put the cursor in once it is on screen.
 	private var focus: Item?
 	private lazy var dataSource = makeDataSource()
 
 	init(
-		collection: CardCollection.ID, sections: LiveQuery<[CardSection]>, cards: LiveQuery<[Card]>,
-		session: Session, start: Start
+		collection: CardCollection.ID, page: CollectionPage, session: Session, start: Start
 	) {
 		self.collection = collection
 		self.session = session
-		self.sections = sections
-		self.cards = cards
+		self.page = page
 		super.init(collectionViewLayout: UICollectionViewFlowLayout())
 		title = "Sections"
 		switch start {
@@ -56,7 +54,7 @@ final class SectionsViewController: UICollectionViewController {
 		collectionView.collectionViewLayout = .plainList(background: .sheet) {
 			$0.trailingSwipeActionsConfigurationProvider = { [weak self] path in
 				guard let self, case .section(let id) = dataSource.itemIdentifier(for: path),
-					let section = sections.value?.first(where: { $0.id == id })
+					let section = page.sections.value?.first(where: { $0.id == id })
 				else { return nil }
 				return .delete { [weak self] in self?.delete(section) }
 			}
@@ -75,8 +73,8 @@ final class SectionsViewController: UICollectionViewController {
 	}
 
 	private func apply() {
-		let items = (sections.value ?? []).inOrder().map { Item.section($0.id) }
-		guard !isMoving else { return }
+		let items = (page.sections.value ?? []).inOrder().map { Item.section($0.id) }
+		guard movesInProgress == 0 else { return }
 		var snapshot = NSDiffableDataSourceSnapshot<Int, Item>()
 		snapshot.appendSections([0])
 		snapshot.appendItems(items + [isAdding ? .draft : .add])
@@ -102,9 +100,9 @@ final class SectionsViewController: UICollectionViewController {
 			[weak self] cell, _, item in
 			guard let self else { return }
 			if case .section(let id) = item,
-				let section = sections.value?.first(where: { $0.id == id })
+				let section = page.sections.value?.first(where: { $0.id == id })
 			{
-				let count = (cards.value ?? []).count { $0.sectionID == id }
+				let count = (page.cards.value ?? []).count { $0.sectionID == id }
 				cell.show(section.title, count: count) { [weak self] in
 					self?.rename(section, to: $0)
 				}
@@ -147,7 +145,8 @@ final class SectionsViewController: UICollectionViewController {
 		atCurrentIndexPath current: IndexPath, toProposedIndexPath proposed: IndexPath
 	) -> IndexPath {
 		// The row that adds a section stays last.
-		IndexPath(item: min(proposed.item, max(0, (sections.value?.count ?? 1) - 1)), section: 0)
+		IndexPath(
+			item: min(proposed.item, max(0, (page.sections.value?.count ?? 1) - 1)), section: 0)
 	}
 
 	// MARK: Changes
@@ -169,7 +168,7 @@ final class SectionsViewController: UICollectionViewController {
 			return apply()
 		}
 		Task {
-			let last = (sections.value ?? []).inOrder().last?.id
+			let last = (page.sections.value ?? []).inOrder().last?.id
 			let created = await session.change {
 				try await session.backend.createSection(title: title, in: collection, after: last)
 			}
@@ -200,10 +199,10 @@ final class SectionsViewController: UICollectionViewController {
 		else { return }
 		var previous: CardSection.ID?
 		if index > 0, case .section(let above) = new[index - 1] { previous = above }
-		isMoving = true
+		movesInProgress += 1
 		Task {
 			await session.change { try await session.backend.moveSection(id, after: previous) }
-			isMoving = false
+			movesInProgress -= 1
 			apply()
 		}
 	}

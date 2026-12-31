@@ -14,6 +14,17 @@ extension UIView {
 	}
 }
 
+extension UIViewController {
+	/// Does something when the user leaves this screen, but not when they start
+	/// to swipe back and then let go. Call this from `viewWillDisappear`.
+	func whenLeaving(_ action: @escaping () -> Void) {
+		guard let transitionCoordinator, transitionCoordinator.isInteractive else {
+			return action()
+		}
+		transitionCoordinator.notifyWhenInteractionChanges { if !$0.isCancelled { action() } }
+	}
+}
+
 extension UIStackView {
 	convenience init(
 		_ axis: NSLayoutConstraint.Axis, spacing: CGFloat = 0, alignment: Alignment = .fill,

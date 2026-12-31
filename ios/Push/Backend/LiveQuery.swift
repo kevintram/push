@@ -16,13 +16,19 @@ final class LiveQuery<Value: Sendable> {
 	/// The latest value. Stays available if the query fails later.
 	private(set) var value: Value?
 
+	/// Whether nothing has arrived yet, and nothing went wrong either.
+	var isLoading: Bool { if case .loading = state { value == nil } else { false } }
+
 	@ObservationIgnored private let updates: @MainActor () -> Updates<Value>
 	@ObservationIgnored private let firstWait: Duration
 	@ObservationIgnored private var task: Task<Void, Never>?
 
+	/// `value` is what to show until the first one arrives.
 	init(
-		firstWait: Duration = .seconds(2), _ updates: @escaping @MainActor () -> Updates<Value>
+		_ value: Value? = nil, firstWait: Duration = .seconds(2),
+		_ updates: @escaping @MainActor () -> Updates<Value>
 	) {
+		self.value = value
 		self.firstWait = firstWait
 		self.updates = updates
 		start()
@@ -34,6 +40,10 @@ final class LiveQuery<Value: Sendable> {
 	func retry() {
 		state = value.map(State.loaded) ?? .loading
 		start()
+	}
+
+	func retryIfFailed() {
+		if case .failed = state { retry() }
 	}
 
 	private func start() {

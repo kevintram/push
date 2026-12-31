@@ -35,15 +35,19 @@ final class Session {
 	@objc private func updateToday() {
 		guard today != .today else { return }
 		today = .today
-		queues = Self.makeQueues(backend, today: today)
+		// Yesterday's cards stay until today's arrive.
+		queues = Self.makeQueues(backend, today: today, showing: queues.mapValues(\.value))
 	}
 
-	private static func makeQueues(_ backend: any Backend, today: CalendarDate)
-		-> [Queue: LiveQuery<[Card]>]
-	{
+	private static func makeQueues(
+		_ backend: any Backend, today: CalendarDate, showing cards: [Queue: [Card]?] = [:]
+	) -> [Queue: LiveQuery<[Card]>] {
 		Dictionary(
 			uniqueKeysWithValues: Queue.allCases.map { queue in
-				(queue, LiveQuery { backend.cards(in: queue, today: today) })
+				(
+					queue,
+					LiveQuery(cards[queue] ?? nil) { backend.cards(in: queue, today: today) }
+				)
 			})
 	}
 
@@ -57,6 +61,29 @@ final class Session {
 	func titles(to id: CardCollection.ID) -> [String] {
 		guard let collection = collection(id) else { return [] }
 		return (collection.path + [id]).compactMap { self.collection($0)?.displayTitle }
+	}
+
+	/// Collections opened lately, the last one last. They stay up to date, so that
+	/// going back to one shows its cards right away.
+	@ObservationIgnored private var recentPages: [CollectionPage] = []
+
+	func page(of id: CardCollection.ID) -> CollectionPage {
+		let page =
+			recentPages.first { $0.id == id }
+			?? CollectionPage(
+				id: id, sections: LiveQuery { [backend] in backend.sections(in: id) },
+				cards: LiveQuery { [backend] in backend.cards(in: id) })
+		page.sections.retryIfFailed()
+		page.cards.retryIfFailed()
+		forgetPage(of: id)
+		recentPages.append(page)
+		if recentPages.count > 5 { recentPages.removeFirst() }
+		return page
+	}
+
+	/// Stops keeping a page up to date, for a collection that was deleted.
+	func forgetPage(of id: CardCollection.ID) {
+		recentPages.removeAll { $0.id == id }
 	}
 
 	// MARK: Card text
@@ -103,5 +130,20 @@ final class Session {
 			messages.show(.couldNotSave)
 			return nil
 		}
+	}
+}
+
+/// What a collection's page shows.
+@MainActor
+struct CollectionPage {
+	let id: CardCollection.ID
+	let sections: LiveQuery<[CardSection]>
+	let cards: LiveQuery<[Card]>
+
+	var isLoaded: Bool { sections.value != nil && cards.value != nil }
+	/// Whether something is still to arrive, and nothing went wrong.
+	var isLoading: Bool {
+		!isLoaded && (sections.value != nil || sections.isLoading)
+			&& (cards.value != nil || cards.isLoading)
 	}
 }

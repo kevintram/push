@@ -20,8 +20,7 @@ final class CollectionViewController: UICollectionViewController {
 
 	let id: CardCollection.ID
 	let session: Session
-	let sections: LiveQuery<[CardSection]>
-	let cards: LiveQuery<[Card]>
+	private let page: CollectionPage
 	private(set) lazy var cardActions = CardActions(session: session, screen: self)
 	private lazy var sectionActions = SectionActions(session: session, screen: self)
 	private lazy var collectionActions = CollectionActions(session: session, screen: self)
@@ -33,6 +32,10 @@ final class CollectionViewController: UICollectionViewController {
 	/// Whether the collection has been seen, so that its absence means it was
 	/// deleted and not that it is still on its way.
 	private var hasAppeared = false
+	/// Whether the cards have been shown.
+	private var hasLoaded = false
+	/// Whether loading has taken long enough to say so.
+	private var isSlow = false
 
 	private enum Bar { case browsing, editing, choosing }
 	/// New buttons lose a tap in progress, so they are only made when this
@@ -46,6 +49,8 @@ final class CollectionViewController: UICollectionViewController {
 	var isEditingDescription = false
 	/// Cards made here, which go away again if they are left blank.
 	var newCards: Set<Card.ID> = []
+	/// Set while a new card is being made.
+	var isAddingCard = false
 	/// A card to select once it arrives, and whether to put the cursor in it.
 	var arriving: (card: Card.ID, isNew: Bool)?
 	private(set) lazy var cardButtons = CardButtons(
@@ -58,8 +63,8 @@ final class CollectionViewController: UICollectionViewController {
 	// Choosing several; see CollectionViewController+Choosing.swift.
 	var isChoosing = false
 	var chosen: Set<Card.ID> = []
-	/// Set while a dragged card is being saved where it was dropped.
-	var isMovingCard = false
+	/// Dragged cards still being saved where they were dropped.
+	var movesInProgress = 0
 	private(set) lazy var choiceBar = ChoiceBar()
 
 	init(
@@ -68,8 +73,7 @@ final class CollectionViewController: UICollectionViewController {
 	) {
 		self.id = id
 		self.session = session
-		sections = LiveQuery { [backend = session.backend] in backend.sections(in: id) }
-		cards = LiveQuery { [backend = session.backend] in backend.cards(in: id) }
+		page = session.page(of: id)
 		arriving = card.map { ($0, false) }
 		isNamingAtStart = isNaming
 		super.init(collectionViewLayout: UICollectionViewFlowLayout())
@@ -86,6 +90,11 @@ final class CollectionViewController: UICollectionViewController {
 		collectionView.backgroundColor = .surface
 		collectionView.keyboardDismissMode = .interactive
 		collectionView.allowsMultipleSelectionDuringEditing = true
+		Task { [weak self] in
+			try? await Task.sleep(for: .milliseconds(500))
+			self?.isSlow = true
+			self?.setNeedsUpdateProperties()
+		}
 	}
 
 	override func viewDidAppear(_ animated: Bool) {
@@ -98,8 +107,11 @@ final class CollectionViewController: UICollectionViewController {
 
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
-		finishEditing()
-		if isMovingFromParent, isChoosing { stopChoosing() }
+		let isClosing = isMovingFromParent
+		whenLeaving { [self] in
+			finishEditing()
+			if isClosing, isChoosing { stopChoosing() }
+		}
 	}
 
 	// MARK: Following the data
@@ -119,16 +131,22 @@ final class CollectionViewController: UICollectionViewController {
 
 		let waiting =
 			UIContentUnavailableConfiguration.waiting(
-				for: cards, "cards", connection: session.connection)
-			?? .waiting(for: sections, "cards", connection: session.connection)
-		contentUnavailableConfiguration = waiting
+				for: page.cards, "cards", connection: session.connection)
+			?? .waiting(for: page.sections, "cards", connection: session.connection)
+		let isLoading = page.isLoading && session.connection.isOnline
+		contentUnavailableConfiguration = isLoading && !isSlow ? nil : waiting
 		updateBar()
-		guard waiting == nil else { return }
-		apply()
+		// The description and subcollections are often known before the cards.
+		guard page.isLoaded || isLoading else {
+			return dataSource.apply(.init(), animatingDifferences: false)
+		}
+		apply(animated: hasLoaded)
+		hasLoaded = page.isLoaded
 	}
 
 	/// The collection was deleted, here or somewhere else.
 	private func leave() {
+		session.forgetPage(of: id)
 		hasAppeared = false
 		selectedCard = nil
 		newCards = []
@@ -140,15 +158,25 @@ final class CollectionViewController: UICollectionViewController {
 	}
 
 	func apply(animated: Bool = true) {
-		guard !isMovingCard else { return }
-		let latest = cards.value ?? []
-		outline = CollectionOutline(sections: sections.value ?? [], cards: latest)
+		guard movesInProgress == 0, !isAddingCard || isChoosing else { return }
+		// Cards alone would show up outside their sections.
+		let latest = page.isLoaded ? page.cards.value ?? [] : []
+		let sections = page.isLoaded ? page.sections.value ?? [] : []
+		outline = CollectionOutline(sections: sections, cards: latest)
 		let previous = cardsByID
 		cardsByID = Dictionary(uniqueKeysWithValues: latest.map { ($0.id, $0) })
 		chosen.formIntersection(cardsByID.keys)
 		if let selectedCard, cardsByID[selectedCard] == nil {
 			self.selectedCard = nil
 			isEditingCard = false
+		}
+		if let arriving, arriving.isNew, selectedCard == nil, cardsByID[arriving.card] != nil,
+			view.window != nil
+		{
+			// It appears ready to type in.
+			selectedCard = arriving.card
+			isEditingCard = true
+			updateBar()
 		}
 
 		let children = CollectionTree(session.collections.value ?? []).children(of: id)
@@ -160,7 +188,9 @@ final class CollectionViewController: UICollectionViewController {
 				if !children.isEmpty { items.append(.subcollections) }
 			}
 			items += group.cards.map { .card($0.id) }
-			if !isChoosing {
+			if !page.isLoaded {
+				// There may be cards to come above it.
+			} else if !isChoosing {
 				items.append(.newCard(group.section?.id))
 			} else if let section = group.section, group.cards.isEmpty {
 				items.append(.empty(section.id))
@@ -191,7 +221,7 @@ final class CollectionViewController: UICollectionViewController {
 
 	func reconfigure(_ cards: [Card.ID?]) {
 		var snapshot = dataSource.snapshot()
-		let items = cards.compactMap(\.self).map(Item.card)
+		let items = Set(cards.compactMap(\.self)).map(Item.card)
 			.filter { snapshot.indexOfItem($0) != nil }
 		snapshot.reconfigureItems(items)
 		dataSource.apply(snapshot, animatingDifferences: view.window != nil)
@@ -210,6 +240,7 @@ final class CollectionViewController: UICollectionViewController {
 		guard bar != shownBar else { return }
 		shownBar = bar
 		navigationItem.leftBarButtonItem = nil
+		navigationItem.pinnedTrailingGroup = nil
 		switch bar {
 		case .choosing:
 			let selectAll = UIBarButtonItem(
@@ -228,7 +259,9 @@ final class CollectionViewController: UICollectionViewController {
 			add.accessibilityLabel = "New"
 			let more = UIBarButtonItem(image: Icon.more.image, menu: makeMoreMenu())
 			more.accessibilityLabel = "Collection actions"
-			navigationItem.rightBarButtonItems = [more, add]
+			navigationItem.rightBarButtonItems = nil
+			// Pinned, or a long title would push them into a menu.
+			navigationItem.pinnedTrailingGroup = .fixedGroup(items: [add, more])
 		}
 		navigationItem.hidesBackButton = isChoosing
 	}
@@ -322,7 +355,7 @@ final class CollectionViewController: UICollectionViewController {
 	func editSections(_ start: SectionsViewController.Start) {
 		finishEditing()
 		let sheet = SectionsViewController(
-			collection: id, sections: sections, cards: cards, session: session, start: start)
+			collection: id, page: page, session: session, start: start)
 		present(UINavigationController(rootViewController: sheet), animated: true)
 	}
 

@@ -31,6 +31,24 @@ struct SessionTests {
 		try await eventually { query.value == 2 }
 	}
 
+	@Test func aQueryKeepsAnEarlierValueUntilTheFirstOneArrives() async throws {
+		let (updates, answer) = Updates<Int>.makeStream()
+		let query = LiveQuery(1) { updates }
+		#expect(query.value == 1)
+		answer.yield(2)
+		try await eventually { query.value == 2 }
+	}
+
+	@Test func aCollectionOpenedAgainStillHasItsCards() async throws {
+		let (session, _) = Session.sample()
+		try await eventually { session.collections.value != nil }
+		let ids = try #require(session.collections.value).map(\.id)
+		let page = session.page(of: ids[0])
+		try await eventually { page.isLoaded }
+		_ = session.page(of: ids[1])
+		#expect(session.page(of: ids[0]).isLoaded)
+	}
+
 	@Test func readsTheUserOfAToken() {
 		// {"sub":"user_1?>"}, which needs both the padding and the URL alphabet.
 		#expect(ClerkAccount.userID(in: "e30.eyJzdWIiOiJ1c2VyXzE_PiJ9.x") == "user_1?>")

@@ -46,6 +46,8 @@ extension CollectionViewController {
 	/// Saves a card the user is done with, or deletes it if it is new and they
 	/// left it blank.
 	private func finish(_ id: Card.ID?) {
+		// It isn't new to the user anymore, even if its row is still appearing.
+		if arriving?.card == id { arriving = nil }
 		guard let id, let card = cardsByID[id] else { return }
 		let text = session.text(of: card)
 		if newCards.contains(id), text.prompt.nonBlank == nil, text.answer.nonBlank == nil {
@@ -65,17 +67,23 @@ extension CollectionViewController {
 	}
 
 	func addCard(in section: CardSection.ID?) {
+		// A double tap makes one.
+		guard !isAddingCard else { return }
 		finishEditing()
+		isAddingCard = true
 		Task {
 			let created = await session.change {
 				try await session.backend.createCard(in: id, section: section)
 			}
-			guard let created else { return }
+			isAddingCard = false
+			guard let created else { return apply() }
 			newCards.insert(created)
-			// The user left before the card was made.
-			guard view.window != nil else { return await deleteBlankCard(created) }
+			// The user went on to something else before the card was made.
+			guard view.window != nil, navigationController?.topViewController === self,
+				!isChoosing
+			else { return await deleteBlankCard(created) }
 			arriving = (created, true)
-			selectArrivedCard()
+			apply()
 		}
 	}
 
@@ -87,8 +95,10 @@ extension CollectionViewController {
 		self.arriving = nil
 		guard arriving.isNew else { return reveal(arriving.card) }
 
-		collectionView.scrollToItem(at: position, at: .centeredVertically, animated: false)
-		collectionView.layoutIfNeeded()
+		if collectionView.cellForItem(at: position) == nil {
+			collectionView.scrollToItem(at: position, at: .centeredVertically, animated: false)
+			collectionView.layoutIfNeeded()
+		}
 		guard let cell = collectionView.cellForItem(at: position) as? CardCell else { return }
 		select(arriving.card, in: cell.question, at: .zero)
 	}

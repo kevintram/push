@@ -116,12 +116,12 @@ extension CollectionViewController {
 		}
 		let previous = line.firstIndex(of: moved).flatMap { $0 > 0 ? line[$0 - 1] : nil }
 		let section: CardSection.ID? = if case .section(let id) = group { id } else { nil }
-		isMovingCard = true
+		movesInProgress += 1
 		Task {
 			await session.change {
 				try await session.backend.moveCard(moved, to: section, after: previous)
 			}
-			isMovingCard = false
+			movesInProgress -= 1
 			apply()
 		}
 	}
