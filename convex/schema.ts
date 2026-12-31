@@ -14,10 +14,9 @@ export default defineSchema({
 			filterFields: ['ownerId'],
 		}),
 
-	sections: defineTable(sectionBase).index('by_collectionId_rank', [
-		'collectionId',
-		'rank',
-	]),
+	sections: defineTable(sectionBase)
+		.index('by_collectionId_rank', ['collectionId', 'rank'])
+		.index('by_ownerId', ['ownerId']),
 
 	cards: defineTable(cardBase)
 		.index('by_collectionId_ownerId', ['collectionId', 'ownerId'])
@@ -45,5 +44,6 @@ export default defineSchema({
 
 	reps: defineTable(repBase)
 		.index('by_cardId_ownerId', ['cardId', 'ownerId'])
-		.index('by_cardId_date', ['cardId', 'date']),
+		.index('by_cardId_date', ['cardId', 'date'])
+		.index('by_ownerId', ['ownerId']),
 })
