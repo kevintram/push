@@ -67,13 +67,24 @@ targets:
             PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
             GENERATE_INFOPLIST_FILE: true
 
+    PushUITests:
+        type: bundle.ui-testing
+        platform: iOS
+        sources: PushUITests
+        dependencies:
+            - target: Push
+        settings:
+            PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).ui-tests
+            GENERATE_INFOPLIST_FILE: true
+            TARGETED_DEVICE_FAMILY: '1'
+
 schemes:
     Push:
         build:
             targets:
                 Push: all
         test:
-            targets: [PushTests]
+            targets: [PushTests, PushUITests]
             # The unit tests run inside the app, which would otherwise sign in.
             commandLineArguments:
                 -sampleData: true

@@ -1,0 +1,81 @@
+import XCTest
+
+/// The main things people do, on sample data.
+@MainActor
+final class PushUITests: XCTestCase {
+	private var app: XCUIApplication!
+
+	override func setUp() async throws {
+		continueAfterFailure = false
+		app = XCUIApplication()
+		app.launchArguments = ["-sampleData"]
+		app.launch()
+	}
+
+	func testRateACardAndUndo() {
+		app.cells["Due"].tap()
+		let question = app.textViews["question"]
+		XCTAssert(question.waitForExistence(timeout: 5))
+		let first = question.value as? String
+
+		app.textViews["guess"].tap()
+		app.typeText("A guess")
+		app.buttons["toggleAnswer"].tap()
+		app.buttons["good"].tap()
+		XCTAssert(app.buttons["Undo"].waitForExistence(timeout: 5))
+		XCTAssertNotEqual(question.value as? String, first)
+		XCTAssert(app.staticTexts["3 left"].exists)
+
+		app.buttons["Undo"].tap()
+		XCTAssert(app.staticTexts["4 left"].waitForExistence(timeout: 5))
+		XCTAssertEqual(question.value as? String, first)
+		XCTAssertEqual(app.textViews["guess"].value as? String, "A guess")
+		XCTAssert(app.textViews["answer"].exists)
+	}
+
+	func testAddAndEditACard() {
+		app.buttons["Collections"].tap()
+		app.cells.matching(label: "Biology").tap()
+		app.cells["newCard"].firstMatch.tap()
+
+		XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+		app.typeText("What is osmosis?\n")
+		app.typeText("Water moving across a membrane")
+		app.navigationBars.buttons["Done"].tap()
+
+		let card = app.cells.matching(label: "What is osmosis?, Water moving across a membrane")
+		XCTAssert(card.waitForExistence(timeout: 5))
+
+		card.tap()
+		XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+		app.textViews.matching(value: "Water moving across a membrane").tap()
+		app.typeText("!")
+		app.navigationBars.buttons["Done"].tap()
+		XCTAssert(app.cells.matching(label: "!").waitForExistence(timeout: 5))
+	}
+
+	func testOpenACardFromSearch() {
+		app.buttons["Search"].tap()
+		app.searchFields.firstMatch.tap()
+		app.typeText("allele")
+		let result = app.cells.matching(label: "What is an allele?")
+		XCTAssert(result.waitForExistence(timeout: 5))
+		result.tap()
+
+		// Only the selected card has buttons.
+		XCTAssert(app.navigationBars.buttons["Collection actions"].waitForExistence(timeout: 5))
+		XCTAssert(app.textViews.matching(value: "What is an allele?").exists)
+		XCTAssert(app.buttons["reps"].exists)
+		XCTAssertFalse(app.keyboards.firstMatch.exists)
+	}
+}
+
+extension XCUIElementQuery {
+	fileprivate func matching(label: String) -> XCUIElement {
+		matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
+	}
+
+	fileprivate func matching(value: String) -> XCUIElement {
+		matching(NSPredicate(format: "value == %@", value)).firstMatch
+	}
+}

@@ -160,7 +160,7 @@ parallel worktrees overwrite each other. Run it from one worktree at a time.
 
 - **UI**: Build screens with UIKit. Use SwiftUI only where it is clearly the easier choice, such as Clerk's ready-made sign-in screens.
 - **Project file**: XcodeGen generates `Push.xcodeproj` and `Info.plist` from `ios/project.yml`. Neither is committed, so change `project.yml` instead.
-- **Tests**: Swift Testing, in `ios/PushTests/`.
+- **Tests**: Swift Testing in `ios/PushTests/`, and a few XCTest runs of the main screens in `ios/PushUITests/`.
 
 Run these from `ios/`, with Xcode and XcodeGen (`brew install xcodegen`) installed:
 
@@ -171,7 +171,7 @@ Run these from `ios/`, with Xcode and XcodeGen (`brew install xcodegen`) install
 - `xcrun swift-format lint --strict --recursive .` - Check formatting
 - `xcrun swift-format --in-place --recursive .` - Format code
 
-To try the app without an account, launch a debug build with `-sampleData`, or `-emptySampleData` for a new user's view. Both keep everything in memory.
+To try the app without an account, launch a debug build with `-sampleData`, or `-emptySampleData` for a new user's view. Both keep everything in memory. Add `-offline` to see the app without a connection.
 
 Debug builds are "Push Dev" and use the dev backend. Release builds are "Push" and use production, with settings in `Config/Production.local.xcconfig`. The repo is public, so never commit the `*.local.xcconfig` files.
 
