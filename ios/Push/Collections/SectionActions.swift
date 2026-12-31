@@ -80,6 +80,7 @@ final class SectionActions {
 				try await session.backend.delete(CollectionItems(sections: [section.id]))
 			}
 			guard deleted != nil else { return }
+			session.discardName(of: section.id)
 			session.messages.show(Message("Deleted " + .name(section.displayTitle)))
 		}
 	}

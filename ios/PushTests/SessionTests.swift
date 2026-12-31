@@ -49,6 +49,23 @@ struct SessionTests {
 		#expect(session.page(of: ids[0]).isLoaded)
 	}
 
+	@Test func aSectionKeepsItsNewNameUntilItIsSaved() async throws {
+		let (session, _) = Session.sample()
+		try await eventually { session.collections.value != nil }
+		let id = try #require(session.collections.value?.first { $0.title == "Biology" }).id
+		let page = session.page(of: id)
+		try await eventually { page.isLoaded }
+		let section = try #require(page.sections.value?.first)
+		session.connection.networkChanged(isAvailable: false)
+		session.nameSaver(for: section).pick("Renamed")
+		#expect(session.name(of: section) == "Renamed")
+
+		session.connection.networkChanged(isAvailable: true)
+		try await eventually {
+			page.sections.value?.contains { $0.id == section.id && $0.title == "Renamed" } == true
+		}
+	}
+
 	@Test func readsTheUserOfAToken() {
 		// {"sub":"user_1?>"}, which needs both the padding and the URL alphabet.
 		#expect(ClerkAccount.userID(in: "e30.eyJzdWIiOiJ1c2VyXzE_PiJ9.x") == "user_1?>")

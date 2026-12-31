@@ -21,6 +21,7 @@ final class SectionsViewController: UICollectionViewController {
 	private var isAdding = false
 	/// Dragged sections still being saved where they were dropped.
 	private var movesInProgress = 0
+	var onRename: (() -> Void)?
 	/// The row to put the cursor in once it is on screen.
 	private var focus: Item?
 	private lazy var dataSource = makeDataSource()
@@ -103,7 +104,7 @@ final class SectionsViewController: UICollectionViewController {
 				let section = page.sections.value?.first(where: { $0.id == id })
 			{
 				let count = (page.cards.value ?? []).count { $0.sectionID == id }
-				cell.show(section.title, count: count) { [weak self] in
+				cell.show(session.name(of: section), count: count) { [weak self] in
 					self?.rename(section, to: $0)
 				}
 			} else {
@@ -152,13 +153,10 @@ final class SectionsViewController: UICollectionViewController {
 	// MARK: Changes
 
 	private func rename(_ section: CardSection, to title: String) {
-		guard title != section.title else { return }
 		// A section keeps its name rather than losing it.
 		guard title.nonBlank != nil else { return apply() }
-		Task {
-			await session.change { try await session.backend.renameSection(section.id, to: title) }
-			apply()
-		}
+		session.nameSaver(for: section).pick(title)
+		onRename?()
 	}
 
 	private func add(_ title: String) {

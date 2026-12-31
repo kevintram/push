@@ -114,6 +114,29 @@ final class Session {
 		cardTexts.removeValue(forKey: id)?.discard()
 	}
 
+	// MARK: Section names
+
+	@ObservationIgnored private var sectionNames: [CardSection.ID: EditSaver<String>] = [:]
+
+	/// A section's name, with any edit that isn't saved yet.
+	func name(of section: CardSection) -> String {
+		sectionNames[section.id]?.value(given: section.title) ?? section.title
+	}
+
+	func nameSaver(for section: CardSection) -> EditSaver<String> {
+		if let saver = sectionNames[section.id] { return saver }
+		let saver = EditSaver(section.title, session: self) { [backend] in
+			try await backend.renameSection(section.id, to: $0)
+		}
+		sectionNames[section.id] = saver
+		return saver
+	}
+
+	/// Forgets an edit to the name of a section that was deleted.
+	func discardName(of id: CardSection.ID) {
+		sectionNames.removeValue(forKey: id)?.discard()
+	}
+
 	// MARK: Changes
 
 	/// Makes a change right away, or tells the user why it can't be made.

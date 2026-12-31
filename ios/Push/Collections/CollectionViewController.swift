@@ -161,7 +161,8 @@ final class CollectionViewController: UICollectionViewController {
 		guard movesInProgress == 0, !isAddingCard || isChoosing else { return }
 		// Cards alone would show up outside their sections.
 		let latest = page.isLoaded ? page.cards.value ?? [] : []
-		let sections = page.isLoaded ? page.sections.value ?? [] : []
+		var sections = page.isLoaded ? page.sections.value ?? [] : []
+		for index in sections.indices { sections[index].title = session.name(of: sections[index]) }
 		outline = CollectionOutline(sections: sections, cards: latest)
 		let previous = cardsByID
 		cardsByID = Dictionary(uniqueKeysWithValues: latest.map { ($0.id, $0) })
@@ -356,6 +357,7 @@ final class CollectionViewController: UICollectionViewController {
 		finishEditing()
 		let sheet = SectionsViewController(
 			collection: id, page: page, session: session, start: start)
+		sheet.onRename = { [weak self] in self?.apply() }
 		present(UINavigationController(rootViewController: sheet), animated: true)
 	}
 
