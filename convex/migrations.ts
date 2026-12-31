@@ -80,3 +80,62 @@ export const backfillRanks = internalMutation({
 		}
 	},
 })
+
+/**
+ * Counts the cards directly in each collection created before counting existed,
+ * and starts its modified date at the newest thing inside it, or its own
+ * creation. Run once per deployment, then both fields can become required:
+ *
+ *   npx convex run migrations:backfillCollectionContents
+ *   npx convex run --prod migrations:backfillCollectionContents
+ */
+export const backfillCollectionContents = internalMutation({
+	args: {
+		cursor: v.optional(v.string()),
+	},
+	returns: v.null(),
+	handler: async (ctx, args) => {
+		const page = await ctx.db
+			.query('collections')
+			.paginate({ cursor: args.cursor ?? null, numItems: 10 })
+
+		for (const collection of page.page) {
+			if (collection.cardCount !== undefined) continue
+
+			const cards = await ctx.db
+				.query('cards')
+				.withIndex('by_collectionId_ownerId', q =>
+					q.eq('collectionId', collection._id),
+				)
+				.collect()
+			const sections = await ctx.db
+				.query('sections')
+				.withIndex('by_collectionId_rank', q =>
+					q.eq('collectionId', collection._id),
+				)
+				.collect()
+			const children = await ctx.db
+				.query('collections')
+				.withIndex('by_parentId', q => q.eq('parentId', collection._id))
+				.collect()
+
+			await ctx.db.patch('collections', collection._id, {
+				cardCount: cards.length,
+				modifiedAt: Math.max(
+					collection.modifiedAt ?? collection._creationTime,
+					...[...cards, ...sections, ...children].map(
+						row => row._creationTime,
+					),
+				),
+			})
+		}
+
+		if (!page.isDone) {
+			await ctx.scheduler.runAfter(
+				0,
+				internal.migrations.backfillCollectionContents,
+				{ cursor: page.continueCursor },
+			)
+		}
+	},
+})

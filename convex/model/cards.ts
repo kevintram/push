@@ -111,6 +111,7 @@ export async function create(
 
 	const prompt = fields.prompt ?? ''
 	const answer = fields.answer ?? ''
+	await Collections.recordContentChange(ctx, fields.collectionId, 1)
 
 	return await ctx.db.insert('cards', {
 		ownerId: userId,
@@ -199,6 +200,11 @@ export async function update(
 			retiredAt: retiredAt ?? undefined,
 		}),
 	})
+
+	if (destinationCollectionId !== card.collectionId) {
+		await Collections.recordContentChange(ctx, card.collectionId, -1)
+		await Collections.recordContentChange(ctx, destinationCollectionId, 1)
+	}
 }
 
 /**
@@ -319,6 +325,7 @@ export async function remove(
 	// deleting many cards with long histories can exceed the write limit.
 	for (const card of cards) {
 		await deleteCard(ctx, card._id)
+		await Collections.recordContentChange(ctx, card.collectionId, -1)
 	}
 	// Returned so callers can navigate back to a removed card's collection.
 	return cards
@@ -344,18 +351,21 @@ export async function deleteAllForCollection(
 }
 
 /**
- * Deletes every card in `section`. Called while removing a section, which
- * takes its cards with it.
+ * Deletes every card in `section` and returns how many there were. Called while
+ * removing a section, which takes its cards with it.
  */
 export async function deleteAllForSection(
 	ctx: MutationCtx,
 	section: Section,
-): Promise<void> {
+): Promise<number> {
 	const cards = queryLine(ctx, section.collectionId, section._id)
 
+	let count = 0
 	for await (const card of cards) {
 		await deleteCard(ctx, card._id)
+		count++
 	}
+	return count
 }
 
 /** Deletes a card and every rep that depends on it. */

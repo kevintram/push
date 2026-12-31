@@ -106,6 +106,7 @@ export async function create(
 	for (const row of backfill) {
 		await ctx.db.patch('sections', row._id, { rank: row.rank })
 	}
+	await Collections.recordContentChange(ctx, collectionId)
 	return await ctx.db.insert('sections', {
 		collectionId,
 		ownerId: userId,
@@ -120,8 +121,11 @@ export async function update(
 	sectionId: Id<'sections'>,
 	patch: SectionPatch,
 ): Promise<void> {
-	await requireUserOwns(ctx, userId, sectionId)
+	const section = await requireUserOwns(ctx, userId, sectionId)
 	await ctx.db.patch('sections', sectionId, patch)
+	if (patch.title !== undefined && patch.title !== section.title) {
+		await Collections.recordContentChange(ctx, section.collectionId)
+	}
 }
 
 /**

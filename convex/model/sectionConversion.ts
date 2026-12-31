@@ -59,6 +59,12 @@ async function convertToCollection(
 	}
 
 	await ctx.db.delete('sections', sectionId)
+	await Collections.recordContentChange(
+		ctx,
+		section.collectionId,
+		-cards.length,
+	)
+	await Collections.recordContentChange(ctx, collectionId, cards.length)
 
 	return collectionId
 }

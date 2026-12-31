@@ -7,6 +7,7 @@ import * as Collections from './model/collections'
 import {
 	collectionCreate,
 	collectionDetail,
+	collectionListItem,
 	collectionPatch,
 	collectionRead,
 	collectionSearchResult,
@@ -14,7 +15,7 @@ import {
 
 export const list = query({
 	args: {},
-	returns: v.array(collectionRead),
+	returns: v.array(collectionListItem),
 	handler: async ctx => {
 		const { subject: userId } = await requireIdentity(ctx)
 
