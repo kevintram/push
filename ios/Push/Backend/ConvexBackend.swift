@@ -279,10 +279,18 @@ final class ConvexBackend: Backend {
 
 	/// Turns an error the backend threw for the user to read into its message.
 	fileprivate static func readable(_ error: any Error) -> any Error {
-		guard case ClientError.ConvexError(let data) = error,
-			let message = try? JSONDecoder().decode(String.self, from: Data(data.utf8))
+		guard case ClientError.ConvexError(let data) = error else { return error }
+		let json = Data(data.utf8)
+		// Most are plain text. Those an app has to recognize also have a code.
+		guard
+			let message = (try? JSONDecoder().decode(String.self, from: json))
+				?? (try? JSONDecoder().decode(CodedError.self, from: json))?.message
 		else { return error }
 		return BackendError(message: message)
+	}
+
+	private struct CodedError: Decodable {
+		let message: String
 	}
 }
 
