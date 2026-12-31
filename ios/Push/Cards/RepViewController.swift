@@ -46,6 +46,8 @@ final class RepViewController: UIViewController {
 		close.configuration?.cornerStyle = .capsule
 		close.configuration?.baseForegroundColor = .textPrimary
 		close.accessibilityLabel = "Close"
+		// Stays inside its circle, like the buttons in a navigation bar.
+		close.maximumContentSizeCategory = .large
 		let heading = UILabel("Rep", font: .text(.body, .semibold))
 		heading.accessibilityTraits = .header
 		let bar = UIView()

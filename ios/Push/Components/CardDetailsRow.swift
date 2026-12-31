@@ -3,7 +3,7 @@ import UIKit
 /// When a card is due, how strong it is, how many reps it has, and whether it
 /// is flagged or retired. Shown under a card wherever it is in a list.
 final class CardDetailsRow: UIStackView {
-	private let due = UILabel(font: .text(.subheadline))
+	private let due = UILabel(font: .text(.subheadline), lines: 1)
 	private let new = IconLabel(Icon.new.image, "New")
 	private let strength = IconLabel(nil, "")
 	private let reps = IconLabel(.repMark, "")
@@ -109,7 +109,7 @@ extension UIImage {
 /// An icon and a short text beside it.
 private final class IconLabel: UIStackView {
 	let icon = UIImageView()
-	let label = UILabel(font: .text(.subheadline), color: .textSecondary)
+	let label = UILabel(font: .text(.subheadline), color: .textSecondary, lines: 1)
 
 	init(_ image: UIImage?, _ text: String) {
 		super.init(frame: .zero)

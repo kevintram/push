@@ -52,7 +52,7 @@ final class RepsPopover: UITableViewController {
 	}
 
 	private func makeDataSource() -> UITableViewDiffableDataSource<Int, Rep.ID> {
-		RepsDataSource(tableView: tableView) { [weak self] tableView, path, id in
+		let source = RepsDataSource(tableView: tableView) { [weak self] tableView, path, id in
 			let cell = tableView.dequeueReusableCell(withIdentifier: "rep", for: path) as! RepCell
 			guard let self, let reps = reps.value,
 				let index = reps.firstIndex(where: { $0.id == id })
@@ -63,6 +63,9 @@ final class RepsPopover: UITableViewController {
 				isNewest: index == 0, isOldest: index == reps.count - 1)
 			return cell
 		}
+		// Rows have no background, so a leaving one would show through the next.
+		source.defaultRowAnimation = .left
+		return source
 	}
 
 	/// Nil when the rep was just deleted and its row is still leaving.

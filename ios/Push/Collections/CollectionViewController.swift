@@ -29,6 +29,8 @@ final class CollectionViewController: UICollectionViewController {
 	private(set) var outline = CollectionOutline(sections: [], cards: [])
 	private(set) var cardsByID: [Card.ID: Card] = [:]
 	private var shownTexts: [Card.ID: CardText] = [:]
+	/// The day that due dates were last shown for.
+	private var shownDay: CalendarDate?
 	/// Whether the collection has been seen, so that its absence means it was
 	/// deleted and not that it is still on its way.
 	private var hasAppeared = false
@@ -201,10 +203,12 @@ final class CollectionViewController: UICollectionViewController {
 
 		let old = dataSource.snapshot()
 		let texts = cardsByID.mapValues { session.text(of: $0) }
+		let isNewDay = shownDay != session.today
 		let changed = latest.filter {
-			previous[$0.id] != $0 || shownTexts[$0.id] != texts[$0.id]
+			isNewDay || previous[$0.id] != $0 || shownTexts[$0.id] != texts[$0.id]
 		}
 		shownTexts = texts
+		shownDay = session.today
 		let updated =
 			changed.map { Item.card($0.id) } + [.description, .subcollections]
 		snapshot.reconfigureItems(
