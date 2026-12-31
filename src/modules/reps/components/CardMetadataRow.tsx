@@ -1,8 +1,14 @@
 import * as stylex from '@stylexjs/stylex'
+import { Sparkles } from 'lucide-react'
 import { type ReactNode, useRef } from 'react'
 
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { buttonSizes, fontSizes, spacing } from '~/styles/tokens.stylex'
+import {
+	buttonSizes,
+	fontSizes,
+	iconSizes,
+	spacing,
+} from '~/styles/tokens.stylex'
 import type { DateString } from '~/types/date'
 
 import type { Card, CardSrsState } from '../types/rep.types'
@@ -29,6 +35,11 @@ const styles = stylex.create({
 	withEnd: {
 		flexWrap: 'wrap',
 		minBlockSize: buttonSizes.tiny,
+	},
+	new: {
+		alignItems: 'center',
+		columnGap: spacing.s4,
+		display: 'flex',
 	},
 	stats: {
 		alignItems: 'center',
@@ -62,7 +73,7 @@ type CardMetadataRowProps = {
 	end?: ReactNode
 }
 
-/** A card's due date, strength, rep count, and actions on one line. */
+/** A card's due date, strength, rep count once it has one, and actions on one line. */
 export function CardMetadataRow({
 	card,
 	srs,
@@ -85,7 +96,10 @@ export function CardMetadataRow({
 			)}
 		>
 			{isNew && !isRetired ? (
-				<span>New</span>
+				<span {...stylex.props(styles.new)}>
+					<Sparkles aria-hidden='true' size={iconSizes.xs} />
+					New
+				</span>
 			) : (
 				<CardDueDate
 					date={srs.nextDueAt}
@@ -97,12 +111,14 @@ export function CardMetadataRow({
 				{srs.stability !== null ? (
 					<StrengthSignal stability={srs.stability} />
 				) : null}
-				<RepsPopover
-					card={card}
-					today={today}
-					anchor={rowRef}
-					align={layout === 'spread' ? 'end' : 'start'}
-				/>
+				{card.repCount > 0 ? (
+					<RepsPopover
+						card={card}
+						today={today}
+						anchor={rowRef}
+						align={layout === 'spread' ? 'end' : 'start'}
+					/>
+				) : null}
 				<div {...stylex.props(styles.controls)}>
 					<CardStatusToggles card={card} size='micro' />
 					<CardMenu card={card} hasHotkeys={hasHotkeys} />

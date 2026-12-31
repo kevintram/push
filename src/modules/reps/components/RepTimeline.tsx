@@ -14,7 +14,7 @@ import { RepTimelineItem } from './RepTimelineItem'
 const fadeTheme = stylex.createTheme(scrollFadeVars, { reveal: '24px' })
 
 const styles = stylex.create({
-	// Rating, date, guess mark, strength in what's left, the menu, then the rail.
+	// Rating, date, strength in what's left, guess mark, then the rail.
 	// Every row shares these columns, so a long date moves the whole list and not
 	// one row.
 	list: {
@@ -23,7 +23,7 @@ const styles = stylex.create({
 		alignContent: 'start',
 		columnGap: spacing.s10,
 		display: 'grid',
-		gridTemplateColumns: 'auto minmax(48px, auto) 16px 1fr auto auto',
+		gridTemplateColumns: 'auto minmax(48px, auto) 1fr auto auto',
 
 		paddingInline: 0,
 		paddingBlockEnd: 0,
