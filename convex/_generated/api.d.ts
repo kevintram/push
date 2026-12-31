@@ -13,6 +13,7 @@ import type * as cards from "../cards.js";
 import type * as collectionItems from "../collectionItems.js";
 import type * as collections from "../collections.js";
 import type * as due from "../due.js";
+import type * as functions from "../functions.js";
 import type * as migrations from "../migrations.js";
 import type * as model_account from "../model/account.js";
 import type * as model_auth from "../model/auth.js";
@@ -28,12 +29,14 @@ import type * as model_srs_replay from "../model/srs/replay.js";
 import type * as reps from "../reps.js";
 import type * as sections from "../sections.js";
 import type * as utils_assertNonNull from "../utils/assertNonNull.js";
+import type * as utils_errors from "../utils/errors.js";
 import type * as validators_cards from "../validators/cards.js";
 import type * as validators_collections from "../validators/collections.js";
 import type * as validators_due from "../validators/due.js";
 import type * as validators_repRatings from "../validators/repRatings.js";
 import type * as validators_reps from "../validators/reps.js";
 import type * as validators_sections from "../validators/sections.js";
+import type * as viewer from "../viewer.js";
 
 import type {
   ApiFromModules,
@@ -47,6 +50,7 @@ declare const fullApi: ApiFromModules<{
   collectionItems: typeof collectionItems;
   collections: typeof collections;
   due: typeof due;
+  functions: typeof functions;
   migrations: typeof migrations;
   "model/account": typeof model_account;
   "model/auth": typeof model_auth;
@@ -62,12 +66,14 @@ declare const fullApi: ApiFromModules<{
   reps: typeof reps;
   sections: typeof sections;
   "utils/assertNonNull": typeof utils_assertNonNull;
+  "utils/errors": typeof utils_errors;
   "validators/cards": typeof validators_cards;
   "validators/collections": typeof validators_collections;
   "validators/due": typeof validators_due;
   "validators/repRatings": typeof validators_repRatings;
   "validators/reps": typeof validators_reps;
   "validators/sections": typeof validators_sections;
+  viewer: typeof viewer;
 }>;
 
 /**
