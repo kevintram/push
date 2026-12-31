@@ -7,14 +7,17 @@
 		"dev": "vite",
 		"test": "vitest",
 		"test:ci": "rm -rf coverage && pnpm exec vitest run",
-		"lint:tsc": "tsc -b && tsc -p convex/tsconfig.json",
+		"lint:tsc": "tsc -b && tsc -p convex/tsconfig.json && tsc -p cli/tsconfig.json",
 		"lint:oxlint": "oxlint --report-unused-disable-directives .",
 		"lint": "pnpm run lint:tsc && pnpm run lint:oxlint && pnpm run format:check",
 		"format": "oxfmt . --write",
 		"format:check": "oxfmt . --check",
 		"validate": "pnpm run lint && pnpm run test:ci",
 		"build": "vite build",
-		"preview": "vite preview"
+		"preview": "vite preview",
+		"push": "bun cli/src/index.ts",
+		"build:push": "bun build cli/src/index.ts --compile --outfile cli/dist/push && if [ \"$(uname)\" = Darwin ]; then codesign --force --sign - cli/dist/push; fi",
+		"install:push": "pnpm build:push && mkdir -p \"${PUSH_INSTALL_DIR:-$HOME/.local/bin}\" && install -m 0755 cli/dist/push \"${PUSH_INSTALL_DIR:-$HOME/.local/bin}/push\""
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.1.0",

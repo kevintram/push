@@ -61,6 +61,9 @@ export default defineConfig(() => ({
 		coverage: {
 			enabled: true,
 			exclude: [
+				'cli/src/**/__tests__/**',
+				'cli/src/index.ts',
+				'cli/src/testing/**',
 				'convex/_generated/**',
 				'convex/**/*.test.ts',
 				'convex/test.setup.ts',
@@ -71,7 +74,12 @@ export default defineConfig(() => ({
 				'src/testing/**',
 				'src/app/routeTree.gen.ts',
 			],
-			include: ['convex/**/*.ts', 'shared/**/*.ts', 'src/**/*'],
+			include: [
+				'cli/src/**/*.ts',
+				'convex/**/*.ts',
+				'shared/**/*.ts',
+				'src/**/*',
+			],
 			reporter: ['text', 'lcov'],
 			reportsDirectory: 'coverage',
 		},
@@ -103,6 +111,14 @@ export default defineConfig(() => ({
 					environment: 'node',
 					include: ['shared/**/*.test.ts'],
 					name: 'shared',
+				},
+			},
+			{
+				extends: true as const,
+				test: {
+					environment: 'node',
+					include: ['cli/src/**/__tests__/**/*.test.ts'],
+					name: 'cli',
 				},
 			},
 		],
