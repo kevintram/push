@@ -1,0 +1,7 @@
+{
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"framework": "vite",
+	"buildCommand": "if [ \"$VERCEL_ENV\" = production ]; then pnpm exec convex deploy --cmd 'pnpm run build'; else pnpm run build; fi",
+	"outputDirectory": "dist",
+	"rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
