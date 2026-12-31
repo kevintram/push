@@ -39,6 +39,7 @@ final class ReminderViewController: UIViewController {
 		group.backgroundColor = .group
 		group.layer.cornerRadius = 26
 		group.layer.cornerCurve = .continuous
+		group.clipsToBounds = true
 
 		settings.configuration?.attributedTitle = AttributedString(
 			"Open Settings", attributes: AttributeContainer([.font: UIFont.text(.body)]))
@@ -83,7 +84,6 @@ final class ReminderViewController: UIViewController {
 		super.updateProperties()
 		let isOn = reminder.isOn && !reminder.isBlocked
 		toggle.setOn(isOn, animated: true)
-		picker.isHidden = !isOn
 		picker.date =
 			Calendar.current.date(
 				bySettingHour: reminder.time / 60, minute: reminder.time % 60, second: 0, of: Date()
@@ -93,11 +93,23 @@ final class ReminderViewController: UIViewController {
 			reminder.isBlocked
 			? "Notifications are turned off for Push. To get reminders, turn them on in Settings."
 			: "You’ll get one notification a day at this time."
-		note.isHidden = !isOn && !reminder.isBlocked
-		settings.isHidden = !reminder.isBlocked
-		navigationController?.sheetPresentationController?.animateChanges {
-			navigationController?.sheetPresentationController?.invalidateDetents()
+		let show = { [self] in
+			set(picker, isShown: isOn)
+			set(note, isShown: isOn || reminder.isBlocked)
+			set(settings, isShown: reminder.isBlocked)
+			view.layoutIfNeeded()
 		}
+		guard view.window != nil, let sheet = navigationController?.sheetPresentationController
+		else { return show() }
+		sheet.animateChanges {
+			show()
+			sheet.invalidateDetents()
+		}
+	}
+
+	private func set(_ view: UIView, isShown: Bool) {
+		view.alpha = isShown ? 1 : 0
+		if view.isHidden == isShown { view.isHidden = !isShown }
 	}
 
 	@objc private func checkPermission() {

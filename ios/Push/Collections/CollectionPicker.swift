@@ -17,6 +17,7 @@ final class CollectionPicker: UICollectionViewController {
 	private var selected: CardCollection.ID?
 	private var expanded: Set<CardCollection.ID>
 	private var query = ""
+	private var hasScrolled = false
 	private lazy var dataSource = makeDataSource()
 
 	/// Give `movedCollection` when moving a collection, which can go to the top
@@ -71,6 +72,17 @@ final class CollectionPicker: UICollectionViewController {
 	override func updateProperties() {
 		super.updateProperties()
 		apply()
+	}
+
+	override func viewDidLayoutSubviews() {
+		super.viewDidLayoutSubviews()
+		guard !hasScrolled, view.window != nil, let current,
+			let row = dataSource.snapshot().itemIdentifiers.first(where: {
+				if case .collection(let row) = $0 { row.collection.id == current } else { false }
+			}), let position = dataSource.indexPath(for: row)
+		else { return }
+		hasScrolled = true
+		collectionView.scrollToItem(at: position, at: .centeredVertically, animated: false)
 	}
 
 	private func finish() {
