@@ -118,9 +118,11 @@ extension CollectionViewController {
 		let section: CardSection.ID? = if case .section(let id) = group { id } else { nil }
 		movesInProgress += 1
 		Task {
-			await session.change {
+			let saved: Void? = await session.change {
 				try await session.backend.moveCard(moved, to: section, after: previous)
 			}
+			// The new order arrives just after the answer.
+			if saved != nil { try? await Task.sleep(for: .milliseconds(500)) }
 			movesInProgress -= 1
 			apply()
 		}

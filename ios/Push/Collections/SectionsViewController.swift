@@ -199,7 +199,11 @@ final class SectionsViewController: UICollectionViewController {
 		if index > 0, case .section(let above) = new[index - 1] { previous = above }
 		movesInProgress += 1
 		Task {
-			await session.change { try await session.backend.moveSection(id, after: previous) }
+			let saved: Void? = await session.change {
+				try await session.backend.moveSection(id, after: previous)
+			}
+			// The new order arrives just after the answer.
+			if saved != nil { try? await Task.sleep(for: .milliseconds(500)) }
 			movesInProgress -= 1
 			apply()
 		}
