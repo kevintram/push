@@ -30,10 +30,11 @@ final class CardActions {
 		}
 		status.append(
 			UIAction(title: "Move", image: Icon.move.image) { [self] _ in move([card]) })
-		let delete = UIAction(
+		let deleteAction = UIAction(
 			title: "Delete", image: Icon.delete.image, attributes: .destructive
 		) { [self] _ in delete([card]) }
-		return UIMenu(children: status + [UIMenu(options: .displayInline, children: [delete])])
+		return UIMenu(
+			children: status + [UIMenu(options: .displayInline, children: [deleteAction])])
 	}
 
 	static func flagIcon(_ isFlagged: Bool) -> UIImage {
