@@ -3,13 +3,11 @@ import type { Card } from '@convex/validators/cards'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ConvexReactClient } from 'convex/react'
-import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { card, cardId, collectionId, renderRoute } from './renderRoute'
 
 vi.mock('@clerk/react', () => ({
-	SignInButton: ({ children }: { children: ReactNode }) => children,
 	useClerk: () => ({ signOut: vi.fn() }),
 	useUser: () => ({
 		isLoaded: true,
@@ -18,19 +16,6 @@ vi.mock('@clerk/react', () => ({
 			fullName: 'Test User',
 			primaryEmailAddress: { emailAddress: 'test@example.com' },
 		},
-	}),
-}))
-
-// Keep Convex's data provider real while rendering the auth gate as signed in.
-vi.mock('convex/react', async importOriginal => ({
-	...(await importOriginal<typeof import('convex/react')>()),
-	Authenticated: ({ children }: { children: ReactNode }) => children,
-	AuthLoading: () => null,
-	Unauthenticated: () => null,
-	useConvexAuth: () => ({
-		isAuthenticated: true,
-		isLoading: false,
-		isRefreshing: false,
 	}),
 }))
 

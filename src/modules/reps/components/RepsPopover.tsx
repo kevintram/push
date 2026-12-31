@@ -1,7 +1,7 @@
 import type { Id } from '@convex/_generated/dataModel'
 import * as stylex from '@stylexjs/stylex'
 import { useQuery } from '@tanstack/react-query'
-import { type ComponentProps, useRef, useState } from 'react'
+import { type RefObject, useRef, useState } from 'react'
 
 import {
 	Button,
@@ -43,14 +43,6 @@ const styles = stylex.create({
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.semibold,
 	},
-	empty: {
-		margin: 0,
-		paddingBlock: spacing.s4,
-		paddingInline: spacing.s8,
-
-		color: colorsSemantic.textSecondary,
-		fontSize: fontSizes.sm,
-	},
 })
 
 // In px for the positioner. Matches `layout.rowBleed`, so the popover lines up
@@ -61,12 +53,12 @@ type RepsPopoverProps = {
 	card: Card
 	today: DateString
 	/** What the popover opens under. */
-	anchor: ComponentProps<typeof PopoverContent>['anchor']
+	anchor: RefObject<HTMLElement | null>
 	/** The side of the anchor the popover lines up with. */
 	align: 'start' | 'end'
 }
 
-/** A card's rep count, which opens its reps. */
+/** A card's rep count, which opens its reps. For a card that has some. */
 export function RepsPopover({ card, today, anchor, align }: RepsPopoverProps) {
 	const [isOpen, setIsOpen] = useState(false)
 	const triggerRef = useRef<HTMLButtonElement>(null)
@@ -102,7 +94,7 @@ export function RepsPopover({ card, today, anchor, align }: RepsPopoverProps) {
 					<PopoverTitle {...stylex.props(styles.title)}>
 						Reps
 					</PopoverTitle>
-					{reps && reps.length > 0 ? (
+					{reps ? (
 						<RepTimeline
 							reps={reps}
 							today={today}
@@ -112,19 +104,20 @@ export function RepsPopover({ card, today, anchor, align }: RepsPopoverProps) {
 							}}
 						/>
 					) : null}
-					{reps?.length === 0 ? (
-						<p {...stylex.props(styles.empty)}>No reps yet</p>
-					) : null}
 				</PopoverContent>
 			</Popover>
 			{/* Outside the popover, which closes as the dialog opens. */}
 			<RepDialog
 				cardId={card._id}
 				// The card's name links to the card, which takes focus itself.
+				// Deleting the last rep removes the trigger, so the row's next
+				// button takes its focus.
 				finalFocus={() =>
 					document.activeElement?.matches('[data-card-id]')
 						? false
-						: triggerRef.current
+						: (triggerRef.current ??
+							anchor.current?.querySelector('button') ??
+							null)
 				}
 				repId={openRepId}
 				onRepIdChange={setOpenRepId}

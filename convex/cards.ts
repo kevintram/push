@@ -1,7 +1,6 @@
 import { v } from 'convex/values'
 
-import { mutation, query } from './_generated/server'
-import { requireIdentity } from './model/auth'
+import { authedMutation, authedQuery } from './functions'
 import * as Cards from './model/cards'
 import {
 	cardBatchPatch,
@@ -12,93 +11,81 @@ import {
 	cardSearchResult,
 } from './validators/cards'
 
-export const listByCollection = query({
+export const listByCollection = authedQuery({
 	args: {
 		collectionId: v.id('collections'),
 	},
 	returns: v.array(cardRead),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await Cards.listByCollection(ctx, userId, args.collectionId)
+		return await Cards.listByCollection(ctx, ctx.userId, args.collectionId)
 	},
 })
 
-export const listFlagged = query({
+export const listFlagged = authedQuery({
 	args: {},
 	returns: v.array(cardRead),
 	handler: async ctx => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await Cards.listFlagged(ctx, userId)
+		return await Cards.listFlagged(ctx, ctx.userId)
 	},
 })
 
-export const get = query({
+export const get = authedQuery({
 	args: {
 		cardId: v.id('cards'),
 	},
 	returns: cardRead,
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await Cards.get(ctx, userId, args.cardId)
+		return await Cards.get(ctx, ctx.userId, args.cardId)
 	},
 })
 
-export const search = query({
+export const search = authedQuery({
 	args: {
 		query: v.string(),
 	},
 	returns: v.array(cardSearchResult),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await Cards.search(ctx, userId, args.query)
+		return await Cards.search(ctx, ctx.userId, args.query)
 	},
 })
 
-export const create = mutation({
+export const create = authedMutation({
 	args: cardCreate.fields,
 	returns: v.id('cards'),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await Cards.create(ctx, userId, args)
+		return await Cards.create(ctx, ctx.userId, args)
 	},
 })
 
-export const update = mutation({
+export const update = authedMutation({
 	args: {
 		cardId: v.id('cards'),
 		...cardPatch.fields,
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
 		const { cardId, ...patch } = args
 
-		await Cards.update(ctx, userId, cardId, patch)
+		await Cards.update(ctx, ctx.userId, cardId, patch)
 	},
 })
 
-export const updateMany = mutation({
+export const updateMany = authedMutation({
 	args: {
 		cardIds: v.array(v.id('cards')),
 		...cardBatchPatch.fields,
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
 		const { cardIds, ...patch } = args
 
-		await Cards.updateMany(ctx, userId, cardIds, patch)
+		await Cards.updateMany(ctx, ctx.userId, cardIds, patch)
 	},
 })
 
 // Like `updateMany`, but with a patch per card, such as each card's own
 // previous flag time when undoing an unflag.
-export const updateEach = mutation({
+export const updateEach = authedMutation({
 	args: {
 		patches: v.array(
 			v.object({ cardId: v.id('cards'), ...cardBatchPatch.fields }),
@@ -106,35 +93,30 @@ export const updateEach = mutation({
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		await Cards.updateEach(ctx, userId, args.patches)
+		await Cards.updateEach(ctx, ctx.userId, args.patches)
 	},
 })
 
-export const move = mutation({
+export const move = authedMutation({
 	args: {
 		cardIds: v.array(v.id('cards')),
 		...cardMove.fields,
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
 		const { cardIds, ...placement } = args
 
-		await Cards.move(ctx, userId, cardIds, placement)
+		await Cards.move(ctx, ctx.userId, cardIds, placement)
 	},
 })
 
 /* AKA delete (we don't use `delete` because it's a reserved JS keyword) */
-export const remove = mutation({
+export const remove = authedMutation({
 	args: {
 		cardIds: v.array(v.id('cards')),
 	},
 	returns: v.array(cardRead),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await Cards.remove(ctx, userId, args.cardIds)
+		return await Cards.remove(ctx, ctx.userId, args.cardIds)
 	},
 })

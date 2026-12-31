@@ -14,12 +14,9 @@ import {
 import type { DateString } from '~/types/date'
 import { formatShortDate } from '~/utils/date'
 
-import { useRepActions } from '../hooks/useRepActions'
 import type { Rep } from '../types/rep.types'
-import { DeleteRepDialog } from './DeleteRepDialog'
 import { RatingIcon } from './RatingIcon'
 import { ratings } from './repRatings'
-import { RepRowMenu } from './RepRowMenu'
 import { RepStrength } from './RepStrength'
 
 const styles = stylex.create({
@@ -49,7 +46,7 @@ const styles = stylex.create({
 		gridColumnEnd: '-2',
 		gridColumnStart: '1',
 		gridTemplateColumns: 'subgrid',
-		paddingInlineEnd: spacing.s2,
+		paddingInlineEnd: spacing.s4,
 		paddingInlineStart: spacing.s8,
 		// Contains the trigger's stretched highlight.
 		position: 'relative',
@@ -161,7 +158,6 @@ export function RepTimelineItem({
 	isOldest,
 	daysToNext,
 }: RepTimelineItemProps) {
-	const deletion = useRepActions(rep)
 	const hasDays = daysToNext > 0
 
 	return (
@@ -186,6 +182,15 @@ export function RepTimelineItem({
 						{formatShortDate(rep.date as DateString, today)}
 					</time>
 				</button>
+				<span
+					// Above the trigger for its tooltip, so it forwards clicks.
+					onClick={onOpen}
+					{...stylex.props(styles.strength, styles.raised)}
+				>
+					{rep.stabilityAfter != null ? (
+						<RepStrength rep={rep} size='micro' />
+					) : null}
+				</span>
 				<span>
 					{rep.guess.trim() ? (
 						<>
@@ -198,20 +203,6 @@ export function RepTimelineItem({
 							</span>
 						</>
 					) : null}
-				</span>
-				<span
-					// Above the trigger for its tooltip, so it forwards clicks.
-					onClick={onOpen}
-					{...stylex.props(styles.strength, styles.raised)}
-				>
-					{rep.stabilityAfter != null ? (
-						<RepStrength rep={rep} size='micro' />
-					) : null}
-				</span>
-				<span {...stylex.props(styles.raised)}>
-					<RepRowMenu
-						onDelete={() => deletion.setIsDeleteDialogOpen(true)}
-					/>
 				</span>
 			</div>
 			<span {...stylex.props(styles.timing)}>
@@ -242,7 +233,6 @@ export function RepTimelineItem({
 					) : null}
 				</span>
 			</span>
-			<DeleteRepDialog {...deletion} />
 		</li>
 	)
 }

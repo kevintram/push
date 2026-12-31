@@ -14,6 +14,34 @@ describe('reps', () => {
 		vi.useRealTimers()
 	})
 
+	it('requires authentication for every public function', async () => {
+		const t = convexTest(schema, modules)
+		const asUserA = t.withIdentity(userAIdentity)
+		const collectionId = await asUserA.mutation(api.collections.create, {})
+		const cardId = await asUserA.mutation(api.cards.create, {
+			collectionId,
+		})
+		const newRep = { cardId, rating: 'good', date: '2026-01-01' } as const
+		const { rep } = await asUserA.mutation(api.reps.create, newRep)
+		const repId = rep._id
+
+		await expect(
+			t.query(api.reps.listByCard, { cardId }),
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
+		await expect(t.query(api.reps.get, { repId })).rejects.toMatchObject({
+			data: { code: 'signed_out' },
+		})
+		await expect(t.mutation(api.reps.create, newRep)).rejects.toMatchObject(
+			{ data: { code: 'signed_out' } },
+		)
+		await expect(
+			t.mutation(api.reps.update, { repId, rating: 'easy' }),
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
+		await expect(
+			t.mutation(api.reps.remove, { repId }),
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
+	})
+
 	it('lists only the caller’s reps for an owned card, newest first', async () => {
 		const t = convexTest(schema, modules)
 		const asUserA = t.withIdentity(userAIdentity)

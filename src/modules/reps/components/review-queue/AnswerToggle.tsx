@@ -33,7 +33,7 @@ export function AnswerToggle({ isShown, onToggle }: AnswerToggleProps) {
 			onClick={onToggle}
 			shape='round'
 			size='tiny'
-			variant='outline'
+			variant={isShown ? 'outline' : 'primary'}
 			xstyle={styles.button}
 		>
 			{isShown ? 'Hide answer' : 'Show answer'}

@@ -1,7 +1,6 @@
 import { v } from 'convex/values'
 
-import { mutation, query } from './_generated/server'
-import { requireIdentity } from './model/auth'
+import { authedMutation, authedQuery } from './functions'
 import * as CollectionRemoval from './model/collectionRemoval'
 import * as Collections from './model/collections'
 import {
@@ -12,29 +11,29 @@ import {
 	collectionSearchResult,
 } from './validators/collections'
 
-export const list = query({
+export const list = authedQuery({
 	args: {},
 	returns: v.array(collectionRead),
 	handler: async ctx => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await Collections.list(ctx, userId)
+		return await Collections.list(ctx, ctx.userId)
 	},
 })
 
-export const listChildren = query({
+export const listChildren = authedQuery({
 	args: {
 		collectionId: v.id('collections'),
 	},
 	returns: v.array(collectionRead),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await Collections.listChildren(ctx, userId, args.collectionId)
+		return await Collections.listChildren(
+			ctx,
+			ctx.userId,
+			args.collectionId,
+		)
 	},
 })
 
-export const get = query({
+export const get = authedQuery({
 	args: {
 		collectionId: v.id('collections'),
 		// Required rather than defaulted: an omitted arg and an explicit
@@ -43,62 +42,57 @@ export const get = query({
 	},
 	returns: collectionDetail,
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
 		return await Collections.get(
 			ctx,
-			userId,
+			ctx.userId,
 			args.collectionId,
 			args.expandPath,
 		)
 	},
 })
 
-export const search = query({
+export const search = authedQuery({
 	args: {
 		query: v.string(),
 	},
 	returns: v.array(collectionSearchResult),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await Collections.search(ctx, userId, args.query)
+		return await Collections.search(ctx, ctx.userId, args.query)
 	},
 })
 
-export const create = mutation({
+export const create = authedMutation({
 	args: collectionCreate.fields,
 	returns: v.id('collections'),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await Collections.create(ctx, userId, args)
+		return await Collections.create(ctx, ctx.userId, args)
 	},
 })
 
-export const update = mutation({
+export const update = authedMutation({
 	args: {
 		collectionId: v.id('collections'),
 		...collectionPatch.fields,
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
 		const { collectionId, ...patch } = args
 
-		await Collections.update(ctx, userId, collectionId, patch)
+		await Collections.update(ctx, ctx.userId, collectionId, patch)
 	},
 })
 
 /* AKA delete (we don't use `delete` because it's a reserved JS keyword) */
-export const remove = mutation({
+export const remove = authedMutation({
 	args: {
 		collectionId: v.id('collections'),
 	},
 	returns: collectionRead,
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await CollectionRemoval.remove(ctx, userId, args.collectionId)
+		return await CollectionRemoval.remove(
+			ctx,
+			ctx.userId,
+			args.collectionId,
+		)
 	},
 })

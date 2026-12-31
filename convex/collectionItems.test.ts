@@ -29,19 +29,19 @@ describe('collectionItems', () => {
 				cardIds: [],
 				collectionId,
 			}),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.collectionItems.moveToPlacements, {
 				sections: [],
 				cards: [],
 			}),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.collectionItems.remove, {
 				sectionIds: [],
 				cardIds: [],
 			}),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 	})
 
 	it('deletes the sections with their cards and reps, and the other cards', async () => {

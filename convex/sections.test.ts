@@ -32,24 +32,24 @@ describe('sections', () => {
 
 		await expect(
 			t.query(api.sections.listByCollection, { collectionId }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.sections.create, { collectionId, afterId: null }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.sections.update, { sectionId, title: 'Renamed' }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.sections.move, {
 				sectionIds: [sectionId],
 				afterId: null,
 			}),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.sections.convertToCollection, {
 				sectionIds: [sectionId],
 			}),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 	})
 
 	it('creates sections with an empty default title and lists them in order', async () => {

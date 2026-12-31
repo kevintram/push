@@ -7,9 +7,7 @@ import { todayIso } from '~/utils/date'
 
 export const Route = createFileRoute('/review')({
 	component: ReviewPageLayout,
-	loader: async ({ context: { auth, queryClient } }) => {
-		if (!auth.isAuthenticated) return
-
+	loader: async ({ context: { queryClient } }) => {
 		const today = todayIso()
 
 		await Promise.all([
