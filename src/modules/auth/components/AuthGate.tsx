@@ -1,81 +1,35 @@
-import { SignInButton } from '@clerk/react'
-import * as stylex from '@stylexjs/stylex'
-import { Authenticated, AuthLoading, Unauthenticated } from 'convex/react'
-import { LogIn } from 'lucide-react'
+import { useAuth, useClerk } from '@clerk/react'
+import { useConvexAuth } from 'convex/react'
 import type { ReactNode } from 'react'
 
-import { Button } from '~/components/ui'
-import {
-	fontSizes,
-	fontWeights,
-	iconSizes,
-	lineHeights,
-	spacing,
-} from '~/styles/tokens.stylex'
-
-import { NotAuthenticatedPage } from './NotAuthenticatedPage'
+import { AuthPending } from './AuthPending'
+import { AuthProblem } from './AuthProblem'
+import { SignInCard } from './SignInCard'
 
 type AuthGateProps = {
 	children: ReactNode
 }
 
-const AUTH_PENDING_VISIBLE_AFTER_MS = 500
-
-const styles = stylex.create({
-	page: {
-		padding: spacing.s24,
-
-		alignItems: 'center',
-		display: 'flex',
-		justifyContent: 'center',
-		minHeight: '100svh',
-	},
-	content: {
-		gap: spacing.s16,
-
-		alignItems: 'center',
-		display: 'flex',
-		flexDirection: 'column',
-		textAlign: 'center',
-	},
-	title: {
-		margin: spacing.s0,
-
-		fontSize: fontSizes.xl,
-		fontWeight: fontWeights.semibold,
-		letterSpacing: '-0.02em',
-		lineHeight: lineHeights.heading,
-	},
-})
-
 /** Holds routed UI until Convex has accepted the Clerk session. */
 export function AuthGate({ children }: AuthGateProps) {
-	return (
-		<>
-			<AuthLoading>
-				<NotAuthenticatedPage delayMs={AUTH_PENDING_VISIBLE_AFTER_MS} />
-			</AuthLoading>
+	const { isAuthenticated } = useConvexAuth()
+	const { isLoaded, isSignedIn } = useAuth()
+	const { status } = useClerk()
 
-			<Unauthenticated>
-				<main {...stylex.props(styles.page)}>
-					<section
-						aria-labelledby='sign-in-title'
-						{...stylex.props(styles.content)}
-					>
-						<h1 id='sign-in-title' {...stylex.props(styles.title)}>
-							Sign in to Push
-						</h1>
-						<SignInButton mode='modal'>
-							<Button>
-								<LogIn aria-hidden='true' size={iconSizes.sm} />
-								Sign in
-							</Button>
-						</SignInButton>
-					</section>
-				</main>
-			</Unauthenticated>
+	if (isAuthenticated) return children
 
-			<Authenticated>{children}</Authenticated>
-		</>
-	)
+	if (status === 'error') {
+		return (
+			<AuthProblem
+				message='Check your connection, or allow this site in your ad blocker, then try again.'
+				title='Can’t reach sign-in'
+			/>
+		)
+	}
+
+	// Asks Clerk, not Convex: its form redirects anyone already signed in, which
+	// would loop if Convex were refusing the session.
+	if (isLoaded && !isSignedIn) return <SignInCard />
+
+	return <AuthPending isSignedIn={isSignedIn ?? false} />
 }
