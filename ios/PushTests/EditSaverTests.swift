@@ -3,7 +3,7 @@ import Testing
 @testable import Push
 
 @MainActor
-struct TextSaverTests {
+struct EditSaverTests {
 	private let session = Session.sample().0
 
 	@MainActor private final class Saves {
@@ -17,8 +17,8 @@ struct TextSaverTests {
 	}
 	private let saves = Saves()
 
-	private func makeSaver(pause: Duration = .milliseconds(20)) -> TextSaver<String> {
-		TextSaver("a", session: session, pause: pause) { [saves] in try saves.save($0) }
+	private func makeSaver(pause: Duration = .milliseconds(20)) -> EditSaver<String> {
+		EditSaver("a", session: session, pause: pause) { [saves] in try saves.save($0) }
 	}
 
 	@Test func savesOnceTheUserPauses() async throws {
@@ -33,13 +33,13 @@ struct TextSaverTests {
 	@Test func keepsTheEditUntilTheBackendCatchesUp() async throws {
 		let saver = makeSaver(pause: .seconds(60))
 		saver.edit("ab")
-		#expect(saver.text(given: "a") == "ab")
+		#expect(saver.value(given: "a") == "ab")
 
 		saver.saveNow()
 		try await eventually { !saver.isUnsaved }
-		#expect(saver.text(given: "a") == "ab")
-		#expect(saver.text(given: "ab") == "ab")
-		#expect(saver.text(given: "changed on the web") == "changed on the web")
+		#expect(saver.value(given: "a") == "ab")
+		#expect(saver.value(given: "ab") == "ab")
+		#expect(saver.value(given: "changed on the web") == "changed on the web")
 	}
 
 	@Test func keepsTextThatCouldNotBeSaved() async throws {
@@ -48,7 +48,7 @@ struct TextSaverTests {
 		saver.edit("ab")
 		try await Task.sleep(for: .milliseconds(100))
 		#expect(saver.isUnsaved)
-		#expect(saver.text(given: "a") == "ab")
+		#expect(saver.value(given: "a") == "ab")
 
 		saves.fails = false
 		saver.saveNow()
@@ -59,7 +59,7 @@ struct TextSaverTests {
 	@Test func finishesSavingWhatWasTypedDuringASave() async throws {
 		let (saves, answer) = AsyncStream<Void>.makeStream()
 		var saved: [String] = []
-		let saver = TextSaver("a", session: session, pause: .seconds(60)) {
+		let saver = EditSaver("a", session: session, pause: .seconds(60)) {
 			saved.append($0)
 			for await _ in saves { break }
 		}
@@ -81,11 +81,26 @@ struct TextSaverTests {
 		#expect(!saver.isUnsaved)
 	}
 
+	@Test func savesAChoiceThatWasChangedBackDuringASave() async throws {
+		let (saves, answer) = AsyncStream<Void>.makeStream()
+		var saved: [String] = []
+		let saver = EditSaver("a", session: session) {
+			saved.append($0)
+			for await _ in saves { break }
+		}
+		saver.pick("b")
+		try await eventually { saved == ["b"] }
+		saver.pick("a")
+		#expect(saver.value(given: "b") == "a")
+		answer.yield()
+		try await eventually { saved == ["b", "a"] }
+	}
+
 	/// Saving to a deleted card would fail and say so.
 	@Test func savesNothingMoreOnceDiscarded() async throws {
 		let (saves, answer) = AsyncStream<Void>.makeStream()
 		var saved: [String] = []
-		let saver = TextSaver("", session: session, pause: .seconds(60)) {
+		let saver = EditSaver("", session: session, pause: .seconds(60)) {
 			saved.append($0)
 			for await _ in saves { break }
 		}

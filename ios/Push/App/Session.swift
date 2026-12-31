@@ -88,21 +88,21 @@ final class Session {
 
 	// MARK: Card text
 
-	@ObservationIgnored private var cardTexts: [Card.ID: TextSaver<CardText>] = [:]
+	@ObservationIgnored private var cardTexts: [Card.ID: EditSaver<CardText>] = [:]
 
 	/// A card's question and answer, with any edits that aren't saved yet.
 	func text(of card: Card) -> CardText {
 		let latest = CardText(prompt: card.prompt, answer: card.answer)
-		return cardTexts[card.id]?.text(given: latest) ?? latest
+		return cardTexts[card.id]?.value(given: latest) ?? latest
 	}
 
 	/// Saves edits to a card. Every screen that edits it shares one.
-	func textSaver(for card: Card) -> TextSaver<CardText> {
+	func textSaver(for card: Card) -> EditSaver<CardText> {
 		if let saver = cardTexts[card.id] {
 			_ = text(of: card)
 			return saver
 		}
-		let saver = TextSaver(text(of: card), session: self) { [backend] text in
+		let saver = EditSaver(text(of: card), session: self) { [backend] text in
 			try await backend.updateCard(card.id, prompt: text.prompt, answer: text.answer)
 		}
 		cardTexts[card.id] = saver

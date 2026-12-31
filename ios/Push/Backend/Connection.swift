@@ -26,6 +26,10 @@ final class Connection {
 		outage?.cancel()
 	}
 
+	func waitUntilOnline() async {
+		for await isOnline in Observations({ self.isOnline }) where isOnline { return }
+	}
+
 	/// Follows the phone's own network, which goes away the moment airplane
 	/// mode turns on.
 	func watchNetwork() {

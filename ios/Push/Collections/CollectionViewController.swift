@@ -125,7 +125,7 @@ final class CollectionViewController: UICollectionViewController {
 			return leave()
 		}
 		if let collection {
-			let title = titleSaver.text(given: collection.title)
+			let title = titleSaver.value(given: collection.title)
 			self.title = title.nonBlank ?? "Untitled"
 		}
 
@@ -453,7 +453,7 @@ final class CollectionViewController: UICollectionViewController {
 	}
 
 	private func show(_ cell: DescriptionCell) {
-		let text = descriptionSaver.text(given: session.collection(id)?.description ?? "")
+		let text = descriptionSaver.value(given: session.collection(id)?.description ?? "")
 		if !cell.text.isFirstResponder { cell.text.show(text) }
 		cell.text.isEditable = !isChoosing
 		cell.text.isUserInteractionEnabled = !isChoosing

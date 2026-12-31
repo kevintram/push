@@ -5,7 +5,9 @@ final class RepViewController: UIViewController {
 	private var rep: Rep
 	private let session: Session
 	private let reps: LiveQuery<[Rep]>
-	private let guessSaver: TextSaver<String>
+	private let guessSaver: EditSaver<String>
+	private let ratingSaver: EditSaver<Rating>
+	private let dateSaver: EditSaver<CalendarDate>
 
 	private let tray = RatingTray()
 	private let guess = GrowingTextView(placeholder: "Add a guess…", font: .text(.body))
@@ -18,8 +20,14 @@ final class RepViewController: UIViewController {
 		self.rep = rep
 		self.session = session
 		reps = LiveQuery { [backend = session.backend] in backend.reps(of: rep.cardID) }
-		guessSaver = TextSaver(rep.guess, session: session) { [backend = session.backend] in
+		guessSaver = EditSaver(rep.guess, session: session) { [backend = session.backend] in
 			try await backend.updateRep(rep.id, rating: nil, date: nil, guess: $0)
+		}
+		ratingSaver = EditSaver(rep.rating, session: session) { [backend = session.backend] in
+			try await backend.updateRep(rep.id, rating: $0, date: nil, guess: nil)
+		}
+		dateSaver = EditSaver(rep.date, session: session) { [backend = session.backend] in
+			try await backend.updateRep(rep.id, rating: nil, date: $0, guess: nil)
 		}
 		super.init(nibName: nil, bundle: nil)
 	}
@@ -47,7 +55,10 @@ final class RepViewController: UIViewController {
 			view.centerYAnchor.constraint(equalTo: bar.centerYAnchor).isActive = true
 		}
 
-		tray.onPick = { [weak self] in self?.setRating($0) }
+		tray.onPick = { [weak self] in
+			self?.tray.selected = $0
+			self?.ratingSaver.pick($0)
+		}
 		guess.onChange = { [weak self] in self?.guessSaver.edit($0) }
 		guess.onEndEditing = { [weak self] in self?.guessSaver.saveNow() }
 		guess.accessibilityLabel = "Guess"
@@ -55,7 +66,11 @@ final class RepViewController: UIViewController {
 		date.datePickerMode = .date
 		date.preferredDatePickerStyle = .compact
 		date.maximumDate = session.today.startOfDay
-		date.addAction(UIAction { [weak self] _ in self?.setDate() }, for: .valueChanged)
+		date.addAction(
+			UIAction { [weak self] _ in
+				guard let self else { return }
+				dateSaver.pick(CalendarDate(date.date))
+			}, for: .valueChanged)
 
 		let guessBox = makeGroup([
 			UIStackView(
@@ -130,12 +145,14 @@ final class RepViewController: UIViewController {
 	override func viewDidDisappear(_ animated: Bool) {
 		super.viewDidDisappear(animated)
 		guessSaver.saveNow()
+		ratingSaver.saveNow()
+		dateSaver.saveNow()
 	}
 
 	private func show() {
-		tray.selected = rep.rating
-		if !guess.isFirstResponder { guess.show(guessSaver.text(given: rep.guess)) }
-		date.date = rep.date.startOfDay
+		tray.selected = ratingSaver.value(given: rep.rating)
+		if !guess.isFirstResponder { guess.show(guessSaver.value(given: rep.guess)) }
+		date.date = dateSaver.value(given: rep.date).startOfDay
 		strength.show(rep)
 	}
 
@@ -166,31 +183,11 @@ final class RepViewController: UIViewController {
 		return row
 	}
 
-	// MARK: Changes
-
-	private func setRating(_ rating: Rating) {
-		guard rating != rep.rating else { return }
-		tray.selected = rating
-		save(rating: rating)
-	}
-
-	private func setDate() {
-		let date = CalendarDate(date.date)
-		if date != rep.date { save(date: date) }
-	}
-
-	private func save(rating: Rating? = nil, date: CalendarDate? = nil) {
-		Task {
-			let saved: Void? = await session.change {
-				try await session.backend.updateRep(rep.id, rating: rating, date: date, guess: nil)
-			}
-			// Back to what is really saved.
-			if saved == nil { show() }
-		}
-	}
-
 	private func confirmDelete() {
 		confirmDelete(rep, session: session) { [self] in
+			guessSaver.discard()
+			ratingSaver.discard()
+			dateSaver.discard()
 			await withCheckedContinuation { done in
 				guard presentingViewController != nil, !isBeingDismissed else {
 					return done.resume()

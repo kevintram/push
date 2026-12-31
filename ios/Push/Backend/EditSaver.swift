@@ -1,10 +1,10 @@
 import UIKit
 
-/// Saves text as the user types it: a second after they pause, when they
-/// finish, and when they leave the app. Text that couldn't be saved is kept,
-/// and saved once the app is back online or the user tries again.
+/// Saves what the user types or picks: a second after they pause, when they
+/// finish, and when they leave the app. What couldn't be saved is kept, and
+/// saved once the app is back online or the user tries again.
 @MainActor
-final class TextSaver<Value: Equatable & Sendable> {
+final class EditSaver<Value: Equatable & Sendable> {
 	private(set) var value: Value
 	private var saved: Value
 	/// What was saved before `saved`, which the backend's updates may still show.
@@ -54,6 +54,12 @@ final class TextSaver<Value: Equatable & Sendable> {
 		}
 	}
 
+	/// Saves something the user picked, rather than typed.
+	func pick(_ value: Value) {
+		edit(value)
+		saveNow()
+	}
+
 	func saveNow() {
 		countdown?.cancel()
 		Task { await saveChanges() }
@@ -67,7 +73,7 @@ final class TextSaver<Value: Equatable & Sendable> {
 	}
 
 	/// What to show, given what the backend last sent.
-	func text(given latest: Value) -> Value {
+	func value(given latest: Value) -> Value {
 		if isUnsaved || saving != nil { return value }
 		if latest == replaced { return value }
 		// The backend caught up, or the text was changed somewhere else.
@@ -115,8 +121,7 @@ final class TextSaver<Value: Equatable & Sendable> {
 		guard reconnection == nil else { return }
 		messages.show(.offline("This will save once you’re back online."))
 		reconnection = Task {
-			let connection = connection
-			for await isOnline in Observations({ connection.isOnline }) where isOnline { break }
+			await connection.waitUntilOnline()
 			reconnection = nil
 			await saveChanges()
 		}

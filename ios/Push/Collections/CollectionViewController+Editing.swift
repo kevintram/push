@@ -136,7 +136,7 @@ extension CollectionViewController {
 		}
 		deselectCard()
 		let field = TitleField()
-		field.show(titleSaver.text(given: collection.title))
+		field.show(titleSaver.value(given: collection.title))
 		field.onChange = { [weak self] in self?.titleSaver.edit($0) }
 		field.onDone = { [weak self] in self?.finishEditing() }
 		titleField = field
@@ -163,15 +163,15 @@ extension CollectionViewController {
 		}
 	}
 
-	func makeTitleSaver() -> TextSaver<String> {
-		TextSaver(session.collection(id)?.title ?? "", session: session) {
+	func makeTitleSaver() -> EditSaver<String> {
+		EditSaver(session.collection(id)?.title ?? "", session: session) {
 			[id, backend = session.backend] in
 			try await backend.updateCollection(id, title: $0, description: nil)
 		}
 	}
 
-	func makeDescriptionSaver() -> TextSaver<String> {
-		TextSaver(session.collection(id)?.description ?? "", session: session) {
+	func makeDescriptionSaver() -> EditSaver<String> {
+		EditSaver(session.collection(id)?.description ?? "", session: session) {
 			[id, backend = session.backend] in
 			try await backend.updateCollection(id, title: nil, description: $0)
 		}
