@@ -44,8 +44,9 @@ enum Icon: String, CaseIterable {
 extension UIImage {
 	/// A rating's filled icon, as on the web. SF Symbols has no construction
 	/// barrier or double check, so all four are drawn to match each other.
-	static func rating(_ rating: Rating, size: CGFloat = 18) -> UIImage {
-		drawn(CGSize(width: size, height: size)) {
+	static func rating(_ rating: Rating, upTo limit: UIContentSizeCategory? = nil) -> UIImage {
+		let size = scaled(18, upTo: limit)
+		return drawn(CGSize(width: size, height: size)) {
 			UIColor.fill(for: rating).setFill()
 			// UIBezierPath's own rounded corners turn a small square into a circle.
 			UIBezierPath(
@@ -90,9 +91,11 @@ extension UIImage {
 	}
 
 	/// Four bars, the first `level` of them filled.
-	static func strengthBars(level: Int, empty: UIColor = .emptyBar, size: CGFloat = 17) -> UIImage
-	{
-		drawn(CGSize(width: size, height: size)) {
+	static func strengthBars(
+		level: Int, empty: UIColor = .emptyBar, upTo limit: UIContentSizeCategory? = nil
+	) -> UIImage {
+		let size = scaled(17, upTo: limit)
+		return drawn(CGSize(width: size, height: size)) {
 			let scale = size / 24
 			for (index, height) in [CGFloat(5), 9, 13, 17].enumerated() {
 				(index < level ? UIColor.textSecondary : empty).setFill()
@@ -104,6 +107,15 @@ extension UIImage {
 				).fill()
 			}
 		}
+	}
+
+	/// An icon's size beside the user's size of text.
+	private static func scaled(_ size: CGFloat, upTo limit: UIContentSizeCategory?) -> CGFloat {
+		let current = UIApplication.shared.preferredContentSizeCategory
+		return UIFontMetrics(forTextStyle: .subheadline).scaledValue(
+			for: size,
+			compatibleWith: UITraitCollection(
+				preferredContentSizeCategory: limit.map { min($0, current) } ?? current))
 	}
 
 	/// Draws an image once for light mode and once for dark.

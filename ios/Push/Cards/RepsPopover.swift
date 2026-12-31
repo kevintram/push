@@ -6,6 +6,7 @@ final class RepsPopover: UITableViewController {
 	private let reps: LiveQuery<[Rep]>
 	private let session: Session
 	private weak var opener: UIViewController?
+	private lazy var dataSource = makeDataSource()
 
 	init(card: Card.ID, session: Session, opener: UIViewController) {
 		reps = LiveQuery { [backend = session.backend] in backend.reps(of: card) }
@@ -39,33 +40,35 @@ final class RepsPopover: UITableViewController {
 			for: reps, "reps", connection: session.connection)
 		if reps.value?.isEmpty == true { content = .note("No reps yet") }
 		contentUnavailableConfiguration = content
-		tableView.reloadData()
+		var snapshot = NSDiffableDataSourceSnapshot<Int, Rep.ID>()
+		snapshot.appendSections([0])
+		snapshot.appendItems(reps.value?.map(\.id) ?? [])
+		// Its neighbors change how a rep looks, too.
+		snapshot.reconfigureItems(snapshot.itemIdentifiers)
+		dataSource.apply(snapshot, animatingDifferences: view.window != nil)
 		tableView.layoutIfNeeded()
 		let count = reps.value?.count ?? 0
 		preferredContentSize.height = count == 0 ? 140 : min(tableView.contentSize.height + 12, 420)
 	}
 
-	override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-		reps.value?.count ?? 0
-	}
-
-	override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath)
-		-> UITableViewCell
-	{
-		let cell = tableView.dequeueReusableCell(withIdentifier: "rep", for: indexPath) as! RepCell
-		let reps = reps.value!
-		let rep = reps[indexPath.row]
-		let newer = indexPath.row > 0 ? reps[indexPath.row - 1].date : session.today
-		cell.show(
-			rep, daysToNext: newer.days(since: rep.date), isNewest: indexPath.row == 0,
-			isOldest: indexPath.row == reps.count - 1)
-		return cell
+	private func makeDataSource() -> UITableViewDiffableDataSource<Int, Rep.ID> {
+		RepsDataSource(tableView: tableView) { [weak self] tableView, path, id in
+			let cell = tableView.dequeueReusableCell(withIdentifier: "rep", for: path) as! RepCell
+			guard let self, let reps = reps.value,
+				let index = reps.firstIndex(where: { $0.id == id })
+			else { return cell }
+			let newer = index > 0 ? reps[index - 1].date : session.today
+			cell.show(
+				reps[index], daysToNext: newer.days(since: reps[index].date),
+				isNewest: index == 0, isOldest: index == reps.count - 1)
+			return cell
+		}
 	}
 
 	/// Nil when the rep was just deleted and its row is still leaving.
 	private func rep(at path: IndexPath) -> Rep? {
-		guard let reps = reps.value, reps.indices.contains(path.row) else { return nil }
-		return reps[path.row]
+		let id = dataSource.itemIdentifier(for: path)
+		return reps.value?.first { $0.id == id }
 	}
 
 	override func tableView(
@@ -87,7 +90,16 @@ final class RepsPopover: UITableViewController {
 	}
 }
 
+/// Only rows that can be edited can be swiped.
+private final class RepsDataSource: UITableViewDiffableDataSource<Int, Rep.ID> {
+	override func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
+		true
+	}
+}
+
 private final class RepCell: UITableViewCell {
+	/// Larger than this, a rep doesn't fit in the popover.
+	private static let largestText = UIContentSizeCategory.accessibilityMedium
 	private let rating = UIImageView()
 	private let date = UILabel(font: .monospacedDigits(.text(.body)), lines: 1)
 	private let strength = StrengthChangeView(font: .text(.body), color: .textSecondary)
@@ -97,6 +109,7 @@ private final class RepCell: UITableViewCell {
 	override init(style: CellStyle, reuseIdentifier: String?) {
 		super.init(style: style, reuseIdentifier: reuseIdentifier)
 		backgroundColor = .clear
+		maximumContentSizeCategory = Self.largestText
 		guess.tintColor = .faint
 		guess.preferredSymbolConfiguration = .init(textStyle: .subheadline)
 		for view in [rating, guess] {
@@ -136,9 +149,9 @@ private final class RepCell: UITableViewCell {
 	required init?(coder: NSCoder) { fatalError() }
 
 	func show(_ rep: Rep, daysToNext: Int, isNewest: Bool, isOldest: Bool) {
-		rating.image = .rating(rep.rating)
+		rating.image = .rating(rep.rating, upTo: Self.largestText)
 		date.text = rep.date.shortText()
-		strength.show(rep)
+		strength.show(rep, upTo: Self.largestText)
 		guess.isHidden = rep.guess.nonBlank == nil
 		timeline.show(days: daysToNext, isNewest: isNewest, isOldest: isOldest)
 		accessibilityLabel = [

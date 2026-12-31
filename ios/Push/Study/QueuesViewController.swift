@@ -49,9 +49,11 @@ final class QueuesViewController: UICollectionViewController {
 			content.textProperties.font = .text(.body)
 			content.image = queue.icon.image
 			content.imageProperties.tintColor = .textPrimary
-			content.imageProperties.reservedLayoutSize.width = 24
+			let scale = UIFontMetrics(forTextStyle: .body)
+			content.imageProperties.reservedLayoutSize.width = scale.scaledValue(for: 24)
 			// The ringing bell is much wider than the others.
-			content.imageProperties.maximumSize = CGSize(width: 28, height: 28)
+			let widest = scale.scaledValue(for: 28)
+			content.imageProperties.maximumSize = CGSize(width: widest, height: widest)
 			content.imageToTextPadding = 12
 			content.directionalLayoutMargins = .init(
 				top: 15, leading: 20, bottom: 15, trailing: 8)

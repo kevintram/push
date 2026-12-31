@@ -102,9 +102,12 @@ final class MessageCenter {
 	}
 
 	/// Moves the message when the screen under it changes.
-	func screenChanged() {
+	func screenChanged(animated: Bool = false) {
 		guard let messageView else { return }
 		place(messageView)
+		if animated {
+			UIView.animate(springDuration: 0.35) { messageView.superview?.layoutIfNeeded() }
+		}
 	}
 
 	private func remove(_ view: UIView?) { view?.removeFromSuperview() }
@@ -127,6 +130,8 @@ final class MessageCenter {
 				view.trailingAnchor.constraint(equalTo: host.view.trailingAnchor, constant: -12),
 				view.bottomAnchor.constraint(
 					lessThanOrEqualTo: host.view.keyboardLayoutGuide.topAnchor, constant: -8),
+				view.topAnchor.constraint(
+					greaterThanOrEqualTo: host.view.safeAreaLayoutGuide.topAnchor, constant: 52),
 			])
 		}
 
@@ -158,8 +163,8 @@ final class MessageCenter {
 	}
 }
 
-private final class MessageView: UIView {
-	private static let largestText = UIContentSizeCategory.accessibilityMedium
+final class MessageView: UIView {
+	static let largestText = UIContentSizeCategory.accessibilityMedium
 	private let message: Message
 
 	var spokenText: String {

@@ -150,9 +150,18 @@ final class RepViewController: UIViewController {
 	}
 
 	private func makeRow(_ title: String, _ value: UIView) -> UIView {
-		let row = UIStackView(
-			.horizontal, spacing: 8, alignment: .center,
-			[UILabel(title, font: .text(.body)), UIView(), value])
+		let label = UILabel(title, font: .text(.body))
+		// Side by side, unless the text is too large to fit.
+		let isLarge = UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory
+		let row =
+			isLarge
+			? UIStackView(.vertical, spacing: 4, alignment: .leading, [label, value])
+			: UIStackView(
+				.horizontal, spacing: 8, alignment: .center, [label, UIView(), value])
+		if isLarge {
+			row.isLayoutMarginsRelativeArrangement = true
+			row.directionalLayoutMargins = .init(top: 12, leading: 0, bottom: 12, trailing: 0)
+		}
 		row.heightAnchor.constraint(greaterThanOrEqualToConstant: 56).isActive = true
 		return row
 	}

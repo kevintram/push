@@ -8,7 +8,7 @@ extension Message {
 		var message = Message(
 			AttributedString("\(created.rep.rating.title) on ") + .name(card.displayPrompt),
 			button: Button(title: "Undo", action: undo))
-		message.icon = .rating(created.rep.rating)
+		message.icon = .rating(created.rep.rating, upTo: MessageView.largestText)
 
 		// Side by side, unless the text is too large to fit.
 		let isLarge = UIApplication.shared.preferredContentSizeCategory >= .extraExtraLarge
@@ -35,7 +35,7 @@ extension Message {
 			}
 			let change = StrengthChangeView(
 				font: .text(.subheadline, .semibold), color: .textPrimary)
-			change.show(created.rep, empty: .emptyBarOnChip)
+			change.show(created.rep, empty: .emptyBarOnChip, upTo: MessageView.largestText)
 			row.addArrangedSubview(change)
 			spoken.append(strength.explanation)
 		}
@@ -64,14 +64,16 @@ final class StrengthChangeView: UIStackView {
 	@available(*, unavailable)
 	required init(coder: NSCoder) { fatalError() }
 
-	func show(_ rep: Rep, empty: UIColor = .emptyBar) {
+	func show(
+		_ rep: Rep, empty: UIColor = .emptyBar, upTo limit: UIContentSizeCategory? = nil
+	) {
 		guard let after = rep.stabilityAfter.map(Strength.init) else {
 			isHidden = true
 			return
 		}
 		isHidden = false
 		let before = rep.stabilityBefore.map(Strength.init)
-		bars.image = .strengthBars(level: after.level, empty: empty)
+		bars.image = .strengthBars(level: after.level, empty: empty, upTo: limit)
 		strength.text = after.text
 		change.text = after.changeText(since: before)
 		change.textColor = after.days < before?.days ?? 0 ? .danger : .success
