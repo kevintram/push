@@ -2,16 +2,23 @@ import type { Id } from '@convex/_generated/dataModel'
 import type { RepCreate } from '@convex/validators/reps'
 import * as stylex from '@stylexjs/stylex'
 import { useHotkey } from '@tanstack/react-hotkeys'
+import { ArrowUp } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 
-import { Button, Textarea } from '~/components/ui'
+import {
+	Button,
+	Textarea,
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from '~/components/ui'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ariaKeyShortcuts } from '~/modules/shortcuts/ariaKeyShortcuts'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import {
 	buttonSizes,
-	fontSizes,
+	iconSizes,
 	lineHeights,
 	radii,
 	spacing,
@@ -21,11 +28,6 @@ import { todayIso } from '~/utils/date'
 import { useCreateRep } from '../api/repQueries'
 import type { Rating } from '../types/rep.types'
 import { RatingButtons } from './RatingButtons'
-
-// A local string, not a shared constant: StyleX can leave an imported
-// at-rule key unresolved in dev, emitting invalid CSS. Narrower than this, the
-// tray is a menu, which fits beside the button again.
-const stacked = '@container (368px <= width < 536px)'
 
 const styles = stylex.create({
 	// One box around the guess and the row under it. It takes the guess's focus
@@ -71,24 +73,14 @@ const styles = stylex.create({
 		overflowY: 'auto',
 		'::placeholder': { color: colorsSemantic.textTertiary },
 	},
-	// The tray and button share a line while they fit.
 	row: {
+		alignItems: 'center',
 		columnGap: spacing.s8,
 		display: 'flex',
-		flexDirection: {
-			default: 'row',
-			[stacked]: 'column',
-		},
-		rowGap: spacing.s8,
 	},
 	tray: { flexGrow: 1 },
-	// Small enough beside the tray to leave it room for its keys.
 	submit: {
-		paddingInline: spacing.s16,
-
-		alignSelf: 'flex-end',
 		flexShrink: 0,
-		fontSize: fontSizes.sm,
 	},
 })
 
@@ -176,16 +168,33 @@ export function RepForm({
 					rating={rating}
 					xstyle={styles.tray}
 				/>
-				<Button
-					aria-keyshortcuts={ariaKeyShortcuts(appHotkeys.createRep)}
-					disabled={!canSubmit}
-					shape='round'
-					type='submit'
-					xstyle={styles.submit}
-				>
-					Create rep
-					<ShortcutKeys aria-hidden hotkey={appHotkeys.createRep} />
-				</Button>
+				<Tooltip>
+					<TooltipTrigger
+						render={
+							<Button
+								aria-keyshortcuts={ariaKeyShortcuts(
+									appHotkeys.createRep,
+								)}
+								aria-label='Create rep'
+								disabled={!canSubmit}
+								iconOnly
+								shape='round'
+								size='medium'
+								type='submit'
+								xstyle={styles.submit}
+							>
+								<ArrowUp
+									aria-hidden='true'
+									size={iconSizes.md}
+								/>
+							</Button>
+						}
+					/>
+					<TooltipContent>
+						Create rep
+						<ShortcutKeys hotkey={appHotkeys.createRep} />
+					</TooltipContent>
+				</Tooltip>
 			</div>
 		</form>
 	)
