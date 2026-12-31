@@ -66,6 +66,20 @@ struct SessionTests {
 		}
 	}
 
+	@Test func anUndoWaitsForTheConnection() async throws {
+		let (session, _) = Session.sample()
+		var undone = 0
+		let button = session.undoButton { undone += 1 }
+		session.connection.networkChanged(isAvailable: false)
+		button.action()
+		try await Task.sleep(for: .milliseconds(50))
+		#expect(undone == 0)
+
+		session.connection.networkChanged(isAvailable: true)
+		button.action()
+		try await eventually { undone == 1 }
+	}
+
 	@Test func readsTheUserOfAToken() {
 		// {"sub":"user_1?>"}, which needs both the padding and the URL alphabet.
 		#expect(ClerkAccount.userID(in: "e30.eyJzdWIiOiJ1c2VyXzE_PiJ9.x") == "user_1?>")

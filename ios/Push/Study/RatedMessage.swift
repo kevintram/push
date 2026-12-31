@@ -4,10 +4,10 @@ import UIKit
 extension Message {
 	/// "Good on **question**", with when the card is due next and how its
 	/// strength changed.
-	static func rated(_ card: Card, _ created: CreatedRep, undo: @escaping () -> Void) -> Message {
+	static func rated(_ card: Card, _ created: CreatedRep, undo: Button) -> Message {
 		var message = Message(
 			AttributedString("\(created.rep.rating.title) on ") + .name(card.displayPrompt),
-			button: Button(title: "Undo", action: undo))
+			button: undo)
 		message.icon = .rating(created.rep.rating, upTo: MessageView.largestText)
 
 		// Side by side, unless the text is too large to fit.

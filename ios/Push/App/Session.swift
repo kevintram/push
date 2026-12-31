@@ -154,6 +154,31 @@ final class Session {
 			return nil
 		}
 	}
+
+	/// Takes back a change. If that fails, the user can try again.
+	func undoButton(
+		titled title: String = "Undo", _ undo: @escaping () async throws -> Void,
+		then: @escaping () -> Void = {}
+	) -> Message.Button {
+		.init(title: title) { [self] in
+			guard connection.isOnline else {
+				var message = Message.offline("You can undo once you’re back online.")
+				message.button = undoButton(undo, then: then)
+				message.wait = connection.waitUntilOnline
+				return messages.show(message)
+			}
+			Task {
+				do {
+					try await undo()
+					then()
+				} catch {
+					var message = Message("Couldn’t undo.")
+					message.button = undoButton(titled: "Try again", undo, then: then)
+					messages.show(message)
+				}
+			}
+		}
+	}
 }
 
 /// What a collection's page shows.

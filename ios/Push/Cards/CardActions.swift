@@ -118,17 +118,14 @@ final class CardActions {
 	}
 
 	private func undoStatus(_ status: CardStatus, of cards: [any CardDetails]) -> Message.Button {
-		.init(title: "Undo") { [self] in
-			let times = Dictionary(
-				uniqueKeysWithValues: cards.map {
-					($0.id, status == .flagged ? $0.flaggedAt : $0.retiredAt)
-				})
-			Task {
-				let undone: Void? = await session.change {
-					try await session.backend.setStatus(status, of: times)
-				}
-				if undone != nil { onRestore?(Set(times.keys)) }
-			}
+		let times = Dictionary(
+			uniqueKeysWithValues: cards.map {
+				($0.id, status == .flagged ? $0.flaggedAt : $0.retiredAt)
+			})
+		return session.undoButton { [backend = session.backend] in
+			try await backend.setStatus(status, of: times)
+		} then: { [self] in
+			onRestore?(Set(times.keys))
 		}
 	}
 
@@ -192,6 +189,6 @@ extension Session {
 		messages.show(
 			Message(
 				"Moved " + name + " to " + place,
-				button: .init(title: "Undo") { [self] in Task { await change(undo) } }))
+				button: undoButton(undo)))
 	}
 }

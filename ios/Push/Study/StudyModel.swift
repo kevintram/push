@@ -94,14 +94,13 @@ final class StudyModel {
 		if queue.contains(created.card, today: session.today) { rated.remove(card.id) }
 
 		session.messages.show(
-			.rated(card, created) { [weak self, session] in
-				Task {
-					let undone: Void? = await session.change {
-						try await session.backend.deleteRep(created.rep.id)
-					}
-					if undone != nil { self?.goBack(to: card.id) }
-				}
-			})
+			.rated(
+				card, created,
+				undo: session.undoButton { [backend = session.backend] in
+					try await backend.deleteRep(created.rep.id)
+				} then: { [weak self] in
+					self?.goBack(to: card.id)
+				}))
 	}
 
 	// MARK: Following the queue

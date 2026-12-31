@@ -18,6 +18,8 @@ struct Message {
 	/// What VoiceOver reads for `detail`.
 	var detailLabel: String?
 	var button: Button?
+	/// Something to wait for before the message starts to run out.
+	var wait: (() async -> Void)?
 
 	init(_ text: AttributedString, button: Button? = nil) {
 		self.text = text
@@ -53,7 +55,7 @@ protocol MessageAnchoring: UIViewController {
 	var messageAnchor: UIView? { get }
 }
 
-/// Shows one message at a time, for eight seconds.
+/// Shows one message at a time, for eight seconds unless it has to wait.
 @MainActor
 final class MessageCenter {
 	/// Where messages show when nothing is open on top.
@@ -83,6 +85,7 @@ final class MessageCenter {
 		UIAccessibility.post(notification: .announcement, argument: view.spokenText)
 
 		countdown = Task { [weak self] in
+			await message.wait?()
 			// VoiceOver users need longer to reach the button.
 			let seconds = UIAccessibility.isVoiceOverRunning && message.button != nil ? 30 : 8
 			try? await Task.sleep(for: .seconds(seconds))
