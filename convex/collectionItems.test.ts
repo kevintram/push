@@ -209,20 +209,26 @@ describe('collectionItems', () => {
 				cardIds: [cardId],
 				collectionId: foreignCollectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Collection not found' },
+		})
 		await expect(
 			asUserB.mutation(api.collectionItems.moveToCollection, {
 				sectionIds: [sectionId],
 				cardIds: [],
 				collectionId: foreignCollectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Section not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Section not found' },
+		})
 		await expect(
 			asUserA.mutation(api.collectionItems.remove, {
 				sectionIds: [sectionId],
 				cardIds: [cardId, foreignCardId],
 			}),
-		).rejects.toMatchObject({ data: 'Card not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Card not found' },
+		})
 
 		await expect(
 			asUserA.query(api.sections.listByCollection, { collectionId }),

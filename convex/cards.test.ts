@@ -158,7 +158,9 @@ describe('cards', () => {
 			asUserA.query(api.cards.listByCollection, {
 				collectionId: foreignCollectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Collection not found' },
+		})
 	})
 
 	it('omits cards on an owned collection that belong to someone else', async () => {
@@ -249,12 +251,16 @@ describe('cards', () => {
 			asUserA.mutation(api.cards.create, {
 				collectionId: missingCollectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Collection not found' },
+		})
 		await expect(
 			asUserA.mutation(api.cards.create, {
 				collectionId: foreignCollectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Collection not found' },
+		})
 	})
 
 	it('hides missing and foreign-owned cards from every card function', async () => {
@@ -280,22 +286,30 @@ describe('cards', () => {
 		for (const cardId of [foreignCardId, missingCardId]) {
 			await expect(
 				asUserA.query(api.cards.get, { cardId }),
-			).rejects.toMatchObject({ data: 'Card not found' })
+			).rejects.toMatchObject({
+				data: { code: 'not_found', message: 'Card not found' },
+			})
 			await expect(
 				asUserA.mutation(api.cards.update, {
 					prompt: 'Updated',
 					cardId,
 				}),
-			).rejects.toMatchObject({ data: 'Card not found' })
+			).rejects.toMatchObject({
+				data: { code: 'not_found', message: 'Card not found' },
+			})
 			await expect(
 				asUserA.mutation(api.cards.updateMany, {
 					cardIds: [cardId],
 					flaggedAt: 1,
 				}),
-			).rejects.toMatchObject({ data: 'Card not found' })
+			).rejects.toMatchObject({
+				data: { code: 'not_found', message: 'Card not found' },
+			})
 			await expect(
 				asUserA.mutation(api.cards.remove, { cardIds: [cardId] }),
-			).rejects.toMatchObject({ data: 'Card not found' })
+			).rejects.toMatchObject({
+				data: { code: 'not_found', message: 'Card not found' },
+			})
 		}
 	})
 
@@ -521,7 +535,9 @@ describe('cards', () => {
 					cardId,
 					collectionId,
 				}),
-			).rejects.toMatchObject({ data: 'Collection not found' })
+			).rejects.toMatchObject({
+				data: { code: 'not_found', message: 'Collection not found' },
+			})
 		}
 
 		await expect(
@@ -566,7 +582,9 @@ describe('cards', () => {
 				collectionId,
 				sectionId: foreignSectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Section not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Section not found' },
+		})
 		const cardId = await asUserA.mutation(api.cards.create, {
 			collectionId,
 			sectionId,
@@ -1306,7 +1324,9 @@ describe('cards', () => {
 					sectionId: null,
 					afterId: null,
 				}),
-			).rejects.toMatchObject({ data: 'Card not found' })
+			).rejects.toMatchObject({
+				data: { code: 'not_found', message: 'Card not found' },
+			})
 		})
 
 		it('ranks the rest of an unranked list in place when a card moves into it', async () => {
@@ -1402,6 +1422,147 @@ describe('cards', () => {
 			})
 			await expect(lists(asUserA, otherCollectionId)).resolves.toEqual({
 				unsectioned: [otherExisting, moving],
+			})
+		})
+	})
+
+	describe('createMany', () => {
+		const userA = { subject: 'user-a' }
+		const userB = { subject: 'user-b' }
+
+		it('creates cards in order at the bottom of a collection or section and updates cardCount', async () => {
+			const t = convexTest(schema, modules)
+			const asUserA = t.withIdentity(userA)
+			const collectionId = await asUserA.mutation(
+				api.collections.create,
+				{ title: 'Deck' },
+			)
+			const existingId = await asUserA.mutation(api.cards.create, {
+				collectionId,
+				prompt: 'First',
+				answer: '1',
+			})
+			const sectionId = await asUserA.mutation(api.sections.create, {
+				collectionId,
+				title: 'Chapter 1',
+				afterId: null,
+			})
+
+			const unsectionedIds = await asUserA.mutation(
+				api.cards.createMany,
+				{
+					collectionId,
+					cards: [
+						{ prompt: 'Second', answer: '2' },
+						{ prompt: 'Third', answer: '3' },
+					],
+				},
+			)
+			const sectionIds = await asUserA.mutation(api.cards.createMany, {
+				collectionId,
+				sectionId,
+				cards: [
+					{ prompt: 'Sec 1', answer: 'A' },
+					{ prompt: 'Sec 2', answer: 'B' },
+				],
+			})
+
+			expect(unsectionedIds).toHaveLength(2)
+			expect(sectionIds).toHaveLength(2)
+
+			const allCards = await asUserA.query(api.cards.listByCollection, {
+				collectionId,
+			})
+			const unsectioned = allCards
+				.filter(c => c.sectionId === undefined)
+				.sort((a, b) => (a.rank ?? '').localeCompare(b.rank ?? ''))
+				.map(c => c._id)
+			const inSection = allCards
+				.filter(c => c.sectionId === sectionId)
+				.sort((a, b) => (a.rank ?? '').localeCompare(b.rank ?? ''))
+				.map(c => c._id)
+
+			expect(unsectioned).toEqual([existingId, ...unsectionedIds])
+			expect(inSection).toEqual(sectionIds)
+
+			const collection = await asUserA.query(api.collections.get, {
+				collectionId,
+				expandPath: false,
+			})
+			expect(collection.cardCount).toBe(5)
+		})
+
+		it('returns an empty list for zero cards without modifying cardCount', async () => {
+			const t = convexTest(schema, modules)
+			const asUserA = t.withIdentity(userA)
+			const collectionId = await asUserA.mutation(
+				api.collections.create,
+				{ title: 'Empty' },
+			)
+
+			const ids = await asUserA.mutation(api.cards.createMany, {
+				collectionId,
+				cards: [],
+			})
+			expect(ids).toEqual([])
+		})
+
+		it('rejects batches over the cap, foreign collections, and wrong-collection sections', async () => {
+			const t = convexTest(schema, modules)
+			const asUserA = t.withIdentity(userA)
+			const asUserB = t.withIdentity(userB)
+			const colA = await asUserA.mutation(api.collections.create, {
+				title: 'A',
+			})
+			const colOther = await asUserA.mutation(api.collections.create, {
+				title: 'Other',
+			})
+			const otherSection = await asUserA.mutation(api.sections.create, {
+				collectionId: colOther,
+				title: 'Wrong',
+				afterId: null,
+			})
+
+			await expect(
+				t.mutation(api.cards.createMany, {
+					collectionId: colA,
+					cards: [{ prompt: 'Q', answer: 'A' }],
+				}),
+			).rejects.toMatchObject({ data: { code: 'signed_out' } })
+
+			await expect(
+				asUserB.mutation(api.cards.createMany, {
+					collectionId: colA,
+					cards: [{ prompt: 'Q', answer: 'A' }],
+				}),
+			).rejects.toMatchObject({
+				data: { code: 'not_found', message: 'Collection not found' },
+			})
+
+			await expect(
+				asUserA.mutation(api.cards.createMany, {
+					collectionId: colA,
+					sectionId: otherSection,
+					cards: [{ prompt: 'Q', answer: 'A' }],
+				}),
+			).rejects.toMatchObject({
+				data: {
+					code: 'invalid_input',
+					message: "Section is not in the card's collection",
+				},
+			})
+
+			const tooMany = Array.from({ length: 501 }, (_, i) => ({
+				prompt: `Q${i}`,
+				answer: `A${i}`,
+			}))
+			await expect(
+				asUserA.mutation(api.cards.createMany, {
+					collectionId: colA,
+					cards: tooMany,
+				}),
+			).rejects.toMatchObject({
+				data: { code: 'invalid_input' },
 			})
 		})
 	})

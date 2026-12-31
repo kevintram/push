@@ -8,6 +8,7 @@ import {
 	cardMove,
 	cardPatch,
 	cardRead,
+	cardsCreateMany,
 	cardSearchResult,
 } from './validators/cards'
 
@@ -54,6 +55,14 @@ export const create = authedMutation({
 	returns: v.id('cards'),
 	handler: async (ctx, args) => {
 		return await Cards.create(ctx, ctx.userId, args)
+	},
+})
+
+export const createMany = authedMutation({
+	args: cardsCreateMany.fields,
+	returns: v.array(v.id('cards')),
+	handler: async (ctx, args) => {
+		return await Cards.createMany(ctx, ctx.userId, args)
 	},
 })
 

@@ -1,9 +1,9 @@
-import { ConvexError } from 'convex/values'
 import { DateTime } from 'luxon'
 
 import { assertIsoDate } from '../../shared/date'
 import { type Doc, type Id } from '../_generated/dataModel'
 import { type MutationCtx, type QueryCtx } from '../_generated/server'
+import { convexError } from '../utils/errors'
 import type { Rep, RepCreate, RepCreated, RepPatch } from '../validators/reps'
 import * as Cards from './cards'
 import { updateCardSrs } from './srs/replay'
@@ -43,7 +43,7 @@ export async function requireUserOwns(
 	const rep = await ctx.db.get('reps', repId)
 
 	if (!rep || rep.ownerId !== userId) {
-		throw new ConvexError('Rep not found')
+		throw convexError('not_found', 'Rep not found')
 	}
 
 	return rep
@@ -162,6 +162,9 @@ function assertCompletionDateIsValid(date: string): void {
 	// still rejecting dates that cannot be "today" in any timezone.
 	const latestCompletionDate = DateTime.utc().plus({ days: 1 }).toISODate()
 	if (latestCompletionDate === null || date > latestCompletionDate) {
-		throw new ConvexError("Can't have a completed rep in the future")
+		throw convexError(
+			'invalid_input',
+			"Can't have a completed rep in the future",
+		)
 	}
 }

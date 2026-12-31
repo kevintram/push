@@ -1,5 +1,3 @@
-import { ConvexError } from 'convex/values'
-
 import {
 	backfillRanks,
 	placeInLine,
@@ -8,6 +6,7 @@ import {
 } from '../../shared/ordering'
 import type { Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
+import { convexError } from '../utils/errors'
 import type {
 	Section,
 	SectionCreate,
@@ -23,7 +22,7 @@ export async function requireUserOwns(
 	const section = await ctx.db.get('sections', sectionId)
 
 	if (!section || section.ownerId !== userId) {
-		throw new ConvexError('Section not found')
+		throw convexError('not_found', 'Section not found')
 	}
 
 	return section
@@ -42,7 +41,10 @@ export async function requireUserOwnsInCollection(
 	const section = await requireUserOwns(ctx, userId, sectionId)
 
 	if (section.collectionId !== collectionId) {
-		throw new Error("Section is not in the card's collection")
+		throw convexError(
+			'invalid_input',
+			"Section is not in the card's collection",
+		)
 	}
 
 	return section
@@ -101,7 +103,16 @@ export async function create(
 		afterId !== null && (await ctx.db.get('sections', afterId)) === null
 			? (sections.at(-1)?._id ?? null)
 			: afterId
-	const { rank, backfill } = placeNewInLine(sections, anchorId)
+	let rank
+	let backfill
+	try {
+		;({ rank, backfill } = placeNewInLine(sections, anchorId))
+	} catch (error) {
+		throw convexError(
+			'invalid_input',
+			error instanceof Error ? error.message : String(error),
+		)
+	}
 
 	for (const row of backfill) {
 		await ctx.db.patch('sections', row._id, { rank: row.rank })
@@ -145,11 +156,23 @@ export async function move(
 	const collectionId = moving[0]?.collectionId
 	if (collectionId === undefined) return
 	if (moving.some(section => section.collectionId !== collectionId)) {
-		throw new Error('Sections can only move together within one collection')
+		throw convexError(
+			'invalid_input',
+			'Sections can only move together within one collection',
+		)
 	}
 
 	const sections = await listByCollection(ctx, userId, collectionId)
-	const { ranks, backfill } = placeInLine(sections, sectionIds, afterId)
+	let ranks
+	let backfill
+	try {
+		;({ ranks, backfill } = placeInLine(sections, sectionIds, afterId))
+	} catch (error) {
+		throw convexError(
+			'invalid_input',
+			error instanceof Error ? error.message : String(error),
+		)
+	}
 
 	for (const row of [...backfill, ...ranks]) {
 		await ctx.db.patch('sections', row._id, { rank: row.rank })

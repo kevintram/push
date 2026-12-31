@@ -70,6 +70,17 @@ export const cardCreate = v.object({
 	collectionId: v.id('collections'), // require collectionId
 })
 
+export const cardCreateItem = v.object({
+	prompt: v.string(),
+	answer: v.string(),
+})
+
+export const cardsCreateMany = v.object({
+	collectionId: v.id('collections'),
+	sectionId: v.optional(v.id('sections')),
+	cards: v.array(cardCreateItem),
+})
+
 // The mutable card fields, plus `flaggedAt`, `retiredAt`, and `sectionId` as
 // three-state shapes where 1. omit/undefined = leave alone 2. null = clear
 // (unflag / unretire / unsection) 3. value = set (flag / retire / section).
@@ -145,6 +156,8 @@ export const cardSearchResult = cardRead
 
 export type Card = Infer<typeof cardRead>
 export type CardCreate = Infer<typeof cardCreate>
+export type CardCreateItem = Infer<typeof cardCreateItem>
+export type CardsCreateMany = Infer<typeof cardsCreateMany>
 export type CardPatch = Infer<typeof cardPatch>
 export type CardBatchPatch = Infer<typeof cardBatchPatch>
 export type CardMove = Infer<typeof cardMove>

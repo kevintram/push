@@ -35,6 +35,17 @@ Please check `package.json` for the latest scripts. Current commands:
 - `pnpm lint` - Run TypeScript, Oxlint, and formatting checks
 - `pnpm format` - Format code with Oxfmt
 - `pnpm validate` - Run the full local validation pipeline
+- `pnpm push [args...]` - Run the `push` CLI from source via Bun
+- `pnpm build:push` - Compile the standalone `push` binary to `cli/dist/push`
+- `pnpm install:push` - Build and install `push` into `~/.local/bin` (or `$PUSH_INSTALL_DIR`)
+
+## CLI (`cli/`)
+
+`cli/` holds the `push` command-line tool and MCP server (`push mcp-server`), run and compiled by Bun. It imports `convex/_generated/api` and `shared/` directly, so `pnpm lint:tsc` catches Convex API drift.
+
+- Use `--profile dev` for development and manual testing; never run unapproved commands against production.
+- Sessions live in `~/.config/push/session.<profile>.json` (mode `0600`) and profile overrides in `~/.config/push/config.json`.
+- Errors print one JSON line (`{"error":{"code","message","profile"}}`) to stderr with exit codes `0` ok, `1` failure, `2` signed out, `64` bad usage.
 
 ## Component Size Limits
 

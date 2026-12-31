@@ -1,14 +1,14 @@
-import { ConvexError } from 'convex/values'
-
 import { backfillRanks, placeInLine, rankAfter } from '../../shared/ordering'
 import type { Doc, Id } from '../_generated/dataModel'
 import type { MutationCtx, QueryCtx } from '../_generated/server'
+import { convexError } from '../utils/errors'
 import type {
 	Card,
 	CardBatchPatch,
 	CardCreate,
 	CardMove,
 	CardPatch,
+	CardsCreateMany,
 	CardSearchResult,
 } from '../validators/cards'
 import type { Section } from '../validators/sections'
@@ -23,7 +23,7 @@ export async function requireUserOwns(
 	const card = await ctx.db.get('cards', cardId)
 
 	if (!card || card.ownerId !== userId) {
-		throw new ConvexError('Card not found')
+		throw convexError('not_found', 'Card not found')
 	}
 
 	return card
@@ -132,6 +132,62 @@ export async function create(
 	})
 }
 
+export const MAX_CREATE_MANY = 500
+
+export async function createMany(
+	ctx: MutationCtx,
+	userId: string,
+	{ collectionId, sectionId, cards }: CardsCreateMany,
+): Promise<Array<Id<'cards'>>> {
+	if (cards.length > MAX_CREATE_MANY) {
+		throw convexError(
+			'invalid_input',
+			`Too many cards: at most ${MAX_CREATE_MANY} per call (got ${cards.length})`,
+		)
+	}
+
+	await Collections.requireUserOwns(ctx, userId, collectionId)
+	if (sectionId !== undefined) {
+		await Sections.requireUserOwnsInCollection(
+			ctx,
+			userId,
+			sectionId,
+			collectionId,
+		)
+	}
+
+	if (cards.length === 0) return []
+
+	// Look up the last rank once and step forward from it so bulk creation
+	// stays O(1) reads instead of scanning per card.
+	const last = await queryLine(ctx, collectionId, sectionId)
+		.order('desc')
+		.first()
+	let previousRank = last?.rank
+
+	await Collections.recordContentChange(ctx, collectionId, cards.length)
+
+	const ids: Array<Id<'cards'>> = []
+	for (const { prompt, answer } of cards) {
+		const rank = rankAfter(previousRank)
+		previousRank = rank
+		const id = await ctx.db.insert('cards', {
+			ownerId: userId,
+			collectionId,
+			...(sectionId !== undefined && { sectionId }),
+			rank,
+			prompt,
+			answer,
+			state: 'LEARNING',
+			repCount: 0,
+			searchText: [prompt, answer].filter(Boolean).join('\n'),
+		})
+		ids.push(id)
+	}
+
+	return ids
+}
+
 export async function update(
 	ctx: MutationCtx,
 	userId: string,
@@ -225,7 +281,10 @@ export async function move(
 	const collectionId = cards[0]?.collectionId
 	if (collectionId === undefined) return
 	if (cards.some(card => card.collectionId !== collectionId)) {
-		throw new Error('Cards can only move together within one collection')
+		throw convexError(
+			'invalid_input',
+			'Cards can only move together within one collection',
+		)
 	}
 	if (sectionId !== null) {
 		await Sections.requireUserOwnsInCollection(
@@ -241,13 +300,22 @@ export async function move(
 		collectionId,
 		sectionId ?? undefined,
 	).collect()
-	const { ranks, backfill } = placeInLine(
-		// Cards share their collection's owner given well-formed data. The
-		// check keeps a malformed foreign card from serving as an anchor.
-		line.filter(row => row.ownerId === userId),
-		cardIds,
-		afterId,
-	)
+	let ranks
+	let backfill
+	try {
+		;({ ranks, backfill } = placeInLine(
+			// Cards share their collection's owner given well-formed data. The
+			// check keeps a malformed foreign card from serving as an anchor.
+			line.filter(row => row.ownerId === userId),
+			cardIds,
+			afterId,
+		))
+	} catch (error) {
+		throw convexError(
+			'invalid_input',
+			error instanceof Error ? error.message : String(error),
+		)
+	}
 
 	for (const row of backfill) {
 		await ctx.db.patch('cards', row._id, { rank: row.rank })

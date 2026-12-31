@@ -1,9 +1,10 @@
-import { ConvexError, v } from 'convex/values'
+import { v } from 'convex/values'
 
 import { internal } from './_generated/api'
 import { internalMutation } from './_generated/server'
 import { authedAction } from './functions'
 import * as Account from './model/account'
+import { convexError } from './utils/errors'
 
 // The web app type-checks this file too, through `api`, without Node's types.
 declare const process: { env: Record<string, string | undefined> }
@@ -23,7 +24,10 @@ export const remove = authedAction({
 		const clerkSecretKey = process.env.CLERK_SECRET_KEY
 		if (!clerkSecretKey) {
 			console.error('CLERK_SECRET_KEY is not set on this deployment')
-			throw new ConvexError("Accounts can't be deleted right now")
+			throw convexError(
+				'unavailable',
+				"Accounts can't be deleted right now",
+			)
 		}
 
 		const removeData = async () => {
