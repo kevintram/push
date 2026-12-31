@@ -3,6 +3,7 @@ import UIKit
 /// The buttons for when a card is due, how strong it is and its reps. Each
 /// opens a popover.
 final class CardChips: UIStackView {
+	static let largestText = UIContentSizeCategory.accessibilityMedium
 	private let session: Session
 	private weak var screen: UIViewController?
 	private var card: Card?
@@ -17,7 +18,7 @@ final class CardChips: UIStackView {
 		super.init(frame: .zero)
 		spacing = 6
 		// Larger than this, they don't fit in a row. Their popovers say the same.
-		maximumContentSizeCategory = .accessibilityMedium
+		maximumContentSizeCategory = Self.largestText
 		for chip in [due, strength, reps] { addArrangedSubview(chip) }
 		due.addAction(
 			UIAction { [weak self] _ in self?.explainDue() }, for: .primaryActionTriggered)
@@ -42,7 +43,9 @@ final class CardChips: UIStackView {
 
 		strength.isHidden = card.strength == nil
 		if let value = card.strength {
-			strength.show(.strengthBars(level: value.level, empty: .emptyBarOnChip), value.text)
+			strength.show(
+				.strengthBars(level: value.level, empty: .emptyBarOnChip, upTo: Self.largestText),
+				value.text)
 			strength.accessibilityLabel = "Strength, \(value.text)"
 		}
 
@@ -53,6 +56,12 @@ final class CardChips: UIStackView {
 		}
 		reps.accessibilityLabel =
 			card.repCount == 0 ? "New, no reps" : pluralize(card.repCount, "rep")
+	}
+
+	/// How much room they need to be read in full.
+	var naturalWidth: CGFloat {
+		let widths = [due, strength, reps].filter { !$0.isHidden }.map(\.intrinsicContentSize.width)
+		return widths.reduce(0, +) + spacing * CGFloat(widths.count - 1)
 	}
 
 	private var dueTitle: String {

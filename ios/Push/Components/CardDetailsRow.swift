@@ -37,21 +37,27 @@ final class CardDetailsRow: UIStackView {
 		let status = DueStatus(dueDate: card.dueDate, isRetired: card.isRetired, today: today)
 		due.text = status?.text
 		due.textColor = status?.tone.color
-		due.isHidden = status == nil
-		new.isHidden = card.repCount > 0 || card.isRetired
+		set(due, isShown: status != nil)
+		set(new, isShown: card.repCount == 0 && !card.isRetired)
 
 		if let value = card.strength {
 			strength.show(.strengthBars(level: value.level), value.text)
 		}
-		strength.isHidden = card.strength == nil
+		set(strength, isShown: card.strength != nil)
 		reps.label.text = "\(card.repCount)"
-		reps.isHidden = card.repCount == 0
+		set(reps, isShown: card.repCount > 0)
 		for view in [strength, reps] {
 			view.icon.alpha = card.isRetired ? 0.5 : 1
 			view.label.textColor = card.isRetired ? .textMuted : .textSecondary
 		}
-		flagged.isHidden = !card.isFlagged
-		retired.isHidden = !card.isRetired
+		set(flagged, isShown: card.isFlagged)
+		set(retired, isShown: card.isRetired)
+	}
+
+	/// Hiding a view that is already hidden, during an animation, can keep a
+	/// stack view from ever showing it again.
+	private func set(_ view: UIView, isShown: Bool) {
+		if view.isHidden == isShown { view.isHidden = !isShown }
 	}
 
 	private func updateAxis() {

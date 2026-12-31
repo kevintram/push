@@ -39,7 +39,18 @@ final class CardCell: ListCell {
 		question.accessibilityIdentifier = "question"
 		answer.accessibilityIdentifier = "answer"
 		lines.addArrangedSubview(details)
-		contentView.addFilling(lines, insets: .init(top: 14, leading: 20, bottom: 14, trailing: 20))
+		contentView.addSubview(lines)
+		lines.translatesAutoresizingMaskIntoConstraints = false
+		// Gives way while the row changes height, so that the text stays put.
+		let bottom = lines.bottomAnchor.constraint(
+			equalTo: contentView.bottomAnchor, constant: -14)
+		bottom.priority = .init(999)
+		NSLayoutConstraint.activate([
+			lines.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 14),
+			lines.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+			lines.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+			bottom,
+		])
 		separatorLayoutGuide.leadingAnchor.constraint(equalTo: lines.leadingAnchor).isActive = true
 		contentView.addGestureRecognizer(tap)
 
@@ -63,7 +74,24 @@ final class CardCell: ListCell {
 		_ card: Card, text: CardText, today: CalendarDate, buttons: CardButtons?,
 		isChoosing: Bool, handlers: Handlers
 	) {
+		UIView.performWithoutAnimation {
+			update(card, text: text, today: today, buttons: buttons)
+			contentView.layoutIfNeeded()
+		}
 		self.handlers = handlers
+		let isSelected = buttons != nil
+		tap.isEnabled = !isSelected && !isChoosing
+		isAccessibilityElement = !isSelected
+		accessibilityLabel = [
+			text.prompt.nonBlank ?? "Untitled", text.answer.nonBlank,
+			card.spokenDetails(today: today),
+		].compactMap(\.self).joined(separator: ", ")
+		accessibilityHint = isChoosing ? nil : "Double-tap to edit"
+	}
+
+	private func update(
+		_ card: Card, text: CardText, today: CalendarDate, buttons: CardButtons?
+	) {
 		let isSelected = buttons != nil
 		// Leaves text alone while the user is typing in it.
 		if !question.isFirstResponder { question.show(text.prompt) }
@@ -85,14 +113,6 @@ final class CardCell: ListCell {
 			self.buttons = buttons
 		}
 		if let buttons, buttons.superview !== lines { lines.addArrangedSubview(buttons) }
-
-		tap.isEnabled = !isSelected && !isChoosing
-		isAccessibilityElement = !isSelected
-		accessibilityLabel = [
-			text.prompt.nonBlank ?? "Untitled", text.answer.nonBlank,
-			card.spokenDetails(today: today),
-		].compactMap(\.self).joined(separator: ", ")
-		accessibilityHint = isChoosing ? nil : "Double-tap to edit"
 	}
 
 	/// Rows that are chosen next to each other look like one block.
@@ -127,12 +147,15 @@ final class CardButtons: UIStackView {
 	private let chips: CardChips
 	private let flag = ChipButton()
 	private let more = ChipButton()
+	private lazy var others = UIStackView(.horizontal, spacing: 8, [flag, more])
 	private let actions: CardActions
+	private weak var screen: UIViewController?
 	private var card: Card?
 
 	init(session: Session, screen: UIViewController, actions: CardActions) {
 		chips = CardChips(session: session, screen: screen)
 		self.actions = actions
+		self.screen = screen
 		super.init(frame: .zero)
 		spacing = 8
 		isLayoutMarginsRelativeArrangement = true
@@ -148,7 +171,7 @@ final class CardButtons: UIStackView {
 		more.show(Icon.more.image)
 		more.showsMenuAsPrimaryAction = true
 		more.accessibilityLabel = "Card actions"
-		for view in [chips, flag, more, UIView()] { addArrangedSubview(view) }
+		for view in [chips, others, UIView()] { addArrangedSubview(view) }
 
 		registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
 			self.updateAxis()
@@ -159,10 +182,13 @@ final class CardButtons: UIStackView {
 	@available(*, unavailable)
 	required init(coder: NSCoder) { fatalError() }
 
+	/// Buttons that don't fit beside the details go below them.
 	private func updateAxis() {
-		let isLarge = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
-		axis = isLarge ? .vertical : .horizontal
-		alignment = isLarge ? .leading : .center
+		let otherWidths = [flag, more].map(\.intrinsicContentSize.width).reduce(spacing * 3, +)
+		let room = (screen?.view.bounds.width ?? .infinity) - 40
+		let fits = chips.naturalWidth + otherWidths <= room
+		axis = fits ? .horizontal : .vertical
+		alignment = fits ? .center : .leading
 	}
 
 	func show(_ card: Card) {
@@ -171,5 +197,6 @@ final class CardButtons: UIStackView {
 		flag.show(CardActions.flagIcon(card.isFlagged))
 		flag.accessibilityLabel = card.isFlagged ? "Unflag" : "Flag"
 		more.menu = actions.menu(for: card, includesFlag: false)
+		updateAxis()
 	}
 }
