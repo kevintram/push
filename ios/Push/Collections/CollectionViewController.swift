@@ -146,7 +146,6 @@ final class CollectionViewController: UICollectionViewController {
 
 	/// The collection was deleted, here or somewhere else.
 	private func leave() {
-		session.forgetPage(of: id)
 		hasAppeared = false
 		selectedCard = nil
 		newCards = []

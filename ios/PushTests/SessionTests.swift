@@ -49,6 +49,21 @@ struct SessionTests {
 		#expect(session.page(of: ids[0]).isLoaded)
 	}
 
+	@Test func aDeletedCollectionIsNoLongerKeptUpToDate() async throws {
+		let (session, backend) = Session.sample()
+		try await eventually { session.collections.value != nil }
+		let id = try #require(session.collections.value?.first).id
+		weak var cards: LiveQuery<[Card]>?
+		do {
+			let page = session.page(of: id)
+			try await eventually { page.isLoaded }
+			cards = page.cards
+		}
+		#expect(cards != nil)
+		try await backend.deleteCollection(id)
+		try await eventually { cards == nil }
+	}
+
 	@Test func aSectionKeepsItsNewNameUntilItIsSaved() async throws {
 		let (session, _) = Session.sample()
 		try await eventually { session.collections.value != nil }

@@ -22,6 +22,7 @@ final class Session {
 		connection = account.connection
 		collections = LiveQuery { backend.collections() }
 		queues = Self.makeQueues(backend, today: .today)
+		forgetDeletedPages()
 
 		for name in [
 			UIApplication.significantTimeChangeNotification,
@@ -75,15 +76,27 @@ final class Session {
 				cards: LiveQuery { [backend] in backend.cards(in: id) })
 		page.sections.retryIfFailed()
 		page.cards.retryIfFailed()
-		forgetPage(of: id)
+		recentPages.removeAll { $0.id == id }
 		recentPages.append(page)
 		if recentPages.count > 5 { recentPages.removeFirst() }
 		return page
 	}
 
-	/// Stops keeping a page up to date, for a collection that was deleted.
-	func forgetPage(of id: CardCollection.ID) {
-		recentPages.removeAll { $0.id == id }
+	/// Stops keeping the pages of deleted collections up to date. The backend
+	/// refuses to send them, and they would keep asking.
+	private func forgetDeletedPages() {
+		let latest = Observations { [weak self] in self?.collections.value }
+		Task { [weak self] in
+			var known: Set<CardCollection.ID> = []
+			for await collections in latest {
+				guard let collections else { continue }
+				let ids = Set(collections.map(\.id))
+				// A new collection can be opened before it is known.
+				let deleted = known.subtracting(ids)
+				self?.recentPages.removeAll { deleted.contains($0.id) }
+				known = ids
+			}
+		}
 	}
 
 	// MARK: Card text
