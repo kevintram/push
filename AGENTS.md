@@ -168,6 +168,8 @@ Run these from `ios/`, with Xcode and XcodeGen (`brew install xcodegen`) install
 - `xcrun swift-format lint --strict --recursive .` - Check formatting
 - `xcrun swift-format --in-place --recursive .` - Format code
 
+To try the app without an account, launch a debug build with `-sampleData`, or `-emptySampleData` for a new user's view. Both keep everything in memory.
+
 Debug builds are "Push Dev" and use the dev backend. Release builds are "Push" and use production, with settings in `Config/Production.local.xcconfig`. The repo is public, so never commit the `*.local.xcconfig` files.
 
 ## Date Conventions
