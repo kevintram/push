@@ -181,14 +181,7 @@ final class RepViewController: UIViewController {
 	}
 
 	private func confirmDelete() {
-		confirm(
-			"Delete this rep?",
-			"This rep will be permanently deleted. You can’t undo this action."
-		) { [self] in
-			let deleted: Void? = await session.change {
-				try await session.backend.deleteRep(rep.id)
-			}
-			guard deleted != nil else { return }
+		confirmDelete(rep, session: session) { [self] in
 			await withCheckedContinuation { done in
 				guard presentingViewController != nil, !isBeingDismissed else {
 					return done.resume()
@@ -201,6 +194,21 @@ final class RepViewController: UIViewController {
 }
 
 extension UIViewController {
+	func confirmDelete(
+		_ rep: Rep, session: Session, onDelete: @escaping @MainActor () async -> Void = {}
+	) {
+		confirm(
+			"Delete this rep?",
+			"This rep will be permanently deleted. You can’t undo this action."
+		) {
+			let deleted: Void? = await session.change {
+				try await session.backend.deleteRep(rep.id)
+			}
+			guard deleted != nil else { return }
+			await onDelete()
+		}
+	}
+
 	/// Asks before something that can't be undone.
 	func confirm(
 		_ title: String, _ message: String, _ button: String = "Delete",

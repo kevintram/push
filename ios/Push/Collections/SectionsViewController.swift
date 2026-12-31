@@ -33,7 +33,7 @@ final class SectionsViewController: UICollectionViewController {
 		self.session = session
 		self.sections = sections
 		self.cards = cards
-		super.init(collectionViewLayout: .plainList(background: .sheet))
+		super.init(collectionViewLayout: UICollectionViewFlowLayout())
 		title = "Sections"
 		switch start {
 		case .browsing: break
@@ -53,8 +53,14 @@ final class SectionsViewController: UICollectionViewController {
 			self?.view.endEditing(true)
 			self?.dismiss(animated: true)
 		}
-		collectionView.isEditing = true
-		collectionView.allowsSelectionDuringEditing = true
+		collectionView.collectionViewLayout = .plainList(background: .sheet) {
+			$0.trailingSwipeActionsConfigurationProvider = { [weak self] path in
+				guard let self, case .section(let id) = dataSource.itemIdentifier(for: path),
+					let section = sections.value?.first(where: { $0.id == id })
+				else { return nil }
+				return .delete { [weak self] in self?.delete(section) }
+			}
+		}
 		collectionView.keyboardDismissMode = .interactive
 	}
 
@@ -172,6 +178,20 @@ final class SectionsViewController: UICollectionViewController {
 			isAdding = false
 			apply()
 		}
+	}
+
+	private func delete(_ section: CardSection) {
+		// The name on screen may still be saving.
+		var section = section
+		if let path = dataSource.indexPath(for: .section(section.id)),
+			let row = collectionView.cellForItem(at: path) as? SectionRowCell,
+			let name = row.field.text?.nonBlank
+		{
+			section.title = name
+		}
+		// Saves a name being typed, while there is still a section to save it to.
+		view.endEditing(true)
+		SectionActions.delete(section, session: session, from: self)
 	}
 
 	private func moved(from old: [Item], to new: [Item]) {

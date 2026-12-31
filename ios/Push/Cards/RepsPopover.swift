@@ -62,8 +62,25 @@ final class RepsPopover: UITableViewController {
 		return cell
 	}
 
+	/// Nil when the rep was just deleted and its row is still leaving.
+	private func rep(at path: IndexPath) -> Rep? {
+		guard let reps = reps.value, reps.indices.contains(path.row) else { return nil }
+		return reps[path.row]
+	}
+
+	override func tableView(
+		_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+	) -> UISwipeActionsConfiguration? {
+		guard let rep = rep(at: indexPath) else { return nil }
+		return .delete { [weak self] in
+			guard let self else { return }
+			// The row going away is enough: a message would sit behind the popover.
+			confirmDelete(rep, session: session)
+		}
+	}
+
 	override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-		guard let rep = reps.value?[indexPath.row] else { return }
+		guard let rep = rep(at: indexPath) else { return }
 		dismiss(animated: true) { [session, opener] in
 			opener?.present(RepViewController(rep: rep, session: session), animated: true)
 		}

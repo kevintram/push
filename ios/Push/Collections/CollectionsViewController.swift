@@ -19,7 +19,7 @@ final class CollectionsViewController: UICollectionViewController {
 		self.session = session
 		let saved = UserDefaults.standard.stringArray(forKey: Self.expandedKey) ?? []
 		expanded = Set(saved.map(CardCollection.ID.init(_:)))
-		super.init(collectionViewLayout: .plainList())
+		super.init(collectionViewLayout: UICollectionViewFlowLayout())
 		title = "Collections"
 	}
 
@@ -28,6 +28,14 @@ final class CollectionsViewController: UICollectionViewController {
 
 	override func viewDidLoad() {
 		super.viewDidLoad()
+		collectionView.collectionViewLayout = .plainList {
+			$0.trailingSwipeActionsConfigurationProvider = { [weak self] path in
+				guard let self, let id = dataSource.itemIdentifier(for: path),
+					let collection = session.collection(id)
+				else { return nil }
+				return .delete { [actions] in actions.delete(collection) }
+			}
+		}
 		let add = UIBarButtonItem(
 			image: Icon.add.image,
 			primaryAction: UIAction { [weak self] _ in self?.actions.create(in: nil) })

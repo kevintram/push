@@ -24,7 +24,9 @@ final class SectionActions {
 				options: .displayInline,
 				children: [
 					UIAction(title: "Delete", image: Icon.delete.image, attributes: .destructive) {
-						[self] _ in delete(section)
+						[session, weak screen] _ in
+						guard let screen else { return }
+						Self.delete(section, session: session, from: screen)
 					}
 				]),
 		])
@@ -67,11 +69,13 @@ final class SectionActions {
 		}
 	}
 
-	private func delete(_ section: CardSection) {
-		screen?.confirm(
+	static func delete(
+		_ section: CardSection, session: Session, from screen: UIViewController
+	) {
+		screen.confirm(
 			"Delete “\(section.displayTitle.shortened)”?",
 			"This section and all its cards will be permanently deleted. You can’t undo this action."
-		) { [session] in
+		) {
 			let deleted: Void? = await session.change {
 				try await session.backend.delete(CollectionItems(sections: [section.id]))
 			}

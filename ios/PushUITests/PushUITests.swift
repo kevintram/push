@@ -85,6 +85,20 @@ final class PushUITests: XCTestCase {
 		app.alerts.buttons["Delete"].tap()
 		XCTAssert(card.waitForNonExistence(timeout: 5))
 	}
+
+	func testSwipeToDeleteASection() {
+		app.buttons["Collections"].tap()
+		app.cells.matching(label: "Biology").tap()
+		app.buttons["Collection actions"].tap()
+		app.buttons["Edit sections"].tap()
+		let names = app.textFields.matching(identifier: "sectionName")
+		XCTAssert(names.firstMatch.waitForExistence(timeout: 5))
+		let count = names.count
+		names.firstMatch.swipeLeft()
+		app.buttons["Delete"].tap()
+		app.alerts.buttons["Delete"].tap()
+		XCTAssert(names.element(boundBy: count - 1).waitForNonExistence(timeout: 5))
+	}
 }
 
 extension XCUIElementQuery {
