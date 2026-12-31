@@ -38,7 +38,8 @@ targets:
                 CFBundleDisplayName: $(APP_NAME)
                 ConvexHost: $(CONVEX_HOST)
                 ClerkPublishableKey: $(CLERK_PUBLISHABLE_KEY)
-                UILaunchScreen: {}
+                UILaunchScreen:
+                    UIColorName: Surface
                 UISupportedInterfaceOrientations:
                     [UIInterfaceOrientationPortrait]
                 UIApplicationSceneManifest:
@@ -49,6 +50,7 @@ targets:
                               UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
         settings:
             PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+            ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
             # An iPhone app, not an iPad, Mac or Vision Pro one. XcodeGen's defaults for an
             # app override these if they are set for the whole project.
             TARGETED_DEVICE_FAMILY: '1'

@@ -28,7 +28,7 @@ struct CalendarDateTests {
 	@Test(arguments: [
 		("2026-12-30", "Today"), ("2026-12-31", "Tomorrow"), ("2026-12-29", "Yesterday"),
 		("2026-12-28", "2d ago"), ("2026-12-23", "7d ago"), ("2026-12-22", "Dec 22"),
-		("2027-01-06", "in 7d"), ("2027-01-07", "Jan 7, 2027"),
+		("2027-01-06", "in 7d"), ("2027-01-07", "Jan 7"), ("2027-12-01", "Dec 1, 2027"),
 	])
 	func readsRelativeToToday(date: String, text: String) {
 		#expect(day(date).relativeText(today: day("2026-12-30")) == text)

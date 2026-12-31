@@ -90,6 +90,8 @@ struct Card: Identifiable, Hashable, Sendable, Decodable, Ranked {
 		case sectionID = "sectionId"
 		case rank, prompt, answer, flaggedAt, retiredAt, stability, dueDate, repCount
 	}
+
+	var displayPrompt: String { prompt.nonBlank ?? "Untitled" }
 }
 
 struct Rep: Identifiable, Hashable, Sendable, Decodable {
@@ -168,6 +170,20 @@ extension CardDetails {
 
 extension Card: CardDetails {}
 extension CardSearchResult: CardDetails {}
+
+extension Queue {
+	/// The same rules as the backend's queues.
+	func contains(_ card: Card, today: CalendarDate) -> Bool {
+		if self == .flagged { return card.isFlagged }
+		guard !card.isRetired else { return false }
+		return switch self {
+		case .new: card.dueDate == nil
+		case .due: card.dueDate == today
+		case .late: card.dueDate.map { $0 < today } ?? false
+		case .flagged: false
+		}
+	}
+}
 
 /// Something with a place in a list, which the backend stores as a key.
 protocol Ranked {

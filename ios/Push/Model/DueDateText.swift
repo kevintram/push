@@ -1,6 +1,7 @@
 import Foundation
 
-// How dates read, matching the web app's `src/utils/date.ts`.
+// How dates read. They match the web app's `src/utils/date.ts`, except that dates
+// early next year leave out the year, which phones have no room for.
 extension CalendarDate {
 	/// A day near today by name, such as "Yesterday" or "in 3d", and any other
 	/// as `shortText`.
@@ -15,10 +16,11 @@ extension CalendarDate {
 		}
 	}
 
-	/// "Today", or the month and day, plus the year when it isn't this one.
+	/// "Today", or the month and day, plus the year when it could be unclear.
 	func shortText(today: CalendarDate = .today) -> String {
 		if self == today { return "Today" }
-		return year == today.year ? "\(monthName) \(day)" : fullText
+		let isSoon = (0..<330).contains(days(since: today))
+		return year == today.year || isSoon ? "\(monthName) \(day)" : fullText
 	}
 
 	/// The month, day and year, such as "Jan 25, 2027".
