@@ -17,7 +17,8 @@ final class TextSaver<Value: Equatable & Sendable> {
 	private let save: (Value) async throws -> Void
 	private var countdown: Task<Void, Never>?
 	private var reconnection: Task<Void, Never>?
-	private var isSaving = false
+	private var saving: Task<Void, Never>?
+	private var isDiscarded = false
 	private var background: (any NSObjectProtocol)?
 
 	init(
@@ -61,12 +62,13 @@ final class TextSaver<Value: Equatable & Sendable> {
 	/// Forgets unsaved text, for something that was deleted.
 	func discard() {
 		countdown?.cancel()
+		isDiscarded = true
 		value = saved
 	}
 
 	/// What to show, given what the backend last sent.
 	func text(given latest: Value) -> Value {
-		if isUnsaved || isSaving { return value }
+		if isUnsaved || saving != nil { return value }
 		if latest == replaced { return value }
 		// The backend caught up, or the text was changed somewhere else.
 		replaced = nil
@@ -77,28 +79,35 @@ final class TextSaver<Value: Equatable & Sendable> {
 		return latest
 	}
 
-	private func saveChanges() async {
-		guard isUnsaved, !isSaving else { return }
-		guard connection.isOnline else {
-			saveOnceOnline()
-			return
+	/// Returns once the newest text is saved, or can't be.
+	func saveChanges() async {
+		if saving == nil {
+			guard isUnsaved else { return }
+			saving = Task {
+				await saveUntilDone()
+				saving = nil
+			}
 		}
+		await saving?.value
+	}
 
-		isSaving = true
-		let sent = value
-		do {
-			try await save(sent)
-			isSaving = false
-			replaced = saved
-			saved = sent
-			// More may have been typed in the meantime.
-			await saveChanges()
-		} catch {
-			isSaving = false
-			var message = Message.couldNotSave
-			message.text = "Couldn’t save."
-			message.button = .init(title: "Try again") { self.saveNow() }
-			messages.show(message)
+	private func saveUntilDone() async {
+		// More may be typed while a save is on its way.
+		while isUnsaved, !isDiscarded {
+			guard connection.isOnline else { return saveOnceOnline() }
+			let sent = value
+			do {
+				try await save(sent)
+				replaced = saved
+				saved = sent
+			} catch {
+				if isDiscarded { return }
+				var message = Message.couldNotSave
+				message.text = "Couldn’t save."
+				message.button = .init(title: "Try again") { self.saveNow() }
+				messages.show(message)
+				return
+			}
 		}
 	}
 
@@ -114,7 +123,7 @@ final class TextSaver<Value: Equatable & Sendable> {
 	}
 
 	private func saveInBackground() {
-		guard isUnsaved else { return }
+		guard isUnsaved || saving != nil else { return }
 		countdown?.cancel()
 		var time = UIBackgroundTaskIdentifier.invalid
 		let end = { @MainActor @Sendable in

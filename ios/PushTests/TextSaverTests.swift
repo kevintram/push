@@ -55,6 +55,50 @@ struct TextSaverTests {
 		try await eventually { saves.texts == ["ab"] }
 	}
 
+	/// The app stays awake until this returns, when the user leaves it.
+	@Test func finishesSavingWhatWasTypedDuringASave() async throws {
+		let (saves, answer) = AsyncStream<Void>.makeStream()
+		var saved: [String] = []
+		let saver = TextSaver("a", session: session, pause: .seconds(60)) {
+			saved.append($0)
+			for await _ in saves { break }
+		}
+		saver.edit("ab")
+		saver.saveNow()
+		try await eventually { saved == ["ab"] }
+		saver.edit("abc")
+
+		var isDone = false
+		Task {
+			await saver.saveChanges()
+			isDone = true
+		}
+		answer.yield()
+		try await eventually { saved == ["ab", "abc"] }
+		#expect(!isDone)
+		answer.yield()
+		try await eventually { isDone }
+		#expect(!saver.isUnsaved)
+	}
+
+	/// Saving to a deleted card would fail and say so.
+	@Test func savesNothingMoreOnceDiscarded() async throws {
+		let (saves, answer) = AsyncStream<Void>.makeStream()
+		var saved: [String] = []
+		let saver = TextSaver("", session: session, pause: .seconds(60)) {
+			saved.append($0)
+			for await _ in saves { break }
+		}
+		saver.edit("a")
+		saver.saveNow()
+		try await eventually { saved == ["a"] }
+		saver.edit("")
+		saver.discard()
+		answer.finish()
+		await saver.saveChanges()
+		#expect(saved == ["a"])
+	}
+
 	@Test func savesOnceBackOnline() async throws {
 		let saver = makeSaver()
 		session.connection.networkChanged(isAvailable: false)
