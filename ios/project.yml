@@ -11,11 +11,27 @@ configFiles:
 settings:
     SWIFT_VERSION: '6.0'
 
+packages:
+    Clerk:
+        url: https://github.com/clerk/clerk-ios
+        exactVersion: 1.8.2
+    ClerkConvex:
+        url: https://github.com/clerk/clerk-convex-swift
+        exactVersion: 0.1.0
+    ConvexMobile:
+        url: https://github.com/get-convex/convex-swift
+        exactVersion: 0.9.0
+
 targets:
     Push:
         type: application
         platform: iOS
         sources: Push
+        dependencies:
+            - package: Clerk
+              products: [ClerkKit, ClerkKitUI]
+            - package: ClerkConvex
+            - package: ConvexMobile
         info:
             path: Push/Info.plist
             properties:
