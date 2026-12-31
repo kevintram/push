@@ -26,14 +26,20 @@ export const remove = action({
 			throw new ConvexError("Accounts can't be deleted right now")
 		}
 
-		let isDone = false
-		while (!isDone) {
-			isDone = await ctx.runMutation(internal.account.removeDataBatch, {
-				userId,
-			})
+		const removeData = async () => {
+			let isDone = false
+			while (!isDone) {
+				isDone = await ctx.runMutation(
+					internal.account.removeDataBatch,
+					{ userId },
+				)
+			}
 		}
 
+		await removeData()
 		await Account.deleteClerkUser(userId, clerkSecretKey)
+		// Another device could add something until the account was gone.
+		await removeData()
 	},
 })
 

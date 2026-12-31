@@ -145,6 +145,9 @@ Vitest runs two projects (see `vite.config.ts`): `frontend` for `src/` under Hap
 The app uses Convex for its backend and Clerk for authentication. Validate
 authenticated user flows through the browser.
 
+Deleting an account needs `CLERK_SECRET_KEY` set on the Convex deployment.
+Without it, nothing is deleted.
+
 Local web app configuration uses `VITE_CLERK_PUBLISHABLE_KEY` and
 `VITE_CONVEX_URL` in `.env.local`; copy `.env.example` to start.
 
