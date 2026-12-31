@@ -2,6 +2,7 @@ import { useAuth, useClerk } from '@clerk/react'
 import { useConvexAuth } from 'convex/react'
 import type { ReactNode } from 'react'
 
+import { useReloadOnUserChange } from '../hooks/useReloadOnUserChange'
 import { AuthPending } from './AuthPending'
 import { AuthProblem } from './AuthProblem'
 import { SignInCard } from './SignInCard'
@@ -13,10 +14,11 @@ type AuthGateProps = {
 /** Holds routed UI until Convex has accepted the Clerk session. */
 export function AuthGate({ children }: AuthGateProps) {
 	const { isAuthenticated } = useConvexAuth()
-	const { isLoaded, isSignedIn } = useAuth()
+	const { isLoaded, isSignedIn, userId } = useAuth()
 	const { status } = useClerk()
+	const isReloading = useReloadOnUserChange(userId)
 
-	if (isAuthenticated) return children
+	if (isAuthenticated && !isReloading) return children
 
 	if (status === 'error') {
 		return (
