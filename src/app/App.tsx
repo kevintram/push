@@ -16,7 +16,12 @@ export function App() {
 		<AuthProvider>
 			<QueryClientProvider client={queryClient}>
 				<TooltipProvider>
-					{/* Above the router, so nothing loads until sign-in is done. */}
+					{/*
+					 * Above the router, so nothing loads until sign-in is done.
+					 * If we ever add public routes, move auth back into router context
+					 * with a pathless `_authenticated.tsx` layout route and `beforeLoad`
+					 * guard rather than adding per-loader auth checks.
+					 */}
 					<AuthGate>
 						<RouterProvider router={router} />
 					</AuthGate>
