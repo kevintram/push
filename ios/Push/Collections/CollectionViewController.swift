@@ -20,7 +20,7 @@ final class CollectionViewController: UICollectionViewController {
 
 	let id: CardCollection.ID
 	let session: Session
-	private let page: CollectionPage
+	let page: CollectionPage
 	private(set) lazy var cardActions = CardActions(session: session, screen: self)
 	private lazy var sectionActions = SectionActions(session: session, screen: self)
 	private lazy var collectionActions = CollectionActions(session: session, screen: self)

@@ -51,8 +51,7 @@ extension CollectionViewController {
 		// It isn't new to the user anymore, even if its row is still appearing.
 		if arriving?.card == id { arriving = nil }
 		guard let id, let card = cardsByID[id] else { return }
-		let text = session.text(of: card)
-		if newCards.contains(id), text.prompt.nonBlank == nil, text.answer.nonBlank == nil {
+		if newCards.contains(id), session.text(of: card).isBlank {
 			Task { await deleteBlankCard(id) }
 		} else {
 			newCards.remove(id)
@@ -61,11 +60,22 @@ extension CollectionViewController {
 	}
 
 	private func deleteBlankCard(_ id: Card.ID) async {
+		if !session.connection.isOnline {
+			session.messages.show(.offline("The blank card will go away once you’re back online."))
+			await session.connection.waitUntilOnline()
+			// It may have been filled in since, here or on another device. The
+			// newest cards arrive a moment after the connection does.
+			try? await Task.sleep(for: .seconds(2))
+			guard let card = page.cards.value?.first(where: { $0.id == id }),
+				session.text(of: card).isBlank, selectedCard != id
+			else { return }
+		}
+		guard newCards.remove(id) != nil else { return }
 		session.discardText(of: id)
 		let deleted: Void? = await session.change {
 			try await session.backend.delete(CollectionItems(cards: [id]))
 		}
-		if deleted != nil { newCards.remove(id) }
+		if deleted == nil { newCards.insert(id) }
 	}
 
 	func addCard(in section: CardSection.ID?) {

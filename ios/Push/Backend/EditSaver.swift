@@ -149,4 +149,6 @@ final class EditSaver<Value: Equatable & Sendable> {
 struct CardText: Equatable, Sendable {
 	var prompt: String
 	var answer: String
+
+	var isBlank: Bool { prompt.nonBlank == nil && answer.nonBlank == nil }
 }
