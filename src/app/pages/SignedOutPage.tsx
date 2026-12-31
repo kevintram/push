@@ -36,7 +36,17 @@ const styles = stylex.create({
 	},
 })
 
-/** Replaces a page whose data was refused because the session had ended. */
+/**
+ * Shown inside the error boundary when Convex rejects a query as signed out
+ * before `AuthGate` has torn down the app (e.g., a race as the session ends).
+ *
+ * Why this exists instead of redirecting to or rendering `SignInCard`:
+ * - `AuthGate` sits above the router, so there is no `/sign-in` route to navigate to.
+ * - Rendering Clerk's `<SignIn>` directly would loop if Clerk still thinks the
+ *   user is signed in while Convex rejected the token (and would render inside `AppShell`).
+ * - Auto-reloading without a user click would risk an infinite reload loop on a
+ *   persistent Clerk/Convex token mismatch.
+ */
 export function SignedOutPage() {
 	return (
 		<div {...stylex.props(styles.page)}>
@@ -46,8 +56,8 @@ export function SignedOutPage() {
 					Sign in again to get back to this page.
 				</p>
 			</div>
-			{/* Reloading checks the session again and asks for a sign-in only
-			if it really has ended. Either way it comes back to this page. */}
+			{/* Reloading hands control back to `AuthGate`, which re-checks the session
+			and shows `SignInCard` only if it actually ended—keeping the current URL. */}
 			<Button size='large' onClick={() => window.location.reload()}>
 				Sign in
 			</Button>
