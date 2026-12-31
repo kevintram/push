@@ -6,9 +6,11 @@ extension CollectionViewController {
 
 	func select(_ id: Card.ID, in text: GrowingTextView, at point: CGPoint) {
 		isEditingCard = true
-		switchSelection(to: id)
+		// Before the last card stops being edited, so that the keyboard stays up.
+		text.allowsEditing = true
 		text.becomeFirstResponder()
 		text.placeCursor(at: point)
+		switchSelection(to: id)
 	}
 
 	/// Selects a card without starting to edit it.
@@ -134,7 +136,6 @@ extension CollectionViewController {
 			}
 			return
 		}
-		deselectCard()
 		let field = TitleField()
 		field.show(titleSaver.value(given: collection.title))
 		field.onChange = { [weak self] in self?.titleSaver.edit($0) }
@@ -142,6 +143,8 @@ extension CollectionViewController {
 		titleField = field
 		updateBar()
 		field.field.becomeFirstResponder()
+		// After, so that the keyboard stays up.
+		deselectCard()
 	}
 
 	func stopNaming() {
@@ -155,8 +158,9 @@ extension CollectionViewController {
 
 	func finishEditing() {
 		stopNaming()
-		deselectCard()
+		// First, or the card would close the keyboard without animating it.
 		viewIfLoaded?.endEditing(true)
+		deselectCard()
 		if let arriving, arriving.isNew {
 			self.arriving = nil
 			Task { await deleteBlankCard(arriving.card) }

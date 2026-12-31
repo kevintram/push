@@ -52,6 +52,16 @@ final class GrowingTextView: UITextView, UITextViewDelegate {
 		set { placeholder.textColor = newValue }
 	}
 
+	/// Whether tapping the text edits it. Taps go through it otherwise.
+	var allowsEditing: Bool {
+		get { isEditable }
+		set {
+			isUserInteractionEnabled = newValue
+			isEditable = newValue
+			isSelectable = newValue
+		}
+	}
+
 	/// Shows other text, keeping the cursor where it is if nothing changed.
 	func show(_ text: String) {
 		if self.text != text { self.text = text }

@@ -275,10 +275,11 @@ final class StudyViewController: UIViewController {
 				view.isEditable = true
 				view.isSelectable = true
 			}
-			setNeedsUpdateProperties()
-			updatePropertiesIfNeeded()
 		}
+		// Before the guess is hidden, or it would take the keyboard back afterward.
 		text.becomeFirstResponder()
+		setNeedsUpdateProperties()
+		updatePropertiesIfNeeded()
 		text.placeCursor(at: tap.location(in: text))
 	}
 

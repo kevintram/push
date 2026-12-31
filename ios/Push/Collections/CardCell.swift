@@ -100,11 +100,7 @@ final class CardCell: ListCell {
 		answer.isHidden = !isSelected && text.answer.isEmpty
 		question.textColor = card.isRetired && !isSelected ? .textMuted : .textPrimary
 		answer.textColor = card.isRetired && !isSelected ? .textMuted : .textSecondary
-		for view in [question, answer] {
-			view.isUserInteractionEnabled = isSelected
-			view.isEditable = isSelected
-			view.isSelectable = isSelected
-		}
+		for view in [question, answer] { view.allowsEditing = isSelected }
 
 		details.show(card, today: today)
 		details.isHidden = isSelected
