@@ -5,6 +5,7 @@ import UIKit
 final class CollectionActions {
 	private let session: Session
 	private weak var screen: UIViewController?
+	private var isCreating = false
 
 	init(session: Session, screen: UIViewController) {
 		self.session = session
@@ -13,8 +14,12 @@ final class CollectionActions {
 
 	/// Makes a collection and opens it, ready for its title.
 	func create(in parent: CardCollection.ID?) {
+		// A double tap makes one.
+		guard !isCreating else { return }
+		isCreating = true
 		Task {
 			let id = await session.change { try await session.backend.createCollection(in: parent) }
+			isCreating = false
 			guard let id, let screen else { return }
 			screen.show(
 				CollectionViewController(collection: id, session: session, isNaming: true),

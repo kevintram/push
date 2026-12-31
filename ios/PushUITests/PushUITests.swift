@@ -33,6 +33,44 @@ final class PushUITests: XCTestCase {
 		XCTAssert(app.textViews["answer"].exists)
 	}
 
+	func testDoubleTappingARatingRatesOneCard() {
+		app.cells["Due"].tap()
+		let answer = app.textViews["answer"]
+		// A card without an answer can be rated right away.
+		let next = app.textViews["question"]
+		XCTAssert(next.waitForExistence(timeout: 5))
+		app.buttons["toggleAnswer"].tap()
+		app.buttons["good"].tap()
+		XCTAssert(app.staticTexts["3 left"].waitForExistence(timeout: 5))
+		app.buttons["toggleAnswer"].tap()
+		// Puts the cursor at the end.
+		answer.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+		XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+		app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40))
+		app.navigationBars.buttons["Done"].tap()
+		app.buttons["Undo"].tap()
+		XCTAssert(app.staticTexts["4 left"].waitForExistence(timeout: 5))
+
+		app.buttons["good"].doubleTap()
+		XCTAssert(app.staticTexts["3 left"].waitForExistence(timeout: 5))
+		XCTAssertFalse(app.staticTexts["2 left"].waitForExistence(timeout: 1))
+	}
+
+	func testDoubleTappingNewMakesOneCollection() {
+		app.terminate()
+		app.launchArguments = ["-emptySampleData", "-slow"]
+		app.launch()
+		app.buttons["Collections"].tap()
+		let new = app.navigationBars.buttons["New collection"]
+		XCTAssert(new.waitForExistence(timeout: 5))
+		new.doubleTap()
+		let back = app.navigationBars.buttons["Collections"]
+		XCTAssert(back.waitForExistence(timeout: 10))
+		back.tap()
+		XCTAssert(app.navigationBars.staticTexts["Collections"].waitForExistence(timeout: 5))
+		XCTAssertEqual(app.cells.count, 1)
+	}
+
 	func testAddAndEditACard() {
 		app.buttons["Collections"].tap()
 		app.cells.matching(label: "Biology").tap()

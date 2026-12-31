@@ -2,6 +2,7 @@ import UIKit
 
 /// The four ratings, side by side.
 final class RatingTray: UIView {
+	private static let largestText = UIContentSizeCategory.accessibilityLarge
 	var onPick: ((Rating) -> Void)?
 
 	private var buttons: [Rating: UIButton] = [:]
@@ -22,7 +23,7 @@ final class RatingTray: UIView {
 		layer.cornerRadius = 28
 		layer.cornerCurve = .continuous
 		// Four labels have to share the width of the screen.
-		maximumContentSizeCategory = .accessibilityLarge
+		maximumContentSizeCategory = Self.largestText
 
 		let row = UIStackView(.horizontal)
 		row.distribution = .fillEqually
@@ -40,15 +41,14 @@ final class RatingTray: UIView {
 
 	private func makeButton(_ rating: Rating) -> UIButton {
 		var configuration = UIButton.Configuration.plain()
-		configuration.image = .rating(rating)
+		configuration.image = .rating(rating, upTo: Self.largestText)
 		configuration.imagePadding = 5
 		configuration.cornerStyle = .capsule
 		configuration.contentInsets = NSDirectionalEdgeInsets(
 			top: 4, leading: 2, bottom: 4, trailing: 2)
 		configuration.titleLineBreakMode = .byTruncatingTail
-		let button = UIButton(
-			configuration: configuration,
-			primaryAction: UIAction { [weak self] _ in self?.onPick?(rating) })
+		let button = UIButton(configuration: configuration)
+		button.addTarget(self, action: #selector(pick), for: .primaryActionTriggered)
 		button.configurationUpdateHandler = { [weak self] button in
 			let isSelected = self?.selected == rating
 			let isLarge =
@@ -67,5 +67,13 @@ final class RatingTray: UIView {
 		}
 		button.accessibilityIdentifier = rating.rawValue
 		return button
+	}
+
+	@objc private func pick(_ button: UIButton, _ event: UIEvent?) {
+		// The first tap may have moved on to another card, which the second one
+		// of a double tap isn't meant for.
+		if let taps = event?.allTouches?.map(\.tapCount).max(), taps > 1 { return }
+		guard let rating = buttons.first(where: { $0.value === button })?.key else { return }
+		onPick?(rating)
 	}
 }
