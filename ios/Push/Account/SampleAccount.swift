@@ -13,9 +13,9 @@
 		init(backend: SampleBackend = SampleBackend()) {
 			self.backend = backend
 			status = .signedIn(backend)
-			if ProcessInfo.processInfo.arguments.contains("-offline") {
-				connection.networkChanged(isAvailable: false)
-			}
+			let arguments = ProcessInfo.processInfo.arguments
+			if arguments.contains("-offline") { connection.networkChanged(isAvailable: false) }
+			if arguments.contains("-slow") { backend.delay = .milliseconds(800) }
 		}
 
 		func makeSignInScreen() -> UIViewController {

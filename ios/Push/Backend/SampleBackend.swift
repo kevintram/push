@@ -15,6 +15,8 @@
 
 		/// Set to make every change fail, to test what the app does then.
 		var failure: (any Error)?
+		/// How long every answer takes, to see the app on a slow connection.
+		var delay: Duration?
 
 		init(isEmpty: Bool = false) {
 			if !isEmpty { addSamples() }
@@ -126,14 +128,21 @@
 			continuation.onTermination = { [weak self] _ in
 				Task { @MainActor in self?.readers[id] = nil }
 			}
-			send()
+			if let delay {
+				Task {
+					try? await Task.sleep(for: delay)
+					send()
+				}
+			} else {
+				send()
+			}
 			return stream
 		}
 
 		// MARK: Collections
 
 		func createCollection(in parent: CardCollection.ID?) async throws -> CardCollection.ID {
-			try change {
+			try await change {
 				if let parent { _ = try find(parent) }
 				let id = addCollection("", in: parent)
 				touch(parent)
@@ -144,7 +153,7 @@
 		func updateCollection(_ id: CardCollection.ID, title: String?, description: String?)
 			async throws
 		{
-			try change {
+			try await change {
 				var collection = try find(id)
 				if let title, title != collection.title {
 					collection.title = title
@@ -156,7 +165,7 @@
 		}
 
 		func moveCollection(_ id: CardCollection.ID, to parent: CardCollection.ID?) async throws {
-			try change {
+			try await change {
 				let old = try find(id).parentID
 				if let parent, descendants(of: id).contains(parent) {
 					throw BackendError(message: "Can't move a collection into itself")
@@ -168,7 +177,7 @@
 		}
 
 		func deleteCollection(_ id: CardCollection.ID) async throws {
-			try change {
+			try await change {
 				let parent = try find(id).parentID
 				let tree = descendants(of: id)
 				removeCards { tree.contains($0.collectionID) }
@@ -183,7 +192,7 @@
 		func createSection(
 			title: String, in collection: CardCollection.ID, after: CardSection.ID?
 		) async throws -> CardSection.ID {
-			try change {
+			try await change {
 				_ = try find(collection)
 				let id = addSection(title, in: collection)
 				try place(id, after: after)
@@ -193,14 +202,14 @@
 		}
 
 		func renameSection(_ id: CardSection.ID, to title: String) async throws {
-			try change {
+			try await change {
 				touch(try find(id).collectionID)
 				sectionsByID[id]?.title = title
 			}
 		}
 
 		func moveSection(_ id: CardSection.ID, after: CardSection.ID?) async throws {
-			try change { try place(id, after: after) }
+			try await change { try place(id, after: after) }
 		}
 
 		private func place(_ id: CardSection.ID, after: CardSection.ID?) throws {
@@ -211,7 +220,7 @@
 		}
 
 		func convertSectionToCollection(_ id: CardSection.ID) async throws -> CardCollection.ID {
-			try change {
+			try await change {
 				let section = try find(id)
 				let collection = addCollection(section.title, in: section.collectionID)
 				for card in cardsByID.values where card.sectionID == id {
@@ -229,7 +238,7 @@
 		func createCard(in collection: CardCollection.ID, section: CardSection.ID?) async throws
 			-> Card.ID
 		{
-			try change {
+			try await change {
 				_ = try find(collection)
 				touch(collection)
 				return addCard("", "", in: collection, section: section)
@@ -237,7 +246,7 @@
 		}
 
 		func updateCard(_ id: Card.ID, prompt: String?, answer: String?) async throws {
-			try change {
+			try await change {
 				_ = try find(id)
 				if let prompt { cardsByID[id]?.prompt = prompt }
 				if let answer { cardsByID[id]?.answer = answer }
@@ -245,7 +254,7 @@
 		}
 
 		func setStatus(_ status: CardStatus, of cards: [Card.ID: Double?]) async throws {
-			try change {
+			try await change {
 				for (id, time) in cards {
 					_ = try find(id)
 					switch status {
@@ -257,7 +266,7 @@
 		}
 
 		func moveCard(_ id: Card.ID, to section: CardSection.ID?, after: Card.ID?) async throws {
-			try change {
+			try await change {
 				let collection = try find(id).collectionID
 				let line = line(in: collection, section: section).filter { $0.id != id }
 				cardsByID[id]?.rank = try rank(in: line, after: after)
@@ -268,7 +277,7 @@
 		// MARK: Sections and cards together
 
 		func move(_ items: CollectionItems, to collection: CardCollection.ID) async throws {
-			try change {
+			try await change {
 				_ = try find(collection)
 				for id in items.sections {
 					let old = try find(id).collectionID
@@ -294,7 +303,7 @@
 		}
 
 		func restorePlaces(sections: [CardSection], cards: [Card]) async throws {
-			try change {
+			try await change {
 				for section in sections {
 					touch(try find(section.id).collectionID)
 					touch(section.collectionID)
@@ -315,7 +324,7 @@
 		}
 
 		func delete(_ items: CollectionItems) async throws {
-			try change {
+			try await change {
 				for id in items.sections { touch(try find(id).collectionID) }
 				for id in items.cards { touch(try find(id).collectionID) }
 				removeCards { card in
@@ -331,7 +340,7 @@
 		func createRep(card: Card.ID, rating: Rating, date: CalendarDate, guess: String)
 			async throws -> CreatedRep
 		{
-			try change {
+			try await change {
 				_ = try find(card)
 				let id = addRep(rating, on: date, guess: guess, card: card)
 				return CreatedRep(rep: repsByID[id]!, card: cardsByID[card]!)
@@ -341,7 +350,7 @@
 		func updateRep(_ id: Rep.ID, rating: Rating?, date: CalendarDate?, guess: String?)
 			async throws
 		{
-			try change {
+			try await change {
 				let card = try find(id).cardID
 				if let rating { repsByID[id]?.rating = rating }
 				if let date { repsByID[id]?.date = date }
@@ -351,7 +360,7 @@
 		}
 
 		func deleteRep(_ id: Rep.ID) async throws {
-			try change {
+			try await change {
 				let card = try find(id).cardID
 				repsByID[id] = nil
 				schedule(card)
@@ -388,7 +397,7 @@
 		// MARK: Account
 
 		func deleteAccount() async throws {
-			try change {
+			try await change {
 				collectionsByID = [:]
 				sectionsByID = [:]
 				cardsByID = [:]
@@ -398,7 +407,8 @@
 
 		// MARK: Storage
 
-		private func change<Value>(_ body: () throws -> Value) throws -> Value {
+		private func change<Value>(_ body: () throws -> Value) async throws -> Value {
+			if let delay { try await Task.sleep(for: delay) }
 			if let failure { throw failure }
 			let value = try body()
 			for send in readers.values { send() }
