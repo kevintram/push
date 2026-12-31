@@ -213,8 +213,12 @@ final class CollectionViewController: UICollectionViewController {
 				old.indexOfItem($0) != nil && snapshot.indexOfItem($0) != nil
 			})
 		dataSource.apply(snapshot, animatingDifferences: animated && view.window != nil) {
-			[weak self] in self?.selectArrivedCard()
+			// This can run before `apply` is done, and the list can't change again
+			// until it is.
+			[weak self] in Task { self?.selectArrivedCard() }
 		}
+		// A card this page was opened for is there from the start.
+		if arriving?.isNew == false { selectArrivedCard() }
 		updateHeadings()
 		if isChoosing { choicesChanged() }
 	}

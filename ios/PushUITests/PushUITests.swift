@@ -107,6 +107,18 @@ final class PushUITests: XCTestCase {
 		XCTAssertFalse(app.keyboards.firstMatch.exists)
 	}
 
+	func testOpenACollectionFromACardTwice() {
+		app.cells["Due"].tap()
+		for _ in 0..<2 {
+			app.buttons["location"].tap()
+			let actions = app.navigationBars.buttons["Collection actions"]
+			XCTAssert(actions.waitForExistence(timeout: 5))
+			XCTAssert(app.buttons["reps"].waitForExistence(timeout: 5))
+			app.navigationBars.buttons["Due"].tap()
+			XCTAssert(app.buttons["location"].waitForExistence(timeout: 5))
+		}
+	}
+
 	func testSwipeToFlagAndDeleteACard() {
 		app.buttons["Collections"].tap()
 		app.cells.matching(label: "Biology").tap()
