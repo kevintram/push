@@ -8,12 +8,11 @@ enum Icon: String, CaseIterable {
 	case profile = "person"
 
 	case due = "calendar"
-	case new = "sparkle"
+	case new = "sparkles"
 	case late = "bell.and.waves.left.and.right"
 	case flag = "flag"
 	case flagged = "flag.fill"
 	case retire = "archivebox"
-	case newCard = "sparkles"
 	case reps = "checkmark.square.fill"
 	case guess = "questionmark.bubble"
 

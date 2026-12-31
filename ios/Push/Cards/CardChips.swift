@@ -47,7 +47,7 @@ final class CardChips: UIStackView {
 		}
 
 		if card.repCount == 0 {
-			reps.show(Icon.newCard.image, "New")
+			reps.show(Icon.new.image, "New")
 		} else {
 			reps.show(.repMark, "\(card.repCount)")
 		}

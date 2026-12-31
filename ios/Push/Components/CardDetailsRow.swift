@@ -4,7 +4,7 @@ import UIKit
 /// is flagged or retired. Shown under a card wherever it is in a list.
 final class CardDetailsRow: UIStackView {
 	private let due = UILabel(font: .text(.subheadline))
-	private let new = IconLabel(Icon.newCard.image, "New")
+	private let new = IconLabel(Icon.new.image, "New")
 	private let strength = IconLabel(nil, "")
 	private let reps = IconLabel(.repMark, "")
 	private let flagged = UIImageView(image: Icon.flagged.image)
