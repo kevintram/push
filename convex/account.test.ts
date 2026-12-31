@@ -123,7 +123,12 @@ describe('account.remove', () => {
 			t
 				.withIdentity({ subject: 'user-a' })
 				.action(api.account.remove, {}),
-		).rejects.toMatchObject({ data: "Accounts can't be deleted right now" })
+		).rejects.toMatchObject({
+			data: {
+				code: 'unavailable',
+				message: "Accounts can't be deleted right now",
+			},
+		})
 		expect(await countRows(t, 'user-a')).toBe(4)
 	})
 })

@@ -357,7 +357,9 @@ describe('collections', () => {
 				expandPath: true,
 				collectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Collection not found' },
+		})
 	})
 
 	it('lists only collections owned by the authenticated user', async () => {
@@ -439,7 +441,9 @@ describe('collections', () => {
 			asUserB.query(api.collections.listChildren, {
 				collectionId: rootId,
 			}),
-		).rejects.toMatchObject({ data: 'Collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Collection not found' },
+		})
 		await expect(
 			asUserA.query(api.collections.listChildren, {
 				collectionId: rootId,
@@ -508,12 +512,16 @@ describe('collections', () => {
 			asUserA.mutation(api.collections.create, {
 				parentId: missingParentId,
 			}),
-		).rejects.toMatchObject({ data: 'Parent collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Parent collection not found' },
+		})
 		await expect(
 			asUserA.mutation(api.collections.create, {
 				parentId: foreignParentId,
 			}),
-		).rejects.toMatchObject({ data: 'Parent collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Parent collection not found' },
+		})
 	})
 
 	it('gets owned collections while hiding missing and foreign-owned collections', async () => {
@@ -550,13 +558,17 @@ describe('collections', () => {
 				expandPath: false,
 				collectionId: foreignCollectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Collection not found' },
+		})
 		await expect(
 			asUserA.query(api.collections.get, {
 				expandPath: false,
 				collectionId: missingCollectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Collection not found' },
+		})
 	})
 
 	it('patches supplied fields and can assign or unset a parent', async () => {
@@ -619,24 +631,32 @@ describe('collections', () => {
 				title: 'Updated',
 				collectionId: foreignCollectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Collection not found' },
+		})
 		await expect(
 			asUserA.mutation(api.collections.update, {
 				parentId: foreignCollectionId,
 				collectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Parent collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Parent collection not found' },
+		})
 		await expect(
 			asUserA.mutation(api.collections.update, {
 				parentId: missingParentId,
 				collectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Parent collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Parent collection not found' },
+		})
 		await expect(
 			asUserA.mutation(api.collections.remove, {
 				collectionId: foreignCollectionId,
 			}),
-		).rejects.toMatchObject({ data: 'Collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Collection not found' },
+		})
 	})
 
 	it('rejects self-parenting and longer parent cycles', async () => {
@@ -660,7 +680,10 @@ describe('collections', () => {
 				collectionId: rootId,
 			}),
 		).rejects.toMatchObject({
-			data: 'A collection cannot be its own parent',
+			data: {
+				code: 'invalid_input',
+				message: 'A collection cannot be its own parent',
+			},
 		})
 		await expect(
 			asUserA.mutation(api.collections.update, {
@@ -668,7 +691,11 @@ describe('collections', () => {
 				collectionId: rootId,
 			}),
 		).rejects.toMatchObject({
-			data: 'A collection cannot be nested below one of its descendants',
+			data: {
+				code: 'invalid_input',
+				message:
+					'A collection cannot be nested below one of its descendants',
+			},
 		})
 
 		const root = await asUserA.query(api.collections.get, {

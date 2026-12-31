@@ -143,7 +143,9 @@ describe('reps', () => {
 		for (const cardId of [foreignCardId, missingCardId]) {
 			await expect(
 				asUserA.query(api.reps.listByCard, { cardId }),
-			).rejects.toMatchObject({ data: 'Card not found' })
+			).rejects.toMatchObject({
+				data: { code: 'not_found', message: 'Card not found' },
+			})
 		}
 	})
 
@@ -202,7 +204,9 @@ describe('reps', () => {
 		for (const repId of [foreignRepId, missingRepId]) {
 			await expect(
 				asUserA.query(api.reps.get, { repId }),
-			).rejects.toMatchObject({ data: 'Rep not found' })
+			).rejects.toMatchObject({
+				data: { code: 'not_found', message: 'Rep not found' },
+			})
 		}
 	})
 
@@ -380,7 +384,10 @@ describe('reps', () => {
 				repId: completedReviewId,
 			}),
 		).rejects.toMatchObject({
-			data: "Can't have a completed rep in the future",
+			data: {
+				code: 'invalid_input',
+				message: "Can't have a completed rep in the future",
+			},
 		})
 		expect(
 			await asUserA.query(api.reps.get, {
@@ -397,7 +404,10 @@ describe('reps', () => {
 				cardId,
 			}),
 		).rejects.toMatchObject({
-			data: "Can't have a completed rep in the future",
+			data: {
+				code: 'invalid_input',
+				message: "Can't have a completed rep in the future",
+			},
 		})
 	})
 
@@ -471,7 +481,9 @@ describe('reps', () => {
 					api.reps.update,
 					{ guess: 'Hijacked', repId: targetId },
 				),
-			).rejects.toMatchObject({ data: 'Rep not found' })
+			).rejects.toMatchObject({
+				data: { code: 'not_found', message: 'Rep not found' },
+			})
 		}
 	})
 
@@ -543,7 +555,9 @@ describe('reps', () => {
 					api.reps.remove,
 					{ repId: targetId },
 				),
-			).rejects.toMatchObject({ data: 'Rep not found' })
+			).rejects.toMatchObject({
+				data: { code: 'not_found', message: 'Rep not found' },
+			})
 		}
 	})
 

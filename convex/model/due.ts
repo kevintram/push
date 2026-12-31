@@ -1,5 +1,6 @@
 import { assertIsoDate } from '../../shared/date'
 import { type QueryCtx } from '../_generated/server'
+import { convexError } from '../utils/errors'
 import { type Card } from '../validators/cards'
 import { type DueFilters } from '../validators/due'
 
@@ -37,7 +38,8 @@ export async function list(
 			dueDate.to !== undefined &&
 			dueDate.from > dueDate.to
 		) {
-			throw new Error(
+			throw convexError(
+				'invalid_input',
 				`Invalid date range: ${dueDate.from} is after ${dueDate.to}`,
 			)
 		}

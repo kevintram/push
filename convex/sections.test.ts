@@ -120,24 +120,32 @@ describe('sections', () => {
 
 		await expect(
 			asUserB.query(api.sections.listByCollection, { collectionId }),
-		).rejects.toMatchObject({ data: 'Collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Collection not found' },
+		})
 		await expect(
 			asUserB.mutation(api.sections.create, {
 				collectionId,
 				afterId: null,
 			}),
-		).rejects.toMatchObject({ data: 'Collection not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Collection not found' },
+		})
 		await expect(
 			asUserB.mutation(api.sections.update, {
 				sectionId,
 				title: 'Stolen',
 			}),
-		).rejects.toMatchObject({ data: 'Section not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Section not found' },
+		})
 		await expect(
 			asUserB.mutation(api.sections.convertToCollection, {
 				sectionIds: [sectionId],
 			}),
-		).rejects.toMatchObject({ data: 'Section not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Section not found' },
+		})
 
 		await expect(
 			asUserA.query(api.sections.listByCollection, { collectionId }),
@@ -460,7 +468,9 @@ describe('sections', () => {
 				sectionIds: [sectionId],
 				afterId: null,
 			}),
-		).rejects.toMatchObject({ data: 'Section not found' })
+		).rejects.toMatchObject({
+			data: { code: 'not_found', message: 'Section not found' },
+		})
 	})
 
 	it('ranks unranked sections in place when one of them moves', async () => {
