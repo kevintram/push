@@ -62,6 +62,8 @@ export const signInAppearance: ComponentProps<typeof SignIn>['appearance'] = {
 		formFieldInput: {
 			fontSize: fontSizes.md,
 			height: buttonSizes.large,
+			// Clerk caps fields at 36px.
+			maxHeight: 'none',
 		},
 	},
 }
