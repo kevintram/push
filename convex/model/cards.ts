@@ -449,6 +449,11 @@ export async function search(
 			collectionId: hit.collectionId,
 			prompt: hit.prompt,
 			answer: hit.answer,
+			repCount: hit.repCount,
+			dueDate: hit.dueDate,
+			stability: hit.stability,
+			flaggedAt: hit.flaggedAt,
+			retiredAt: hit.retiredAt,
 			pathTitles: pathIds
 				.map(
 					collectionId =>

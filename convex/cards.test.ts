@@ -785,6 +785,36 @@ describe('cards', () => {
 		).resolves.toEqual([])
 	})
 
+	it('returns what the details row under a search result shows', async () => {
+		const t = convexTest(schema, modules)
+		const asUserA = t.withIdentity(userAIdentity)
+		const collectionId = await asUserA.mutation(api.collections.create, {})
+		const cardId = await asUserA.mutation(api.cards.create, {
+			prompt: 'Mitochondria',
+			flaggedAt: 1,
+			retiredAt: 2,
+			collectionId,
+		})
+		const { card } = await asUserA.mutation(api.reps.create, {
+			cardId,
+			rating: 'good',
+			date: '2024-01-01',
+		})
+
+		const [result] = await asUserA.query(api.cards.search, {
+			query: 'Mitochondria',
+		})
+
+		expect(card.dueDate).toBeDefined()
+		expect(result).toMatchObject({
+			repCount: 1,
+			dueDate: card.dueDate,
+			stability: card.stability,
+			flaggedAt: 1,
+			retiredAt: 2,
+		})
+	})
+
 	it('keeps card search text synchronized through edits', async () => {
 		const t = convexTest(schema, modules)
 		const asUserA = t.withIdentity(userAIdentity)

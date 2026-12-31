@@ -126,13 +126,22 @@ export const cardPlacement = v.object({
 	rank: v.union(v.string(), v.null()),
 })
 
-export const cardSearchResult = v.object({
-	_id: v.id('cards'),
-	collectionId: v.id('collections'),
-	prompt: v.string(),
-	answer: v.string(),
-	pathTitles: v.array(v.string()), // the titles of the card's collection path
-})
+export const cardSearchResult = cardRead
+	.pick(
+		'_id',
+		'collectionId',
+		'prompt',
+		'answer',
+		// What the details row under a card shows
+		'repCount',
+		'dueDate',
+		'stability',
+		'flaggedAt',
+		'retiredAt',
+	)
+	.extend({
+		pathTitles: v.array(v.string()), // the titles of the card's collection path
+	})
 
 export type Card = Infer<typeof cardRead>
 export type CardCreate = Infer<typeof cardCreate>
