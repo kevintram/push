@@ -85,7 +85,10 @@ const styles = stylex.create({
 		gap: spacing.s8,
 		paddingBlock: spacing.s12,
 		paddingInline: spacing.s12,
-		backgroundColor: colorsSemantic.surfacePrimary,
+		backgroundColor: {
+			default: colorsSemantic.surfacePrimary,
+			'@media (prefers-color-scheme: dark)': colorsSemantic.surfaceRaised,
+		},
 		display: 'flex',
 		flexDirection: 'column',
 		inlineSize: '100%',
