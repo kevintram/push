@@ -26,6 +26,7 @@ final class QueueViewController: UICollectionViewController {
 					let card = model.cards.first(where: { $0.id == id })
 				else { return nil }
 				let actions = CardActions(session: session, screen: self)
+				actions.isShowingFlaggedOnly = model.queue == .flagged
 				if id == model.current?.id {
 					actions.onRestore = { [model] _ in model.goBack(to: id) }
 				}

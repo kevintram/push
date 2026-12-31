@@ -7,6 +7,10 @@ final class CardActions {
 	/// Called after an undo brings cards back.
 	var onRestore: ((Set<Card.ID>) -> Void)?
 
+	/// Whether unflagging takes a card off the screen, so that a message has to
+	/// say so.
+	var isShowingFlaggedOnly = false
+
 	private let session: Session
 	private weak var screen: UIViewController?
 
@@ -72,10 +76,10 @@ final class CardActions {
 		let changed = cards.filter { $0.isFlagged != isSetting }
 		guard await setStatus(.flagged, isSetting, changed) else { return }
 		// The flag itself shows that one card was flagged.
-		if cards.count > 1 {
+		if cards.count > 1 || isShowingFlaggedOnly && !isSetting {
 			session.messages.show(
 				Message(
-					"\(isSetting ? "Flagged" : "Unflagged") \(pluralize(changed.count, "card"))",
+					(isSetting ? "Flagged " : "Unflagged ") + Self.name(changed),
 					button: undoStatus(.flagged, of: changed)))
 		}
 	}

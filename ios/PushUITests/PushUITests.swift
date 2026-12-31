@@ -86,6 +86,18 @@ final class PushUITests: XCTestCase {
 		XCTAssert(card.waitForNonExistence(timeout: 5))
 	}
 
+	func testUndoUnflaggingInTheFlaggedQueue() {
+		app.cells["Flagged"].tap()
+		app.buttons["Queue"].firstMatch.tap()
+		let card = app.cells.matching(label: "What do ribosomes make?")
+		XCTAssert(card.waitForExistence(timeout: 5))
+		card.swipeLeft()
+		app.buttons["Unflag"].tap()
+		XCTAssert(card.waitForNonExistence(timeout: 5))
+		app.buttons["Undo"].tap()
+		XCTAssert(card.waitForExistence(timeout: 5))
+	}
+
 	func testSwipeToDeleteASection() {
 		app.buttons["Collections"].tap()
 		app.cells.matching(label: "Biology").tap()

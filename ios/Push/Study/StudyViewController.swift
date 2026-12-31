@@ -36,6 +36,7 @@ final class StudyViewController: UIViewController {
 	override func viewDidLoad() {
 		super.viewDidLoad()
 		view.backgroundColor = .surface
+		actions.isShowingFlaggedOnly = model.queue == .flagged
 		actions.onRestore = { [weak self] cards in
 			if let id = cards.first { self?.model.goBack(to: id) }
 		}
