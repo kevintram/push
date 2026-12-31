@@ -13,6 +13,9 @@
 		init(backend: SampleBackend = SampleBackend()) {
 			self.backend = backend
 			status = .signedIn(backend)
+			if ProcessInfo.processInfo.arguments.contains("-offline") {
+				connection.networkChanged(isAvailable: false)
+			}
 		}
 
 		func makeSignInScreen() -> UIViewController {

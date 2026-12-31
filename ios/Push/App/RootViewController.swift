@@ -18,7 +18,7 @@ final class RootViewController: UIViewController {
 
 	override func viewDidLoad() {
 		super.viewDidLoad()
-		view.backgroundColor = .systemBackground
+		view.backgroundColor = .surface
 	}
 
 	// UIKit calls this again whenever something observable it reads changes.
@@ -27,15 +27,20 @@ final class RootViewController: UIViewController {
 
 		switch account.status {
 		case .loading:
-			show(.loading) { LoadingViewController() }
+			show(.loading) { LoadingViewController(connection: account.connection) }
 		case .signedOut:
 			show(.signIn) { account.makeSignInScreen() }
 		case .signedIn(let backend):
 			show(.app) {
-				UINavigationController(
-					rootViewController: CollectionsViewController(backend: backend))
+				TabsViewController(session: Session(account: account, backend: backend))
 			}
 		}
+	}
+
+	/// Opens the Study tab, for the daily reminder.
+	func showStudy() {
+		guard let tabs = content as? TabsViewController else { return }
+		tabs.showStudy()
 	}
 
 	private func show(_ screen: Screen, _ make: () -> UIViewController) {
@@ -59,8 +64,21 @@ final class RootViewController: UIViewController {
 }
 
 private final class LoadingViewController: UIViewController {
-	override func viewDidLoad() {
-		super.viewDidLoad()
-		contentUnavailableConfiguration = UIContentUnavailableConfiguration.loading()
+	private let connection: Connection
+
+	init(connection: Connection) {
+		self.connection = connection
+		super.init(nibName: nil, bundle: nil)
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError() }
+
+	override func updateProperties() {
+		super.updateProperties()
+		contentUnavailableConfiguration =
+			connection.isOnline
+			? UIContentUnavailableConfiguration.loading()
+			: .offline("Your cards will load when you’re back online.")
 	}
 }
