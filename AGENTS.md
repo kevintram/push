@@ -109,6 +109,7 @@ wrappers, and the logic lives in `convex/model/`.
 convex/
 ├── schema.ts              # defineSchema: tables and indexes only
 ├── auth.config.ts         # Clerk JWT provider configuration
+├── functions.ts           # authedQuery and authedMutation, for every public function
 ├── <domain>.ts            # public API — eg: `api.collections.*`
 ├── model/                 # all business logic, imported as namespaces
 ├── validators/            # resource validators, the single source of truth

@@ -1,7 +1,6 @@
 import { v } from 'convex/values'
 
-import { mutation, query } from './_generated/server'
-import { requireIdentity } from './model/auth'
+import { authedMutation, authedQuery } from './functions'
 import * as SectionConversion from './model/sectionConversion'
 import * as Sections from './model/sections'
 import {
@@ -11,66 +10,61 @@ import {
 	sectionRead,
 } from './validators/sections'
 
-export const listByCollection = query({
+export const listByCollection = authedQuery({
 	args: {
 		collectionId: v.id('collections'),
 	},
 	returns: v.array(sectionRead),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await Sections.listByCollection(ctx, userId, args.collectionId)
+		return await Sections.listByCollection(
+			ctx,
+			ctx.userId,
+			args.collectionId,
+		)
 	},
 })
 
-export const create = mutation({
+export const create = authedMutation({
 	args: sectionCreate.fields,
 	returns: v.id('sections'),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		return await Sections.create(ctx, userId, args)
+		return await Sections.create(ctx, ctx.userId, args)
 	},
 })
 
-export const update = mutation({
+export const update = authedMutation({
 	args: {
 		sectionId: v.id('sections'),
 		...sectionPatch.fields,
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
 		const { sectionId, ...patch } = args
 
-		await Sections.update(ctx, userId, sectionId, patch)
+		await Sections.update(ctx, ctx.userId, sectionId, patch)
 	},
 })
 
-export const move = mutation({
+export const move = authedMutation({
 	args: {
 		sectionIds: v.array(v.id('sections')),
 		...sectionMove.fields,
 	},
 	returns: v.null(),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
-		await Sections.move(ctx, userId, args.sectionIds, args.afterId)
+		await Sections.move(ctx, ctx.userId, args.sectionIds, args.afterId)
 	},
 })
 
-export const convertToCollection = mutation({
+export const convertToCollection = authedMutation({
 	args: {
 		sectionIds: v.array(v.id('sections')),
 	},
 	returns: v.array(v.id('collections')),
 	handler: async (ctx, args) => {
-		const { subject: userId } = await requireIdentity(ctx)
-
 		return await SectionConversion.convertToCollections(
 			ctx,
-			userId,
+			ctx.userId,
 			args.sectionIds,
 		)
 	},
