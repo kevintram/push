@@ -19,6 +19,8 @@ This repository is Push, a React web app deployed to https://push.kevintram.com.
 - **Linting/Formatting**: Oxlint + Oxfmt
 - **Backend**: Convex
 
+The iOS app lives in `ios/`. See [iOS App](#ios-app).
+
 ## Development Commands
 
 Please check `package.json` for the latest scripts. Current commands:
@@ -149,6 +151,25 @@ Local web app configuration uses `VITE_CLERK_PUBLISHABLE_KEY` and
 All checkouts share one Convex dev deployment, so `npx convex dev` pushes from
 parallel worktrees overwrite each other. Run it from one worktree at a time.
 
+## iOS App
+
+`ios/` is a native iPhone app for iOS 26 and later, written in Swift.
+
+- **UI**: Build screens with UIKit. Use SwiftUI only where it is clearly the easier choice, such as Clerk's ready-made sign-in screens.
+- **Project file**: XcodeGen generates `Push.xcodeproj` and `Info.plist` from `ios/project.yml`. Neither is committed, so change `project.yml` instead.
+- **Tests**: Swift Testing, in `ios/PushTests/`.
+
+Run these from `ios/`, with Xcode and XcodeGen (`brew install xcodegen`) installed:
+
+- `cp Config/Example.xcconfig Config/Dev.local.xcconfig` - Create the dev settings, then fill them in
+- `xcodegen generate` - Create the Xcode project. Run it again after changing `project.yml` or adding, moving or deleting files
+- `open Push.xcodeproj` - Open the project in Xcode, then press Run
+- `xcodebuild test -project Push.xcodeproj -scheme Push -destination 'platform=iOS Simulator,name=iPhone 17'` - Build and run the tests
+- `xcrun swift-format lint --strict --recursive .` - Check formatting
+- `xcrun swift-format --in-place --recursive .` - Format code
+
+Debug builds are "Push Dev" and use the dev backend. Release builds are "Push" and use production, with settings in `Config/Production.local.xcconfig`. The repo is public, so never commit the `*.local.xcconfig` files.
+
 ## Date Conventions
 
 - In `src/`, a `DateString` is a calendar date in the user's current local timezone. Use `todayIso()` for the current day and `parseDate()` for local-midnight parsing.
@@ -162,8 +183,8 @@ parallel worktrees overwrite each other. Run it from one worktree at a time.
 
 ## Commit Guidelines
 
-Use `<scope>: <description>`. Use the `web` scope for app changes; omit the
-scope for repository-wide changes.
+Use `<scope>: <description>`. Use the `web` scope for web app changes and
+the `ios` scope for iOS app changes; omit the scope for repository-wide changes.
 
 ## TODO Annotations
 

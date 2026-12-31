@@ -1,0 +1,58 @@
+name: Push
+
+options:
+    deploymentTarget:
+        iOS: '26.0'
+
+configFiles:
+    Debug: Config/Dev.xcconfig
+    Release: Config/Production.xcconfig
+
+settings:
+    SWIFT_VERSION: '6.0'
+
+targets:
+    Push:
+        type: application
+        platform: iOS
+        sources: Push
+        info:
+            path: Push/Info.plist
+            properties:
+                CFBundleDisplayName: $(APP_NAME)
+                ConvexHost: $(CONVEX_HOST)
+                ClerkPublishableKey: $(CLERK_PUBLISHABLE_KEY)
+                UILaunchScreen: {}
+                UISupportedInterfaceOrientations:
+                    [UIInterfaceOrientationPortrait]
+                UIApplicationSceneManifest:
+                    UIApplicationSupportsMultipleScenes: false
+                    UISceneConfigurations:
+                        UIWindowSceneSessionRoleApplication:
+                            - UISceneConfigurationName: Default
+                              UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        settings:
+            PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+            # An iPhone app, not an iPad, Mac or Vision Pro one. XcodeGen's defaults for an
+            # app override these if they are set for the whole project.
+            TARGETED_DEVICE_FAMILY: '1'
+            SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
+            SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: false
+
+    PushTests:
+        type: bundle.unit-test
+        platform: iOS
+        sources: PushTests
+        dependencies:
+            - target: Push
+        settings:
+            PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
+            GENERATE_INFOPLIST_FILE: true
+
+schemes:
+    Push:
+        build:
+            targets:
+                Push: all
+        test:
+            targets: [PushTests]

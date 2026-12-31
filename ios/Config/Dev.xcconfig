@@ -1,0 +1,6 @@
+// Debug builds. The deployment and keys come from Dev.local.xcconfig, which
+// isn't committed. See Example.xcconfig.
+APP_NAME = Push Dev
+APP_BUNDLE_ID = com.kevintram.push.dev
+
+#include? "Dev.local.xcconfig"

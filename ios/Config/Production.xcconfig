@@ -1,0 +1,6 @@
+// Release builds. The deployment and keys come from Production.local.xcconfig,
+// which isn't committed. See Example.xcconfig.
+APP_NAME = Push
+APP_BUNDLE_ID = com.kevintram.push
+
+#include? "Production.local.xcconfig"
