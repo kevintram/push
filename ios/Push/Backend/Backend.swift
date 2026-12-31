@@ -11,7 +11,6 @@ protocol Backend: AnyObject {
 	func sections(in collection: CardCollection.ID) -> Updates<[CardSection]>
 	/// In no particular order; see `Sequence.inOrder`.
 	func cards(in collection: CardCollection.ID) -> Updates<[Card]>
-	func card(_ id: Card.ID) -> Updates<Card>
 	func cards(in queue: Queue, today: CalendarDate) -> Updates<[Card]>
 	/// Newest first.
 	func reps(of card: Card.ID) -> Updates<[Rep]>

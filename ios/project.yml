@@ -74,3 +74,6 @@ schemes:
                 Push: all
         test:
             targets: [PushTests]
+            # The unit tests run inside the app, which would otherwise sign in.
+            commandLineArguments:
+                -sampleData: true

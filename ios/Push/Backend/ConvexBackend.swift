@@ -43,10 +43,6 @@ final class ConvexBackend: Backend {
 		updates("cards:listByCollection", ["collectionId": collection.rawValue])
 	}
 
-	func card(_ id: Card.ID) -> Updates<Card> {
-		updates("cards:get", ["cardId": id.rawValue])
-	}
-
 	func cards(in queue: Queue, today: CalendarDate) -> Updates<[Card]> {
 		switch queue {
 		case .due: updates("due:list", ["dueDate": today.description])
@@ -87,6 +83,9 @@ final class ConvexBackend: Backend {
 		subscriptions[key] = subscription
 		return subscription.updates()
 	}
+
+	/// Drops everything that was loaded, for when the user signs out.
+	func forgetData() { subscriptions = [:] }
 
 	// MARK: Collections
 
@@ -315,10 +314,13 @@ private final class SharedSubscription<Value: Decodable & Sendable> {
 		// Convex can also drop a first value that arrives before its own
 		// subscribe call returns, so ask again if nothing comes.
 		watchdog = Task { [weak self] in
+			var wait = Duration.seconds(4)
 			while !Task.isCancelled {
-				try? await Task.sleep(for: .seconds(4))
+				try? await Task.sleep(for: wait)
 				guard !Task.isCancelled, let self, latest == nil else { return }
 				if connection.isOnline { start() }
+				// Longer each time, for a lot of data on a slow connection.
+				wait *= 2
 			}
 		}
 	}

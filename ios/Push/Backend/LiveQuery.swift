@@ -1,6 +1,7 @@
 import Observation
 
-/// Data from the backend that stays up to date for as long as this exists.
+/// Data from the backend that stays up to date for as long as this exists. A
+/// query ends when it fails, so this keeps starting it again.
 @MainActor
 @Observable
 final class LiveQuery<Value: Sendable> {
@@ -16,16 +17,20 @@ final class LiveQuery<Value: Sendable> {
 	private(set) var value: Value?
 
 	@ObservationIgnored private let updates: @MainActor () -> Updates<Value>
+	@ObservationIgnored private let firstWait: Duration
 	@ObservationIgnored private var task: Task<Void, Never>?
 
-	init(_ updates: @escaping @MainActor () -> Updates<Value>) {
+	init(
+		firstWait: Duration = .seconds(2), _ updates: @escaping @MainActor () -> Updates<Value>
+	) {
+		self.firstWait = firstWait
 		self.updates = updates
 		start()
 	}
 
 	deinit { task?.cancel() }
 
-	/// Loads again after a failure.
+	/// Loads again now, after a failure.
 	func retry() {
 		state = value.map(State.loaded) ?? .loading
 		start()
@@ -33,17 +38,23 @@ final class LiveQuery<Value: Sendable> {
 
 	private func start() {
 		task?.cancel()
-		let stream = updates()
-		task = Task { [weak self] in
-			do {
-				for try await value in stream {
-					guard !Task.isCancelled, let self else { return }
-					self.value = value
-					state = .loaded(value)
+		task = Task { [weak self, updates, firstWait] in
+			var wait = firstWait
+			while !Task.isCancelled {
+				do {
+					for try await value in updates() {
+						guard !Task.isCancelled, let self else { return }
+						self.value = value
+						state = .loaded(value)
+						wait = firstWait
+					}
+					return
+				} catch {
+					guard !Task.isCancelled else { return }
+					self?.state = .failed(error)
 				}
-			} catch {
-				guard !Task.isCancelled else { return }
-				self?.state = .failed(error)
+				try? await Task.sleep(for: wait)
+				wait = min(wait * 2, .seconds(60))
 			}
 		}
 	}

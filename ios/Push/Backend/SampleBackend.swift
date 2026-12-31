@@ -51,10 +51,6 @@
 			}
 		}
 
-		func card(_ id: Card.ID) -> Updates<Card> {
-			updates { [self] in try find(id) }
-		}
-
 		func cards(in queue: Queue, today: CalendarDate) -> Updates<[Card]> {
 			updates { [self] in
 				let cards = cardsByID.values
@@ -63,15 +59,7 @@
 						($0.flaggedAt!, $0.creationTime) > ($1.flaggedAt!, $1.creationTime)
 					}
 				}
-				return cards.filter { card in
-					guard !card.isRetired else { return false }
-					return switch queue {
-					case .new: card.dueDate == nil
-					case .due: card.dueDate == today
-					case .late: card.dueDate.map { $0 < today } ?? false
-					case .flagged: false
-					}
-				}.sorted {
+				return cards.filter { queue.contains($0, today: today) }.sorted {
 					// Newest due date first, then newest card first.
 					if let a = $0.dueDate, let b = $1.dueDate, a != b { return a > b }
 					return $0.creationTime > $1.creationTime

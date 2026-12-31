@@ -15,7 +15,9 @@ final class ClerkAccount: Account {
 
 	@ObservationIgnored private let client: ConvexClientWithAuth<String>
 	@ObservationIgnored private let backend: ConvexBackend
-	@ObservationIgnored private var isConvexSignedIn = false
+	/// Whose data Convex gives. It can lag behind Clerk: a sign-out that fails
+	/// partway leaves Convex with the last user.
+	@ObservationIgnored private var convexUserID: String?
 	@ObservationIgnored private var convexWatch: AnyCancellable?
 	@ObservationIgnored private var clerkWatch: Task<Void, Never>?
 	@ObservationIgnored private var retry: Task<Void, Never>?
@@ -58,13 +60,13 @@ final class ClerkAccount: Account {
 		// The account is already gone, so Clerk may refuse to end its session.
 		await client.logout()
 		_ = try? await Clerk.shared.refreshClient()
-		status = .signedOut
+		signedOut()
 	}
 
 	private func convexChanged(_ state: AuthState<String>) {
 		switch state {
-		case .authenticated: isConvexSignedIn = true
-		case .unauthenticated: isConvexSignedIn = false
+		case .authenticated(let token): convexUserID = Self.userID(in: token)
+		case .unauthenticated: convexUserID = nil
 		case .loading: return
 		}
 		update()
@@ -72,13 +74,9 @@ final class ClerkAccount: Account {
 
 	private func update() {
 		guard Clerk.shared.isLoaded else { return }
-		guard Clerk.shared.user != nil else {
-			retry?.cancel()
-			status = .signedOut
-			return
-		}
+		guard let user = Clerk.shared.user else { return signedOut() }
 
-		if isConvexSignedIn {
+		if convexUserID == user.id {
 			retry?.cancel()
 			if case .signedIn = status { return }
 			status = .signedIn(backend)
@@ -87,6 +85,25 @@ final class ClerkAccount: Account {
 			if case .signedOut = status { status = .loading }
 			signInToConvexAgain()
 		}
+	}
+
+	private func signedOut() {
+		retry?.cancel()
+		status = .signedOut
+		// So the next user can't see the last one's data.
+		convexUserID = nil
+		backend.forgetData()
+	}
+
+	/// The user a Clerk token was made for. Convex checks the token itself.
+	static func userID(in token: String) -> String? {
+		struct Claims: Decodable { let sub: String }
+		let parts = token.split(separator: ".")
+		guard parts.count == 3 else { return nil }
+		var payload = String(parts[1]).replacing("-", with: "+").replacing("_", with: "/")
+		payload += String(repeating: "=", count: (4 - payload.count % 4) % 4)
+		return Data(base64Encoded: payload)
+			.flatMap { try? JSONDecoder().decode(Claims.self, from: $0) }?.sub
 	}
 
 	/// The connector tries once, which fails when the app opens without a
