@@ -116,7 +116,7 @@ const styles = stylex.create({
 
 type CardReviewViewProps = Pick<
 	RepFormProps,
-	'onCreated' | 'onUndone' | 'restoredDraft'
+	'onCreated' | 'onUndone' | 'restoredGuess'
 > & {
 	card: Card
 	today: DateString

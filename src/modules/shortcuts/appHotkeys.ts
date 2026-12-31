@@ -67,11 +67,6 @@ export const appHotkeys = defineAppHotkeys({
 		meta: { name: 'Delete', group: 'Card' },
 	},
 
-	createRep: {
-		hotkey: 'Mod+Enter',
-		meta: { name: 'Create rep', group: 'Review queue' },
-	},
-
 	newerRep: {
 		hotkey: 'K',
 		meta: { name: 'Newer rep', group: 'Rep dialog' },

@@ -184,7 +184,7 @@ describe('v2 app setup', () => {
 			'href',
 			`/collection/${collectionId}?card=card-1`,
 		)
-		expect(screen.getByRole('form', { name: 'New rep' })).toBeVisible()
+		expect(screen.getByRole('region', { name: 'New rep' })).toBeVisible()
 	})
 
 	it('selects a card from the review sidebar without changing routes', async () => {

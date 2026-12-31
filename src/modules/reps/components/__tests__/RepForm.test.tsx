@@ -31,16 +31,8 @@ vi.mock('@convex-dev/react-query', () => ({
 	useConvexMutation: () => createRep,
 }))
 
-vi.mock('../RatingButtons', () => ({
-	RatingButtons: ({ onSetRating }: { onSetRating: (r: 'good') => void }) => (
-		<button onClick={() => onSetRating('good')} type='button'>
-			Rate Good
-		</button>
-	),
-}))
-
 const rateGood = () =>
-	fireEvent.click(screen.getByRole('button', { name: 'Rate Good' }))
+	fireEvent.click(screen.getByRole('button', { name: 'Good' }))
 
 const cardId = 'card-1' as Id<'cards'>
 
@@ -60,63 +52,71 @@ describe('RepForm', () => {
 		createRep.mockResolvedValue(created)
 	})
 
-	it('submits with Mod+Enter from the guess', async () => {
+	it('creates a rep with the guess when a rating is picked', async () => {
 		renderForm()
 
-		const guess = screen.getByRole('textbox', { name: 'Guess' })
-		rateGood()
-		fireEvent.change(guess, { target: { value: 'A rep' } })
-		fireEvent.keyDown(guess, { key: 'Enter', ctrlKey: true })
-
-		await waitFor(() =>
-			expect(createRep.mock.calls[0]?.[0]).toEqual({
-				cardId,
-				guess: 'A rep',
-				rating: 'good',
-				date: todayIso(),
-			}),
-		)
-	})
-
-	it('does not submit an unrated draft', () => {
-		renderForm()
-
-		const guess = screen.getByRole('textbox', {
-			name: 'Guess',
+		fireEvent.change(screen.getByRole('textbox', { name: 'Guess' }), {
+			target: { value: 'A rep' },
 		})
-		fireEvent.change(guess, { target: { value: 'A rep' } })
-		fireEvent.keyDown(guess, { key: 'Enter', ctrlKey: true })
-
 		expect(createRep).not.toHaveBeenCalled()
-		expect(
-			screen.getByRole('button', { name: 'Create rep' }),
-		).toBeDisabled()
+		rateGood()
+
+		await waitFor(() => expect(createRep).toHaveBeenCalledOnce())
+		expect(createRep.mock.calls[0]?.[0]).toEqual({
+			cardId,
+			guess: 'A rep',
+			rating: 'good',
+			date: todayIso(),
+		})
 	})
 
-	it('shows its shortcut inside the Create button', () => {
-		renderForm()
-
-		const create = screen.getByRole('button', { name: 'Create rep' })
-		expect(create.querySelector('kbd')).toHaveTextContent('↵')
-		expect(create).toHaveAttribute('aria-keyshortcuts')
-	})
-
-	it('clears the draft after a successful create', async () => {
+	it('does not create a rep while moving between the ratings', async () => {
 		const user = userEvent.setup()
 		renderForm()
 
+		screen.getByRole('button', { name: 'Miss' }).focus()
+		await user.keyboard('{ArrowRight}{ArrowDown}')
+		await user.tab()
+
+		expect(screen.getByRole('button', { name: 'Hard' })).toHaveFocus()
+		expect(createRep).not.toHaveBeenCalled()
+	})
+
+	it('creates one rep however long a rating key is held', async () => {
+		renderForm()
+
+		fireEvent.keyDown(document.body, { key: '3', repeat: true })
+		expect(createRep).not.toHaveBeenCalled()
+		fireEvent.keyDown(document.body, { key: '3' })
+
+		await waitFor(() => expect(createRep).toHaveBeenCalledOnce())
+	})
+
+	it('creates one rep from a key pressed in the narrow menu', async () => {
+		const user = userEvent.setup()
+		renderForm()
+
+		await user.click(screen.getByRole('button', { name: 'Rate' }))
+		await screen.findByRole('menu')
+		await user.keyboard('2')
+
+		await waitFor(() => expect(createRep).toHaveBeenCalled())
+		expect(createRep).toHaveBeenCalledOnce()
+	})
+
+	it('clears the draft after a successful create', async () => {
+		renderForm()
+
 		const guess = screen.getByRole('textbox', {
 			name: 'Guess',
 		})
 		fireEvent.change(guess, { target: { value: 'A rep' } })
 		rateGood()
-		await user.click(screen.getByRole('button', { name: 'Create rep' }))
 
 		await waitFor(() => expect(guess).toHaveValue(''))
 	})
 
 	it('names the rating and card in the toast', async () => {
-		const user = userEvent.setup()
 		const addToast = vi.spyOn(toast, 'add')
 		renderForm()
 
@@ -124,7 +124,6 @@ describe('RepForm', () => {
 			target: { value: 'A rep' },
 		})
 		rateGood()
-		await user.click(screen.getByRole('button', { name: 'Create rep' }))
 
 		await waitFor(() => expect(addToast).toHaveBeenCalled())
 		const [{ title }] = addToast.mock.lastCall!
@@ -132,7 +131,6 @@ describe('RepForm', () => {
 	})
 
 	it('preserves the draft when creation fails', async () => {
-		const user = userEvent.setup()
 		const addToast = vi.spyOn(toast, 'add')
 		createRep.mockRejectedValue(new ConvexError('Card not found'))
 		renderForm()
@@ -142,7 +140,6 @@ describe('RepForm', () => {
 		})
 		fireEvent.change(guess, { target: { value: 'Keep this draft' } })
 		rateGood()
-		await user.click(screen.getByRole('button', { name: 'Create rep' }))
 
 		await waitFor(() =>
 			expect(addToast).toHaveBeenCalledWith({
@@ -155,7 +152,6 @@ describe('RepForm', () => {
 	})
 
 	it('brings the draft back when the rep is undone', async () => {
-		const user = userEvent.setup()
 		const addToast = vi.spyOn(toast, 'add')
 		renderForm()
 
@@ -164,7 +160,6 @@ describe('RepForm', () => {
 		})
 		fireEvent.change(guess, { target: { value: 'Undo me' } })
 		rateGood()
-		await user.click(screen.getByRole('button', { name: 'Create rep' }))
 		await waitFor(() => expect(guess).toHaveValue(''))
 		await undoLastToast(addToast)
 

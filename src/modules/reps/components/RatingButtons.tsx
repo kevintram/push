@@ -112,6 +112,11 @@ const styles = stylex.create({
 })
 
 type RatingButtonsProps = {
+	/**
+	 * Whether a pick takes effect at once, like a button, rather than setting a
+	 * value. As radios, the arrow keys would pick just by moving focus.
+	 */
+	actsOnPick?: boolean
 	disabled?: boolean
 	/**
 	 * Where the rating keys listen, such as the whole modal around the tray.
@@ -130,6 +135,7 @@ type RatingButtonsProps = {
  * menu. While focus is in `hotkeyTarget`, each choice's key picks it.
  */
 export function RatingButtons({
+	actsOnPick = false,
 	disabled = false,
 	hotkeyTarget,
 	onSetRating,
@@ -143,44 +149,64 @@ export function RatingButtons({
 	useHotkeys(
 		ratingChoices.map(choice => ({
 			hotkey: choice.hotkey,
-			callback: () => pick(choice.value),
+			// Held down, it would rate card after card in the queue.
+			callback: (event: KeyboardEvent) => {
+				if (!event.repeat) pick(choice.value)
+			},
 		})),
 		{ enabled: !disabled, target: hotkeyTarget },
 	)
+
+	const segments = ratingChoices.map(({ value }, index) => {
+		const checked = value === rating
+		const previousChecked =
+			index > 0 && ratingChoices[index - 1]?.value === rating
+		return (
+			<Fragment key={value}>
+				{index > 0 ? (
+					<span
+						aria-hidden='true'
+						{...stylex.props(
+							styles.separator,
+							(checked || previousChecked) &&
+								styles.separatorHidden,
+						)}
+					/>
+				) : null}
+				<RatingSegment
+					checked={checked}
+					disabled={disabled}
+					onPick={actsOnPick ? () => pick(value) : undefined}
+					rating={value}
+				/>
+			</Fragment>
+		)
+	})
 
 	return (
 		<div
 			{...stylex.props(styles.root, disabled && styles.disabled, xstyle)}
 		>
-			<RadioGroup
-				aria-label='Rating'
-				disabled={disabled}
-				onValueChange={next => pick(next as Rating)}
-				// An unrated rep matches no choice, so none is checked.
-				value={rating ?? ''}
-				{...stylex.props(styles.tray)}
-			>
-				{ratingChoices.map(({ value }, index) => {
-					const checked = value === rating
-					const previousChecked =
-						index > 0 && ratingChoices[index - 1]?.value === rating
-					return (
-						<Fragment key={value}>
-							{index > 0 ? (
-								<span
-									aria-hidden='true'
-									{...stylex.props(
-										styles.separator,
-										(checked || previousChecked) &&
-											styles.separatorHidden,
-									)}
-								/>
-							) : null}
-							<RatingSegment checked={checked} rating={value} />
-						</Fragment>
-					)
-				})}
-			</RadioGroup>
+			{actsOnPick ? (
+				<div
+					aria-label='Rating'
+					role='group'
+					{...stylex.props(styles.tray)}
+				>
+					{segments}
+				</div>
+			) : (
+				<RadioGroup
+					aria-label='Rating'
+					disabled={disabled}
+					onValueChange={next => pick(next as Rating)}
+					// An unrated rep matches no choice, so none is checked.
+					value={rating ?? ''}
+					{...stylex.props(styles.tray)}
+				>
+					{segments}
+				</RadioGroup>
+			)}
 			<RatingMenu
 				disabled={disabled}
 				onSetRating={onSetRating}

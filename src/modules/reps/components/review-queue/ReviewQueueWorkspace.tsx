@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from 'react'
 import { ResizeHandle } from '~/components/ResizeHandle'
 import { useResizableWidth } from '~/hooks/useResizableWidth'
 import { CardNavigationHotkeys } from '~/modules/reps/components/CardNavigationHotkeys'
-import type { RepFormDraft } from '~/modules/reps/components/RepForm'
 import type { Card } from '~/modules/reps/types/rep.types'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { baseColors } from '~/styles/colors/colorsPrimitive.stylex'
@@ -190,11 +189,11 @@ export function ReviewQueueWorkspace({
 	const isEmpty = cards.length === 0
 	const queueSidebarOpen = queueSidebarPreferred && !isEmpty
 
-	// The draft of a review undone after the queue moved on from its card,
+	// The guess of a rep undone after the queue moved on from its card,
 	// held until the card is back and left again.
 	const [restored, setRestored] = useState<{
 		cardId: Card['_id']
-		draft: RepFormDraft
+		guess: string
 	} | null>(null)
 	const showingRestored =
 		restored !== null && restored.cardId === currentCard?._id
@@ -291,22 +290,22 @@ export function ReviewQueueWorkspace({
 							<ReviewQueueEmpty />
 						) : (
 							<CardReviewView
-								// Starts over once a draft is restored, even if
+								// Starts over once a guess is restored, even if
 								// the user is already back on its card.
 								key={`${currentCard._id}:${showingRestored}`}
 								card={currentCard}
 								// Most queues drop a card once it has a new
 								// rep. This moves on in those that keep it.
 								onCreated={goNext}
-								onUndone={draft => {
+								onUndone={guess => {
 									setRestored({
 										cardId: currentCard._id,
-										draft,
+										guess,
 									})
 									returnTo(currentCard._id)
 								}}
-								restoredDraft={
-									showingRestored ? restored.draft : undefined
+								restoredGuess={
+									showingRestored ? restored.guess : undefined
 								}
 								today={today}
 							/>

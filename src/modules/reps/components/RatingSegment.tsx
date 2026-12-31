@@ -29,6 +29,7 @@ const tight = '@container (width < 360px)'
 const styles = stylex.create({
 	segment: {
 		borderRadius: radii.full,
+		borderStyle: 'none',
 		paddingBlock: 0,
 		paddingInline: {
 			default: spacing.s12,
@@ -56,7 +57,7 @@ const styles = stylex.create({
 		},
 		cursor: {
 			default: 'pointer',
-			':is([data-disabled])': 'not-allowed',
+			':is([data-disabled], :disabled)': 'not-allowed',
 		},
 		fontSize: fontSizes.sm,
 		fontWeight: fontWeights.regular,
@@ -102,6 +103,9 @@ const styles = stylex.create({
 
 type RatingSegmentProps = {
 	checked: boolean
+	disabled: boolean
+	/** Makes the choice a button that calls this, instead of a radio. */
+	onPick?: () => void
 	rating: Rating
 }
 
@@ -109,10 +113,23 @@ type RatingSegmentProps = {
  * One choice in the rating tray. While the tray is too narrow to show the
  * choice's key, a tooltip shows it instead.
  */
-export function RatingSegment({ checked, rating }: RatingSegmentProps) {
+export function RatingSegment({
+	checked,
+	disabled,
+	onPick,
+	rating,
+}: RatingSegmentProps) {
 	const { hotkey, label } = ratings[rating]
 	const keyRef = useRef<HTMLSpanElement>(null)
 	const [isTooltipOpen, setIsTooltipOpen] = useState(false)
+	const segmentProps = {
+		'aria-keyshortcuts': ariaKeyShortcuts(hotkey),
+		...stylex.props(
+			styles.segment,
+			focusRing.inside,
+			checked && styles.checked,
+		),
+	}
 
 	return (
 		<Tooltip
@@ -127,15 +144,16 @@ export function RatingSegment({ checked, rating }: RatingSegmentProps) {
 		>
 			<TooltipTrigger
 				render={
-					<Radio.Root
-						aria-keyshortcuts={ariaKeyShortcuts(hotkey)}
-						value={rating}
-						{...stylex.props(
-							styles.segment,
-							focusRing.inside,
-							checked && styles.checked,
-						)}
-					/>
+					onPick ? (
+						<button
+							disabled={disabled}
+							onClick={onPick}
+							type='button'
+							{...segmentProps}
+						/>
+					) : (
+						<Radio.Root value={rating} {...segmentProps} />
+					)
 				}
 			>
 				<span {...stylex.props(styles.label)}>

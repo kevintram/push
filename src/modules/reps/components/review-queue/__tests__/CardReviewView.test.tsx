@@ -1,6 +1,6 @@
 import type { Id } from '@convex/_generated/dataModel'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -72,13 +72,7 @@ function renderQueue({ keepsCards = false } = {}) {
 
 async function reviewFirstCard(user: ReturnType<typeof userEvent.setup>) {
 	await user.type(guess(), 'My guess')
-	await user.click(
-		within(screen.getByRole('form', { name: 'New rep' })).getByRole(
-			'radio',
-			{ name: 'Good' },
-		),
-	)
-	await user.click(screen.getByRole('button', { name: 'Create rep' }))
+	await user.click(screen.getByRole('button', { name: 'Good' }))
 }
 
 describe('CardReviewView', () => {
@@ -123,7 +117,6 @@ describe('CardReviewView', () => {
 
 		await waitFor(() => expect(prompt()).toHaveValue('First'))
 		expect(guess()).toHaveValue('My guess')
-		expect(screen.getByRole('radio', { name: 'Good' })).toBeChecked()
 	})
 
 	it('brings back what was typed when undone after going back to the card', async () => {
@@ -140,30 +133,29 @@ describe('CardReviewView', () => {
 		await act(async () => actionProps?.onClick?.({} as never))
 
 		await waitFor(() => expect(guess()).toHaveValue('My guess'))
-		expect(screen.getByRole('radio', { name: 'Good' })).toBeChecked()
 	})
 
-	it('rates with a key after Escape, then writes in the guess again', async () => {
+	it('rates with a key after Escape from the guess', async () => {
 		const user = userEvent.setup()
 		renderQueue()
 
 		await user.type(guess(), 'one{Escape}')
 		await user.keyboard('2')
-		await user.type(guess(), ' two')
 
-		expect(guess()).toHaveValue('one two')
-		expect(screen.getByRole('radio', { name: 'Hard' })).toBeChecked()
+		await waitFor(() => expect(prompt()).toHaveValue('Second'))
+		expect(mutate.mock.calls[0]?.[0]).toMatchObject({
+			guess: 'one',
+			rating: 'hard',
+		})
 	})
 
-	it('rates with a key without focusing the form, but not while writing a guess', async () => {
+	it('types a number in the guess instead of rating with it', async () => {
 		const user = userEvent.setup()
 		renderQueue()
 
-		await user.keyboard('2')
-		expect(screen.getByRole('radio', { name: 'Hard' })).toBeChecked()
-
 		await user.type(guess(), '3')
+
 		expect(guess()).toHaveValue('3')
-		expect(screen.getByRole('radio', { name: 'Hard' })).toBeChecked()
+		expect(mutate).not.toHaveBeenCalled()
 	})
 })
