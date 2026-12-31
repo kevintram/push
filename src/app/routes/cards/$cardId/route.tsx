@@ -1,7 +1,6 @@
 import type { Id } from '@convex/_generated/dataModel'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { LoadingIndicator } from '~/components/LoadingIndicator'
 import { cardQueries } from '~/modules/reps/api/cardQueries'
 
 // Cards had pages here, at this address and the ones under it. Links to them
@@ -17,9 +16,7 @@ export const Route = createFileRoute('/cards/$cardId')({
 			cardId: params.cardId,
 		}),
 	},
-	loader: async ({ context: { auth, queryClient }, params: { cardId } }) => {
-		if (!auth.isAuthenticated) return
-
+	loader: async ({ context: { queryClient }, params: { cardId } }) => {
 		const { collectionId } = await queryClient.ensureQueryData(
 			cardQueries.detail(cardId),
 		)
@@ -31,6 +28,4 @@ export const Route = createFileRoute('/cards/$cardId')({
 			replace: true,
 		})
 	},
-	// Shows while the card loads, once signing in has reloaded the route.
-	component: LoadingIndicator,
 })

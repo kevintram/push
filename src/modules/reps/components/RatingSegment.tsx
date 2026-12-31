@@ -22,7 +22,7 @@ import { ratings } from './repRatings'
 // Measured on the whole tray; see `RatingButtons`. Local strings, not shared
 // constants: StyleX can leave an imported at-rule key unresolved in dev,
 // emitting invalid CSS.
-const noKeys = '@container (width < 520px)'
+const noKeys = '@container (width < 480px)'
 // Close to the tray's minimum, the segments tighten so every label still fits.
 const tight = '@container (width < 360px)'
 

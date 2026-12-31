@@ -5,55 +5,29 @@ import { cardQueries } from '~/modules/reps/api/cardQueries'
 import { dueQueries } from '~/modules/reps/api/dueQueries'
 import { todayIso } from '~/utils/date'
 
-type LoaderContext = {
-	auth: {
-		isAuthenticated: boolean
-		isLoading: boolean
-	}
-	queryClient: {
-		ensureQueryData: ReturnType<typeof vi.fn>
-	}
-}
-
-type Loader = (args: { context: LoaderContext }) => Promise<unknown> | unknown
-
-function context(isAuthenticated: boolean): LoaderContext {
-	return {
-		auth: { isAuthenticated, isLoading: false },
-		queryClient: { ensureQueryData: vi.fn().mockResolvedValue([]) },
-	}
-}
-
-const reviewLoader = ReviewRoute.options.loader as unknown as Loader
-
-describe('review queue loaders', () => {
-	it('does not preload review queues before Convex authenticates', async () => {
-		const loaderContext = context(false)
-
-		await reviewLoader({ context: loaderContext })
-
-		expect(loaderContext.queryClient.ensureQueryData).not.toHaveBeenCalled()
-	})
-
+describe('review queue loader', () => {
 	it('preloads all review queues for the current day', async () => {
-		const loaderContext = context(true)
+		const context = {
+			queryClient: { ensureQueryData: vi.fn().mockResolvedValue([]) },
+		}
+		const loader = ReviewRoute.options.loader as unknown as (args: {
+			context: typeof context
+		}) => Promise<unknown>
 		const today = todayIso()
 
-		await reviewLoader({ context: loaderContext })
+		await loader({ context })
 
-		expect(loaderContext.queryClient.ensureQueryData).toHaveBeenCalledTimes(
-			4,
-		)
-		expect(loaderContext.queryClient.ensureQueryData).toHaveBeenCalledWith(
+		expect(context.queryClient.ensureQueryData).toHaveBeenCalledTimes(4)
+		expect(context.queryClient.ensureQueryData).toHaveBeenCalledWith(
 			dueQueries.listDue(today),
 		)
-		expect(loaderContext.queryClient.ensureQueryData).toHaveBeenCalledWith(
+		expect(context.queryClient.ensureQueryData).toHaveBeenCalledWith(
 			dueQueries.listNew(),
 		)
-		expect(loaderContext.queryClient.ensureQueryData).toHaveBeenCalledWith(
+		expect(context.queryClient.ensureQueryData).toHaveBeenCalledWith(
 			dueQueries.listLate(today),
 		)
-		expect(loaderContext.queryClient.ensureQueryData).toHaveBeenCalledWith(
+		expect(context.queryClient.ensureQueryData).toHaveBeenCalledWith(
 			cardQueries.listFlagged(),
 		)
 	})

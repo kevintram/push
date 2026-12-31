@@ -3,7 +3,6 @@ import type { Card } from '@convex/validators/cards'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ConvexReactClient } from 'convex/react'
-import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { collectionQueries } from '~/modules/collections/api/collectionQueries'
@@ -21,7 +20,6 @@ import {
 } from './renderRoute'
 
 vi.mock('@clerk/react', () => ({
-	SignInButton: ({ children }: { children: ReactNode }) => children,
 	useClerk: () => ({ signOut: vi.fn() }),
 	useUser: () => ({
 		isLoaded: true,
@@ -30,19 +28,6 @@ vi.mock('@clerk/react', () => ({
 			fullName: 'Test User',
 			primaryEmailAddress: { emailAddress: 'test@example.com' },
 		},
-	}),
-}))
-
-// Keep Convex's data provider real while rendering the auth gate as signed in.
-vi.mock('convex/react', async importOriginal => ({
-	...(await importOriginal<typeof import('convex/react')>()),
-	Authenticated: ({ children }: { children: ReactNode }) => children,
-	AuthLoading: () => null,
-	Unauthenticated: () => null,
-	useConvexAuth: () => ({
-		isAuthenticated: true,
-		isLoading: false,
-		isRefreshing: false,
 	}),
 }))
 
@@ -1232,25 +1217,14 @@ describe('v2 app setup', () => {
 		},
 	)
 
-	it('leaves an old card address out of the history when sign-in finishes after it opens', async () => {
+	it('leaves an old card address out of the history', async () => {
 		const { router } = renderRoute('/review/due', {
 			collectionCards: [card],
-			isAuthenticated: false,
 		})
 		await screen.findByRole('heading', { level: 1, name: 'Due' })
 		await act(() =>
 			router.navigate({ to: '/cards/$cardId', params: { cardId } }),
 		)
-		expect(router.state.location.pathname).toBe(`/cards/${cardId}`)
-		expect(screen.getByLabelText('Loading')).toBeInTheDocument()
-
-		router.update({
-			context: {
-				...router.options.context,
-				auth: { isAuthenticated: true, isLoading: false },
-			},
-		})
-		await act(() => router.invalidate())
 		expect(
 			await screen.findByRole('button', { name: card.prompt }),
 		).toHaveFocus()

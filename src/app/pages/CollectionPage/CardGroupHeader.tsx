@@ -30,7 +30,7 @@ const styles = stylex.create({
 
 		color: colorsSemantic.textPrimary,
 		fontSize: fontSizes.xl,
-		fontWeight: fontWeights.semibold,
+		fontWeight: fontWeights.medium,
 		letterSpacing: '-0.01em',
 	},
 	// Above a title stretched over the header, so they stay clickable.

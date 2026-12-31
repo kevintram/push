@@ -2,46 +2,66 @@ import type { Id } from '@convex/_generated/dataModel'
 import type { RepCreate } from '@convex/validators/reps'
 import * as stylex from '@stylexjs/stylex'
 import { useHotkey } from '@tanstack/react-hotkeys'
+import { ArrowUp } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 
-import { Button, Textarea } from '~/components/ui'
+import {
+	Button,
+	Textarea,
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from '~/components/ui'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
 import { ariaKeyShortcuts } from '~/modules/shortcuts/ariaKeyShortcuts'
 import { ShortcutKeys } from '~/modules/shortcuts/components/ShortcutKeys'
 import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
-import { focusRing } from '~/styles/focusRing'
-import { fontSizes, lineHeights, radii, spacing } from '~/styles/tokens.stylex'
+import {
+	buttonSizes,
+	iconSizes,
+	lineHeights,
+	radii,
+	spacing,
+} from '~/styles/tokens.stylex'
 import { todayIso } from '~/utils/date'
 
 import { useCreateRep } from '../api/repQueries'
 import type { Rating } from '../types/rep.types'
 import { RatingButtons } from './RatingButtons'
 
-// A local string, not a shared constant: StyleX can leave an imported
-// at-rule key unresolved in dev, emitting invalid CSS. Narrower than this, the
-// tray is a menu, which fits beside the button again.
-const stacked = '@container (352px <= width < 480px)'
-
 const styles = stylex.create({
+	// One box around the guess and the row under it. It takes the guess's focus
+	// ring, as the field has no edge of its own.
 	form: {
+		paddingBlock: spacing.s8,
+		paddingInline: spacing.s8,
+
 		display: 'flex',
 		flexDirection: 'column',
 		rowGap: spacing.s8,
+
+		// Follows the round ends of the tray and button inside the padding.
+		borderRadius: `calc(${buttonSizes.medium} / 2 + ${spacing.s8})`,
+		backgroundColor: colorsSemantic.surfacePrimary,
+		// The border is a shadow so it takes no room from the padding.
+		boxShadow: `inset 0 0 0 1px ${colorsSemantic.borderPrimary}, 0 1px 3px ${colorsSemantic.shadowSubtle}`,
+		outlineColor: {
+			default: colorsSemantic.surfaceTransparent,
+			':has(textarea:focus-visible)': colorsSemantic.borderFocus,
+		},
+		outlineOffset: '-2px',
+		outlineStyle: 'solid',
+		outlineWidth: '2px',
 	},
 	guess: {
 		marginBlock: 0,
 		marginInline: 0,
 		paddingBlock: spacing.s6,
-		paddingInline: spacing.s16,
+		paddingInline: spacing.s8,
 
-		borderColor: colorsSemantic.borderSubtle,
 		borderRadius: radii.s12,
-		borderStyle: 'solid',
-		borderWidth: '1px',
-		backgroundColor: {
-			default: colorsSemantic.surfaceSecondary,
-			':focus': colorsSemantic.surfaceInteractiveRaised,
-		},
+		borderStyle: 'none',
+		outlineStyle: 'none',
 
 		boxSizing: 'border-box',
 		inlineSize: '100%',
@@ -51,23 +71,16 @@ const styles = stylex.create({
 		lineHeight: lineHeights.body,
 		overflowWrap: 'anywhere',
 		overflowY: 'auto',
+		'::placeholder': { color: colorsSemantic.textTertiary },
 	},
-	// The tray and button share a line while they fit.
 	row: {
+		alignItems: 'center',
 		columnGap: spacing.s8,
 		display: 'flex',
-		flexDirection: {
-			default: 'row',
-			[stacked]: 'column',
-		},
-		rowGap: spacing.s8,
 	},
 	tray: { flexGrow: 1 },
-	// Small enough beside the tray to leave it room for its keys.
 	submit: {
-		alignSelf: 'flex-end',
 		flexShrink: 0,
-		fontSize: fontSizes.sm,
 	},
 })
 
@@ -143,10 +156,10 @@ export function RepForm({
 				aria-label='Guess'
 				disabled={isPending}
 				onChange={event => setGuess(event.target.value)}
-				placeholder='Guess…'
+				placeholder='Add guess…'
 				rows={1}
 				value={guess}
-				xstyle={[styles.guess, focusRing.inside]}
+				xstyle={styles.guess}
 			/>
 			<div {...stylex.props(styles.row)}>
 				<RatingButtons
@@ -155,16 +168,33 @@ export function RepForm({
 					rating={rating}
 					xstyle={styles.tray}
 				/>
-				<Button
-					aria-keyshortcuts={ariaKeyShortcuts(appHotkeys.createRep)}
-					disabled={!canSubmit}
-					shape='round'
-					type='submit'
-					xstyle={styles.submit}
-				>
-					Create rep
-					<ShortcutKeys aria-hidden hotkey={appHotkeys.createRep} />
-				</Button>
+				<Tooltip>
+					<TooltipTrigger
+						render={
+							<Button
+								aria-keyshortcuts={ariaKeyShortcuts(
+									appHotkeys.createRep,
+								)}
+								aria-label='Create rep'
+								disabled={!canSubmit}
+								iconOnly
+								shape='round'
+								size='medium'
+								type='submit'
+								xstyle={styles.submit}
+							>
+								<ArrowUp
+									aria-hidden='true'
+									size={iconSizes.md}
+								/>
+							</Button>
+						}
+					/>
+					<TooltipContent>
+						Create rep
+						<ShortcutKeys hotkey={appHotkeys.createRep} />
+					</TooltipContent>
+				</Tooltip>
 			</div>
 		</form>
 	)

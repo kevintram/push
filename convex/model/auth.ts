@@ -6,7 +6,10 @@ export async function requireIdentity(ctx: QueryCtx | MutationCtx | ActionCtx) {
 	const identity = await ctx.auth.getUserIdentity()
 
 	if (!identity) {
-		throw new ConvexError("You've been signed out")
+		throw new ConvexError({
+			code: 'signed_out',
+			message: "You've been signed out",
+		})
 	}
 
 	return identity

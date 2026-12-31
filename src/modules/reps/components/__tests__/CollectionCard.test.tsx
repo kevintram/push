@@ -90,16 +90,14 @@ describe('CollectionCard', () => {
 		expectMetadata(row)
 	})
 
-	it('calls a card without reps new', () => {
+	it('calls a card without reps new, with no rep count', () => {
 		const { row } = renderCard({
 			card: { ...card, repCount: 0 },
 			srs: unreviewed,
 		})
 
 		expect(within(row).getByText('New')).toBeVisible()
-		expect(within(row).getByText('0', { exact: false })).toHaveTextContent(
-			'0 reps',
-		)
+		expect(within(row).queryByText(/reps?$/)).not.toBeInTheDocument()
 	})
 
 	it('says a retired card is retired in place of its due date', () => {

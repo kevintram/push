@@ -281,6 +281,32 @@
 			]
 		},
 		{
+			"files": ["convex/**/*.{ts,tsx,js}"],
+			"rules": {
+				"no-restricted-imports": [
+					"error",
+					{
+						"patterns": [
+							{
+								"group": [
+									"**/_generated/server",
+									"**/_generated/server.js"
+								],
+								"importNames": ["query", "mutation", "action"],
+								"message": "Anyone can call these signed out. Use authedQuery or authedMutation from convex/functions.ts."
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"files": ["convex/functions.ts"],
+			"rules": {
+				"no-restricted-imports": "off"
+			}
+		},
+		{
 			"files": ["src/**/*.test.{ts,tsx}", "src/testing/**/*.{ts,tsx}"],
 			"rules": {
 				"react/no-multi-comp": "off",

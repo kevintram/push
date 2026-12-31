@@ -30,14 +30,17 @@ vi.mock('@clerk/react', () => ({
 		afterSignOutUrl,
 		children,
 		publishableKey,
+		signInUrl,
 	}: {
 		afterSignOutUrl: string
 		children: ReactNode
 		publishableKey: string
+		signInUrl: string
 	}) => (
 		<div
 			data-after-sign-out-url={afterSignOutUrl}
 			data-publishable-key={publishableKey}
+			data-sign-in-url={signInUrl}
 			data-testid='clerk-provider'
 		>
 			{children}
@@ -80,6 +83,7 @@ describe('AuthProvider', () => {
 			testConfig.clerk.publishableKey,
 		)
 		expect(clerkProvider).toHaveAttribute('data-after-sign-out-url', '/')
+		expect(clerkProvider).toHaveAttribute('data-sign-in-url', '/')
 		expect(providerState.convexUseAuth).toBe(providerState.clerkUseAuth)
 	})
 })
