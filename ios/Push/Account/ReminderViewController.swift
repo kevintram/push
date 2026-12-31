@@ -7,6 +7,9 @@ final class ReminderViewController: UIViewController {
 	private let picker = UIDatePicker()
 	private let note = UILabel(font: .text(.subheadline), color: .textSecondary)
 	private let settings = UIButton(configuration: .plain())
+	private lazy var pickerFold = FoldingView(picker)
+	private lazy var noteFold = FoldingView(note)
+	private lazy var settingsFold = FoldingView(settings)
 	private let content = UIStackView(.vertical, spacing: 12)
 
 	static func present(from screen: UIViewController) {
@@ -33,13 +36,12 @@ final class ReminderViewController: UIViewController {
 			.horizontal, spacing: 8, alignment: .center,
 			[UILabel("Remind me to review", font: .text(.body)), toggle])
 		row.heightAnchor.constraint(greaterThanOrEqualToConstant: 56).isActive = true
-		let group = UIStackView(.vertical, [row, picker])
+		let group = UIStackView(.vertical, [row, pickerFold])
 		group.isLayoutMarginsRelativeArrangement = true
 		group.directionalLayoutMargins = .init(top: 0, leading: 20, bottom: 0, trailing: 20)
 		group.backgroundColor = .group
 		group.layer.cornerRadius = 26
 		group.layer.cornerCurve = .continuous
-		group.clipsToBounds = true
 
 		settings.configuration?.attributedTitle = AttributedString(
 			"Open Settings", attributes: AttributeContainer([.font: UIFont.text(.body)]))
@@ -50,7 +52,7 @@ final class ReminderViewController: UIViewController {
 				UIApplication.shared.open(
 					URL(string: UIApplication.openNotificationSettingsURLString)!)
 			}, for: .primaryActionTriggered)
-		let notes = UIStackView(.vertical, alignment: .leading, [note, settings])
+		let notes = UIStackView(.vertical, alignment: .leading, [noteFold, settingsFold])
 		notes.isLayoutMarginsRelativeArrangement = true
 		notes.directionalLayoutMargins = .init(top: 0, leading: 20, bottom: 0, trailing: 20)
 
@@ -94,9 +96,9 @@ final class ReminderViewController: UIViewController {
 			? "Notifications are turned off for Push. To get reminders, turn them on in Settings."
 			: "You’ll get one notification a day at this time."
 		let show = { [self] in
-			set(picker, isShown: isOn)
-			set(note, isShown: isOn || reminder.isBlocked)
-			set(settings, isShown: reminder.isBlocked)
+			pickerFold.isOpen = isOn
+			noteFold.isOpen = isOn || reminder.isBlocked
+			settingsFold.isOpen = reminder.isBlocked
 			view.layoutIfNeeded()
 		}
 		guard view.window != nil, let sheet = navigationController?.sheetPresentationController
@@ -105,11 +107,6 @@ final class ReminderViewController: UIViewController {
 			show()
 			sheet.invalidateDetents()
 		}
-	}
-
-	private func set(_ view: UIView, isShown: Bool) {
-		view.alpha = isShown ? 1 : 0
-		if view.isHidden == isShown { view.isHidden = !isShown }
 	}
 
 	@objc private func checkPermission() {
@@ -127,4 +124,36 @@ final class ReminderViewController: UIViewController {
 		let parts = Calendar.current.dateComponents([.hour, .minute], from: picker.date)
 		Task { await reminder.setTime((parts.hour ?? 0) * 60 + (parts.minute ?? 0)) }
 	}
+}
+
+/// Fades its content out as it closes over it. Hiding a view in a stack moves
+/// it first, which shows while the sheet is still changing its height.
+private final class FoldingView: UIView {
+	private lazy var closed = heightAnchor.constraint(equalToConstant: 0)
+
+	var isOpen = true {
+		didSet {
+			closed.isActive = !isOpen
+			alpha = isOpen ? 1 : 0
+		}
+	}
+
+	init(_ content: UIView) {
+		super.init(frame: .zero)
+		clipsToBounds = true
+		addSubview(content)
+		content.translatesAutoresizingMaskIntoConstraints = false
+		// Gives way when closed, so the content keeps its size.
+		let bottom = content.bottomAnchor.constraint(equalTo: bottomAnchor)
+		bottom.priority = .init(500)
+		NSLayoutConstraint.activate([
+			content.topAnchor.constraint(equalTo: topAnchor),
+			content.leadingAnchor.constraint(equalTo: leadingAnchor),
+			content.trailingAnchor.constraint(equalTo: trailingAnchor),
+			bottom,
+		])
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError() }
 }
