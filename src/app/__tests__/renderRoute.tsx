@@ -22,8 +22,8 @@ import { createTestQueryClient } from '~/testing/createTestQueryClient'
 import { todayIso } from '~/utils/date'
 
 /*
- * Renders the app at a route over seeded query caches. Test files that use it
- * mock `@clerk/react` and `convex/react` so the auth gate renders signed in.
+ * Renders a route over seeded query caches, without the sign-in gate above it.
+ * Test files that use it mock `@clerk/react` for the profile menu.
  */
 
 export const collectionId = 'collection-1' as Id<'collections'>
@@ -67,7 +67,6 @@ export function renderRoute(
 	path: string,
 	{
 		ancestors = [],
-		isAuthenticated = true,
 		dueCards = [],
 		lateCards = [],
 		flaggedCards = [],
@@ -79,7 +78,6 @@ export function renderRoute(
 		sections = [],
 	}: {
 		ancestors?: Array<Doc<'collections'>>
-		isAuthenticated?: boolean
 		dueCards?: Array<Card>
 		lateCards?: Array<Card>
 		flaggedCards?: Array<Card>
@@ -177,10 +175,6 @@ export function renderRoute(
 		scrollRestoration: ({ location }) => !isCardLink(location),
 		routeTree,
 		context: {
-			auth: {
-				isAuthenticated,
-				isLoading: false,
-			},
 			queryClient,
 		},
 		history: createMemoryHistory({

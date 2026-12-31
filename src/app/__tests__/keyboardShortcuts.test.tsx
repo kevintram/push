@@ -8,8 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { card, cardId, collectionId, renderRoute } from './renderRoute'
 
 vi.mock('@clerk/react', () => ({
-	useAuth: () => ({ isLoaded: true, isSignedIn: true }),
-	useClerk: () => ({ signOut: vi.fn(), status: 'ready' }),
+	useClerk: () => ({ signOut: vi.fn() }),
 	useUser: () => ({
 		isLoaded: true,
 		isSignedIn: true,
@@ -17,16 +16,6 @@ vi.mock('@clerk/react', () => ({
 			fullName: 'Test User',
 			primaryEmailAddress: { emailAddress: 'test@example.com' },
 		},
-	}),
-}))
-
-// Keep Convex's data provider real while rendering the auth gate as signed in.
-vi.mock('convex/react', async importOriginal => ({
-	...(await importOriginal<typeof import('convex/react')>()),
-	useConvexAuth: () => ({
-		isAuthenticated: true,
-		isLoading: false,
-		isRefreshing: false,
 	}),
 }))
 
