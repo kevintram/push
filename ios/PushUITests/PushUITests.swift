@@ -119,6 +119,19 @@ final class PushUITests: XCTestCase {
 		}
 	}
 
+	func testMoveToACollectionFoundBySearching() {
+		app.buttons["Collections"].tap()
+		app.cells.matching(label: "Biology").tap()
+		app.buttons["Collection actions"].tap()
+		app.buttons["Move"].tap()
+		app.searchFields.firstMatch.tap()
+		app.typeText("Music")
+		app.cells.matching(label: "Music theory").tap()
+		let move = app.navigationBars.buttons["Move"]
+		move.tap()
+		XCTAssert(move.waitForNonExistence(timeout: 5))
+	}
+
 	func testSwipeToFlagAndDeleteACard() {
 		app.buttons["Collections"].tap()
 		app.cells.matching(label: "Biology").tap()

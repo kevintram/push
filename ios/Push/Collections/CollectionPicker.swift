@@ -55,7 +55,7 @@ final class CollectionPicker: UICollectionViewController {
 		view.tintColor = .brandText
 		navigationItem.leftBarButtonItem = UIBarButtonItem(
 			systemItem: .close,
-			primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
+			primaryAction: UIAction { [weak self] _ in self?.close() })
 		navigationItem.rightBarButtonItem = .done("Move") { [weak self] in self?.finish() }
 
 		let search = UISearchController()
@@ -85,9 +85,12 @@ final class CollectionPicker: UICollectionViewController {
 		collectionView.scrollToItem(at: position, at: .centeredVertically, animated: false)
 	}
 
+	/// Closes the sheet. While searching, `dismiss` would only end the search.
+	private func close() { presentingViewController?.dismiss(animated: true) }
+
 	private func finish() {
 		let destination = selected
-		dismiss(animated: true)
+		close()
 		if destination != current { onMove(destination) }
 	}
 

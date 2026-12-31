@@ -107,10 +107,9 @@ final class CollectionViewController: UICollectionViewController {
 
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
-		let isClosing = isMovingFromParent
 		whenLeaving { [self] in
 			finishEditing()
-			if isClosing, isChoosing { stopChoosing() }
+			if isChoosing { stopChoosing() }
 		}
 	}
 
