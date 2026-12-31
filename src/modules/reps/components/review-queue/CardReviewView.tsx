@@ -16,6 +16,7 @@ import type { Card } from '~/modules/reps/types/rep.types'
 import { cardLinkOptions } from '~/modules/reps/utils/cardLinkOptions'
 import { deriveCardSrsState } from '~/modules/reps/utils/cardSrs'
 import { appHotkeys } from '~/modules/shortcuts/appHotkeys'
+import { colorsSemantic } from '~/styles/colors/colorsSemantic.stylex'
 import { scrollFade } from '~/styles/scrollFade'
 import {
 	fontSizes,
@@ -56,6 +57,8 @@ const styles = stylex.create({
 		flexShrink: 0,
 		// Keeps its place while the breadcrumbs load.
 		marginInlineStart: 'auto',
+
+		color: colorsSemantic.textPrimary,
 	},
 	scroller: {
 		flexBasis: 0,
@@ -80,7 +83,7 @@ const styles = stylex.create({
 		},
 		paddingBlockEnd: spacing.s24,
 		paddingBlockStart: {
-			default: spacing.s48,
+			default: spacing.s64,
 			[narrow]: spacing.s24,
 		},
 		rowGap: spacing.s16,
@@ -107,7 +110,7 @@ const styles = stylex.create({
 			default: spacing.s24,
 			[narrow]: spacing.s16,
 		},
-		rowGap: spacing.s6,
+		rowGap: spacing.s8,
 	},
 })
 
