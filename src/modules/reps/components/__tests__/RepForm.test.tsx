@@ -93,12 +93,18 @@ describe('RepForm', () => {
 		).toBeDisabled()
 	})
 
-	it('shows its shortcut inside the Create button', () => {
+	it('shows its label and shortcut in a tooltip', async () => {
+		const user = userEvent.setup()
 		renderForm()
 
+		rateGood()
 		const create = screen.getByRole('button', { name: 'Create rep' })
-		expect(create.querySelector('kbd')).toHaveTextContent('↵')
 		expect(create).toHaveAttribute('aria-keyshortcuts')
+
+		await user.hover(create)
+		const tooltip = await screen.findByRole('tooltip')
+		expect(tooltip).toHaveTextContent('Create rep')
+		expect(tooltip.querySelector('kbd')).toHaveTextContent('↵')
 	})
 
 	it('clears the draft after a successful create', async () => {
