@@ -90,8 +90,6 @@ struct Card: Identifiable, Hashable, Sendable, Decodable, Ranked {
 		case sectionID = "sectionId"
 		case rank, prompt, answer, flaggedAt, retiredAt, stability, dueDate, repCount
 	}
-
-	var displayPrompt: String { prompt.nonBlank ?? "Untitled" }
 }
 
 struct Rep: Identifiable, Hashable, Sendable, Decodable {
@@ -153,8 +151,10 @@ struct CardSearchResult: Identifiable, Hashable, Sendable, Decodable {
 	}
 }
 
-/// What a card's details row shows, for a whole card or a search result.
+/// What lists show about a card, for a whole card or a search result.
 protocol CardDetails {
+	var id: Card.ID { get }
+	var prompt: String { get }
 	var dueDate: CalendarDate? { get }
 	var stability: Double? { get }
 	var repCount: Int { get }
@@ -163,6 +163,7 @@ protocol CardDetails {
 }
 
 extension CardDetails {
+	var displayPrompt: String { prompt.nonBlank ?? "Untitled" }
 	var isFlagged: Bool { flaggedAt != nil }
 	var isRetired: Bool { retiredAt != nil }
 	var strength: Strength? { stability.map(Strength.init) }

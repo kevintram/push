@@ -37,6 +37,21 @@ final class CardActions {
 			children: status + [UIMenu(options: .displayInline, children: [deleteAction])])
 	}
 
+	/// What swiping a card left offers.
+	func swipe(for card: any CardDetails) -> UISwipeActionsConfiguration {
+		// The first one is at the edge.
+		.withoutFullSwipe([
+			.delete { [self] in delete([card]) },
+			UIContextualAction(
+				card.isRetired ? "Unretire" : "Retire", card.isRetired ? .unretire : .retire,
+				.retiredFill
+			) { [self] in Task { await toggleRetired([card]) } },
+			UIContextualAction(
+				card.isFlagged ? "Unflag" : "Flag", card.isFlagged ? .unflag : .flag, .flagged
+			) { [self] in Task { await toggleFlagged([card]) } },
+		])
+	}
+
 	static func flagIcon(_ isFlagged: Bool) -> UIImage {
 		isFlagged
 			? Icon.flagged.image.withTintColor(.flagged, renderingMode: .alwaysOriginal)
@@ -52,7 +67,7 @@ final class CardActions {
 	// MARK: Flag and retire
 
 	/// Flags the cards that aren't, or unflags them all if they all are.
-	func toggleFlagged(_ cards: [Card]) async {
+	func toggleFlagged(_ cards: [any CardDetails]) async {
 		let isSetting = !cards.allSatisfy(\.isFlagged)
 		let changed = cards.filter { $0.isFlagged != isSetting }
 		guard await setStatus(.flagged, isSetting, changed) else { return }
@@ -66,7 +81,7 @@ final class CardActions {
 	}
 
 	/// Retires the cards that aren't, or unretires them all if they all are.
-	func toggleRetired(_ cards: [Card]) async {
+	func toggleRetired(_ cards: [any CardDetails]) async {
 		let isSetting = !cards.allSatisfy(\.isRetired)
 		let changed = cards.filter { $0.isRetired != isSetting }
 		guard await setStatus(.retired, isSetting, changed) else { return }
@@ -86,7 +101,9 @@ final class CardActions {
 		}
 	}
 
-	private func setStatus(_ status: CardStatus, _ isSetting: Bool, _ cards: [Card]) async -> Bool {
+	private func setStatus(_ status: CardStatus, _ isSetting: Bool, _ cards: [any CardDetails])
+		async -> Bool
+	{
 		let now = Date().timeIntervalSince1970 * 1000
 		let times = Dictionary(
 			uniqueKeysWithValues: cards.map { ($0.id, isSetting ? now : Double?.none) })
@@ -96,7 +113,7 @@ final class CardActions {
 		return changed != nil
 	}
 
-	private func undoStatus(_ status: CardStatus, of cards: [Card]) -> Message.Button {
+	private func undoStatus(_ status: CardStatus, of cards: [any CardDetails]) -> Message.Button {
 		.init(title: "Undo") { [self] in
 			let times = Dictionary(
 				uniqueKeysWithValues: cards.map {
@@ -134,7 +151,7 @@ final class CardActions {
 		}
 	}
 
-	func delete(_ cards: [Card]) {
+	func delete(_ cards: [any CardDetails]) {
 		guard let first = cards.first else { return }
 		let title =
 			cards.count == 1
@@ -153,7 +170,7 @@ final class CardActions {
 		}
 	}
 
-	private static func name(_ cards: [Card]) -> AttributedString {
+	private static func name(_ cards: [any CardDetails]) -> AttributedString {
 		guard cards.count == 1 else { return AttributedString(pluralize(cards.count, "card")) }
 		return .name(cards[0].prompt.nonBlank ?? "Untitled card")
 	}

@@ -346,6 +346,10 @@ final class CollectionViewController: UICollectionViewController {
 				}
 				return separator
 			}
+			list.trailingSwipeActionsConfigurationProvider = { [weak self] in
+				guard let self, let card = unselectedCard(at: $0) else { return nil }
+				return cardActions.swipe(for: card)
+			}
 			let section = NSCollectionLayoutSection.list(
 				using: list, layoutEnvironment: environment)
 			section.contentInsets.bottom = 8
@@ -513,14 +517,19 @@ final class CollectionViewController: UICollectionViewController {
 		if case .card(let id) = dataSource.itemIdentifier(for: indexPath) { choose(id, false) }
 	}
 
+	/// A card to hold or swipe. The selected one has buttons instead.
+	private func unselectedCard(at path: IndexPath) -> Card? {
+		guard !isChoosing, case .card(let id) = dataSource.itemIdentifier(for: path),
+			id != selectedCard
+		else { return nil }
+		return cardsByID[id]
+	}
+
 	override func collectionView(
 		_ collectionView: UICollectionView,
 		contextMenuConfigurationForItemsAt indexPaths: [IndexPath], point: CGPoint
 	) -> UIContextMenuConfiguration? {
-		guard !isChoosing, let path = indexPaths.first,
-			case .card(let id) = dataSource.itemIdentifier(for: path), id != selectedCard,
-			let card = cardsByID[id]
-		else { return nil }
+		guard let path = indexPaths.first, let card = unselectedCard(at: path) else { return nil }
 		return UIContextMenuConfiguration(identifier: path as NSIndexPath, previewProvider: nil) {
 			[cardActions] _ in
 			cardActions.menu(for: card)

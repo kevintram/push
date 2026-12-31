@@ -36,6 +36,8 @@ extension UIColor {
 		light: UIColor(oklch: 0.527, 0.154, 150.1), dark: UIColor(oklch: 0.871, 0.15, 154.5))
 	static let flagged = UIColor(oklch: 0.705, 0.213, 47.6)
 	static let retired = UIColor(oklch: 0.702, 0.183, 293.5)
+	/// `retired` behind a white icon, which needs it darker.
+	static let retiredFill = UIColor(oklch: 0.606, 0.219, 292.7)
 
 	/// The strength bars that aren't filled.
 	static let emptyBar = UIColor(light: .gray(0.87), dark: .gray(0.371))

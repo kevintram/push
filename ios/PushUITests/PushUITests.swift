@@ -68,6 +68,23 @@ final class PushUITests: XCTestCase {
 		XCTAssert(app.buttons["reps"].exists)
 		XCTAssertFalse(app.keyboards.firstMatch.exists)
 	}
+
+	func testSwipeToFlagAndDeleteACard() {
+		app.buttons["Collections"].tap()
+		app.cells.matching(label: "Biology").tap()
+		let card = app.cells.matching(label: "What happens in G1 phase?")
+		XCTAssert(card.waitForExistence(timeout: 5))
+		card.swipeLeft()
+		app.buttons["Flag"].tap()
+		let flagged = NSPredicate(format: "label CONTAINS 'Flagged'")
+		wait(for: [expectation(for: flagged, evaluatedWith: card)], timeout: 5)
+
+		card.swipeLeft()
+		XCTAssert(app.buttons["Unflag"].waitForExistence(timeout: 5))
+		app.buttons["Delete"].tap()
+		app.alerts.buttons["Delete"].tap()
+		XCTAssert(card.waitForNonExistence(timeout: 5))
+	}
 }
 
 extension XCUIElementQuery {

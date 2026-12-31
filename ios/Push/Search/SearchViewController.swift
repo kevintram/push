@@ -19,11 +19,7 @@ final class SearchViewController: UICollectionViewController {
 	init(session: Session) {
 		self.session = session
 		model = SearchModel(backend: session.backend)
-		super.init(
-			collectionViewLayout: .plainList {
-				$0.headerMode = .supplementary
-				$0.headerTopPadding = 0
-			})
+		super.init(collectionViewLayout: UICollectionViewFlowLayout())
 		title = "Search"
 	}
 
@@ -32,6 +28,17 @@ final class SearchViewController: UICollectionViewController {
 
 	override func viewDidLoad() {
 		super.viewDidLoad()
+		let actions = CardActions(session: session, screen: self)
+		collectionView.collectionViewLayout = .plainList {
+			$0.headerMode = .supplementary
+			$0.headerTopPadding = 0
+			$0.trailingSwipeActionsConfigurationProvider = { [weak self] in
+				guard let self, case .card(let id) = dataSource.itemIdentifier(for: $0) else {
+					return nil
+				}
+				return results?.cards.value?.first { $0.id == id }.map(actions.swipe)
+			}
+		}
 		navigationItem.rightBarButtonItem = .profile(session: session, screen: self)
 		navigationItem.largeTitleDisplayMode = .always
 
@@ -239,13 +246,24 @@ final class CardResultsViewController: UICollectionViewController {
 	init(results: SearchModel.Results, session: Session) {
 		self.results = results
 		self.session = session
-		super.init(collectionViewLayout: .plainList())
+		super.init(collectionViewLayout: UICollectionViewFlowLayout())
 		title = "Cards"
 		navigationItem.largeTitleDisplayMode = .never
 	}
 
 	@available(*, unavailable)
 	required init?(coder: NSCoder) { fatalError() }
+
+	override func viewDidLoad() {
+		super.viewDidLoad()
+		let actions = CardActions(session: session, screen: self)
+		collectionView.collectionViewLayout = .plainList {
+			$0.trailingSwipeActionsConfigurationProvider = { [weak self] in
+				guard let self, let id = dataSource.itemIdentifier(for: $0) else { return nil }
+				return results.cards.value?.first { $0.id == id }.map(actions.swipe)
+			}
+		}
+	}
 
 	override func updateProperties() {
 		super.updateProperties()

@@ -11,7 +11,7 @@ final class QueueViewController: UICollectionViewController {
 	init(model: StudyModel, session: Session) {
 		self.model = model
 		self.session = session
-		super.init(collectionViewLayout: .plainList(background: .sheet))
+		super.init(collectionViewLayout: UICollectionViewFlowLayout())
 		title = "Queue"
 	}
 
@@ -20,6 +20,18 @@ final class QueueViewController: UICollectionViewController {
 
 	override func viewDidLoad() {
 		super.viewDidLoad()
+		collectionView.collectionViewLayout = .plainList(background: .sheet) {
+			$0.trailingSwipeActionsConfigurationProvider = { [weak self] in
+				guard let self, let id = dataSource.itemIdentifier(for: $0),
+					let card = model.cards.first(where: { $0.id == id })
+				else { return nil }
+				let actions = CardActions(session: session, screen: self)
+				if id == model.current?.id {
+					actions.onRestore = { [model] _ in model.goBack(to: id) }
+				}
+				return actions.swipe(for: card)
+			}
+		}
 		navigationItem.leftBarButtonItem = UIBarButtonItem(
 			systemItem: .close,
 			primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
@@ -36,6 +48,12 @@ final class QueueViewController: UICollectionViewController {
 		snapshot.appendItems(model.cards.map(\.id))
 		snapshot.reconfigureItems(snapshot.itemIdentifiers)
 		dataSource.apply(snapshot, animatingDifferences: false)
+	}
+
+	override func viewDidDisappear(_ animated: Bool) {
+		super.viewDidDisappear(animated)
+		// Keeps Undo on screen after the sheet closes.
+		session.messages.screenChanged()
 	}
 
 	override func viewDidLayoutSubviews() {

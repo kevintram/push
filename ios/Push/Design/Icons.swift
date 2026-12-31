@@ -12,7 +12,9 @@ enum Icon: String, CaseIterable {
 	case late = "bell.and.waves.left.and.right"
 	case flag = "flag"
 	case flagged = "flag.fill"
+	case unflag = "flag.slash"
 	case retire = "archivebox"
+	case unretire = "arrow.up.bin"
 	case reps = "checkmark.square.fill"
 	case guess = "questionmark.bubble"
 
