@@ -13,6 +13,8 @@ final class StudyViewController: UIViewController {
 	private let answer = GrowingTextView(
 		placeholder: "Answer", font: .text(.title2), color: .textSecondary)
 	private lazy var controls = StudyControls(session: session, screen: self)
+	private let fade = FadeView()
+	private var showsControls = true
 	/// The card whose question and answer are being edited.
 	private var editedCard: Card?
 	private var isEditingCard: Bool { editedCard != nil }
@@ -41,7 +43,7 @@ final class StudyViewController: UIViewController {
 			if let id = cards.first { self?.model.goBack(to: id) }
 		}
 
-		location.configuration?.contentInsets = .zero
+		location.configuration?.contentInsets = .init(top: 12, leading: 0, bottom: 12, trailing: 0)
 		// Rounded corners would cut into large text.
 		location.configuration?.cornerStyle = .fixed
 		location.configuration?.background.cornerRadius = 0
@@ -69,7 +71,9 @@ final class StudyViewController: UIViewController {
 		scroll.keyboardDismissMode = .interactive
 		view.addFilling(scroll)
 		scroll.addSubview(card)
+		view.addSubview(fade)
 		view.addSubview(controls)
+		fade.translatesAutoresizingMaskIntoConstraints = false
 		card.translatesAutoresizingMaskIntoConstraints = false
 		controls.translatesAutoresizingMaskIntoConstraints = false
 
@@ -88,6 +92,10 @@ final class StudyViewController: UIViewController {
 			controls.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
 			controls.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
 			resting,
+			fade.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+			fade.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+			fade.topAnchor.constraint(equalTo: controls.topAnchor, constant: -FadeView.height),
+			fade.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 			controls.bottomAnchor.constraint(
 				lessThanOrEqualTo: view.keyboardLayoutGuide.topAnchor, constant: -8),
 		])
@@ -98,24 +106,34 @@ final class StudyViewController: UIViewController {
 			guard let self else { return }
 			Task { await self.model.rate(rating) }
 		}
+		NotificationCenter.default.addObserver(
+			self, selector: #selector(keyboardWillShow),
+			name: UIResponder.keyboardWillShowNotification, object: nil)
 	}
 
 	override func viewDidLayoutSubviews() {
 		super.viewDidLayoutSubviews()
 		let covered =
-			controls.isHidden
+			!showsControls
 			? view.bounds.maxY - view.keyboardLayoutGuide.layoutFrame.minY
 			: view.bounds.maxY - controls.frame.minY
 		let bottom = max(covered - view.safeAreaInsets.bottom, 0)
 		if scroll.contentInset.bottom != bottom {
 			scroll.contentInset.bottom = bottom
 			scroll.verticalScrollIndicatorInsets.bottom = bottom
+			// The question stays in view while the user types a guess at it.
+			if controls.isGuessing, !model.isAnswerShown {
+				let frame = question.convert(question.bounds, to: view)
+				let hidden = frame.maxY + 12 - (view.bounds.maxY - covered)
+				let room = frame.minY - view.safeAreaInsets.top
+				if hidden > 0 { scroll.contentOffset.y += max(min(hidden, room), 0) }
+			}
 		}
 	}
 
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
-		finishEditing()
+		whenLeaving { [self] in finishEditing() }
 	}
 
 	// MARK: Showing the card
@@ -127,11 +145,7 @@ final class StudyViewController: UIViewController {
 		// The card left the queue, so what is typed next isn't meant for it.
 		if let editedCard, editedCard.id != card?.id { finishEditing() }
 		scroll.isHidden = card == nil
-		let hidesControls = card == nil || isEditingCard
-		if controls.isHidden != hidesControls {
-			controls.isHidden = hidesControls
-			session.messages.screenChanged()
-		}
+		setShowsControls(card != nil && !isEditingCard)
 
 		if let waiting = UIContentUnavailableConfiguration.waiting(
 			for: query, "cards", connection: session.connection)
@@ -169,6 +183,25 @@ final class StudyViewController: UIViewController {
 			card, guess: model.guess, hasAnswer: model.hasAnswer,
 			isAnswerShown: model.isAnswerShown, isOnline: session.connection.isOnline)
 		view.setNeedsLayout()
+	}
+
+	private func setShowsControls(_ isShown: Bool) {
+		guard isShown != showsControls else { return }
+		showsControls = isShown
+		controls.isUserInteractionEnabled = isShown
+		controls.accessibilityElementsHidden = !isShown
+		UIView.animate(withDuration: view.window == nil ? 0 : 0.2) { [controls, fade] in
+			controls.alpha = isShown ? 1 : 0
+			fade.alpha = isShown ? 1 : 0
+		}
+		// When editing starts, a message waits to move with the keyboard.
+		if !isEditingCard || view.keyboardLayoutGuide.layoutFrame.height > 0 {
+			session.messages.screenChanged(animated: true)
+		}
+	}
+
+	@objc private func keyboardWillShow() {
+		if isEditingCard { session.messages.screenChanged(animated: true) }
 	}
 
 	/// Bars keep their text from growing too large, but forget to when a
@@ -271,6 +304,32 @@ final class StudyViewController: UIViewController {
 	}
 }
 
+/// Hides long text behind the controls, fading it out just above them.
+private final class FadeView: UIView {
+	static let height: CGFloat = 24
+	private let gradient = CAGradientLayer()
+
+	init() {
+		super.init(frame: .zero)
+		backgroundColor = .surface
+		isUserInteractionEnabled = false
+		gradient.colors = [UIColor.clear.cgColor, UIColor.black.cgColor]
+		layer.mask = gradient
+	}
+
+	@available(*, unavailable)
+	required init?(coder: NSCoder) { fatalError() }
+
+	override func layoutSubviews() {
+		super.layoutSubviews()
+		CATransaction.begin()
+		CATransaction.setDisableActions(true)
+		gradient.frame = bounds
+		gradient.endPoint.y = bounds.height > 0 ? Self.height / bounds.height : 1
+		CATransaction.commit()
+	}
+}
+
 extension StudyViewController: MessageAnchoring {
-	var messageAnchor: UIView? { controls.isHidden ? nil : controls }
+	var messageAnchor: UIView? { showsControls ? controls : nil }
 }

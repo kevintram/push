@@ -9,7 +9,13 @@ final class GrowingTextView: UITextView, UITextViewDelegate {
 	var onEndEditing: (() -> Void)?
 
 	/// Text taller than this scrolls.
-	var maximumHeight = CGFloat.infinity
+	var maximumHeight = CGFloat.infinity {
+		didSet {
+			guard maximumHeight != oldValue else { return }
+			invalidateIntrinsicContentSize()
+			setNeedsLayout()
+		}
+	}
 
 	private let placeholder: UILabel
 

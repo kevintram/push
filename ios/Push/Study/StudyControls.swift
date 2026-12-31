@@ -8,21 +8,31 @@ final class StudyControls: UIStackView {
 	var onRate: ((Rating) -> Void)?
 
 	private let chips: CardChips
+	private weak var screen: UIViewController?
 	private let toggle = UIButton()
 	private let details = UIStackView(.horizontal, spacing: 8, alignment: .center)
 	private let guess = GrowingTextView(placeholder: "Add guess…", font: .text(.body))
 	private let ratings = RatingTray()
 	private let offline = UIView()
+	/// What the toggle was last made for.
+	private var shownToggle: (isAnswerShown: Bool, size: UIContentSizeCategory)?
 
 	init(session: Session, screen: UIViewController) {
 		chips = CardChips(session: session, screen: screen)
+		self.screen = screen
 		super.init(frame: .zero)
 		axis = .vertical
 		spacing = 8
 
+		toggle.maximumContentSizeCategory = CardChips.largestText
 		toggle.accessibilityIdentifier = "toggleAnswer"
 		toggle.addAction(
-			UIAction { [weak self] _ in self?.onToggleAnswer?() }, for: .primaryActionTriggered)
+			UIAction { [weak self] _ in
+				guard let self else { return }
+				// With large text, the answer has no room above the keyboard.
+				if chips.isHidden { guess.resignFirstResponder() }
+				onToggleAnswer?()
+			}, for: .primaryActionTriggered)
 		toggle.setContentCompressionResistancePriority(.required, for: .horizontal)
 		let width = toggle.widthAnchor.constraint(equalToConstant: 132)
 		width.priority = .defaultLow
@@ -54,6 +64,8 @@ final class StudyControls: UIStackView {
 		guess.accessibilityLabel = "Guess"
 		guess.placeholderColor = .textSecondary
 		guess.onChange = { [weak self] in self?.onGuess?($0) }
+		guess.onBeginEditing = { [weak self] in self?.updateRoom() }
+		guess.onEndEditing = { [weak self] in self?.updateRoom() }
 		ratings.onPick = { [weak self] in self?.onRate?($0) }
 
 		registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
@@ -65,11 +77,25 @@ final class StudyControls: UIStackView {
 	@available(*, unavailable)
 	required init(coder: NSCoder) { fatalError() }
 
-	/// Text size that leaves no room beside the details goes below them.
+	/// Show answer goes below the details when it doesn't fit beside them.
 	private func updateAxis() {
-		let isLarge = traitCollection.preferredContentSizeCategory >= .extraExtraExtraLarge
-		details.axis = isLarge ? .vertical : .horizontal
-		details.alignment = isLarge ? .leading : .center
+		let toggleWidth = toggle.isHidden ? 0 : toggle.intrinsicContentSize.width
+		let room = (screen?.view.bounds.width ?? .infinity) - 24
+		let fits = chips.naturalWidth + toggleWidth + details.spacing * 2 <= room
+		details.axis = fits ? .horizontal : .vertical
+		details.alignment = fits ? .center : .leading
+	}
+
+	var isGuessing: Bool { guess.isFirstResponder }
+
+	/// While the user types in large text, only what they need stays, to leave
+	/// room for the question.
+	private func updateRoom() {
+		let isTight =
+			guess.isFirstResponder
+			&& traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+		chips.isHidden = isTight
+		guess.maximumHeight = isTight ? 100 : 160
 	}
 
 	private func makeComposer() -> UIView {
@@ -100,6 +126,19 @@ final class StudyControls: UIStackView {
 		if guess.text != text { guess.show(text) }
 
 		toggle.isHidden = !hasAnswer
+		UIView.performWithoutAnimation {
+			showToggle(isAnswerShown)
+			updateAxis()
+			details.layoutIfNeeded()
+		}
+		ratings.isEnabled = isAnswerShown && isOnline
+		offline.isHidden = isOnline
+	}
+
+	private func showToggle(_ isAnswerShown: Bool) {
+		let size = traitCollection.preferredContentSizeCategory
+		if let shownToggle, shownToggle == (isAnswerShown, size) { return }
+		shownToggle = (isAnswerShown, size)
 		var configuration = isAnswerShown ? UIButton.Configuration.glass() : .prominentGlass()
 		configuration.cornerStyle = .capsule
 		configuration.contentInsets = .init(top: 10, leading: 10, bottom: 10, trailing: 10)
@@ -112,8 +151,5 @@ final class StudyControls: UIStackView {
 			]))
 		configuration.titleLineBreakMode = .byTruncatingTail
 		toggle.configuration = configuration
-
-		ratings.isEnabled = isAnswerShown && isOnline
-		offline.isHidden = isOnline
 	}
 }
