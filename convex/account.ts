@@ -1,9 +1,9 @@
 import { ConvexError, v } from 'convex/values'
 
 import { internal } from './_generated/api'
-import { action, internalMutation } from './_generated/server'
+import { internalMutation } from './_generated/server'
+import { authedAction } from './functions'
 import * as Account from './model/account'
-import { requireIdentity } from './model/auth'
 
 // The web app type-checks this file too, through `api`, without Node's types.
 declare const process: { env: Record<string, string | undefined> }
@@ -14,11 +14,11 @@ declare const process: { env: Record<string, string | undefined> }
  *
  * AKA delete (we don't use `delete` because it's a reserved JS keyword)
  */
-export const remove = action({
+export const remove = authedAction({
 	args: {},
 	returns: v.null(),
 	handler: async ctx => {
-		const { subject: userId } = await requireIdentity(ctx)
+		const { userId } = ctx
 		// Checked first so a deployment without the key deletes nothing.
 		const clerkSecretKey = process.env.CLERK_SECRET_KEY
 		if (!clerkSecretKey) {

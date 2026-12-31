@@ -76,7 +76,7 @@ describe('account.remove', () => {
 		const t = convexTest(schema, modules)
 
 		await expect(t.action(api.account.remove, {})).rejects.toMatchObject({
-			data: "You've been signed out",
+			data: { code: 'signed_out' },
 		})
 		expect(fetchMock).not.toHaveBeenCalled()
 	})
