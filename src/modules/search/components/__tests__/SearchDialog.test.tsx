@@ -66,6 +66,7 @@ const cards: Array<CardSearchResult> = Array.from(
 		pathTitles: ['Collection 0'],
 		prompt: `Card ${index}`,
 		answer: `Answer ${index}`,
+		repCount: 0,
 	}),
 )
 

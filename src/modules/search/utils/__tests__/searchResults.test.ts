@@ -22,6 +22,7 @@ describe('searchResults', () => {
 			pathTitles: ['Science', 'Biology'],
 			prompt: 'What is mitosis?',
 			answer: 'Cell division',
+			repCount: 0,
 		}
 
 		expect(buildCollectionResults([collection])).toMatchObject([
@@ -53,6 +54,7 @@ describe('searchResults', () => {
 			pathTitles: ['Root'],
 			prompt: 'Card',
 			answer: '',
+			repCount: 0,
 		}
 
 		expect(buildCollectionResults([rootCollection])).toMatchObject([
@@ -70,6 +72,7 @@ describe('searchResults', () => {
 			pathTitles: ['  ', 'Biology'],
 			prompt: 'Card',
 			answer: '',
+			repCount: 0,
 		}
 
 		expect(buildCardResults([card])).toMatchObject([

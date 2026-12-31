@@ -29,8 +29,13 @@ export async function remove(
 
 	await Cards.remove(ctx, userId, looseCardIds)
 	for (const section of sections) {
-		await Cards.deleteAllForSection(ctx, section)
+		const removed = await Cards.deleteAllForSection(ctx, section)
 		await ctx.db.delete('sections', section._id)
+		await Collections.recordContentChange(
+			ctx,
+			section.collectionId,
+			-removed,
+		)
 	}
 }
 
@@ -93,7 +98,7 @@ export async function moveToPlacements(
 	// `compareRanked` orders it by creation time should another card have
 	// taken that key since.
 	for (const { cardId, collectionId, sectionId, rank } of cards) {
-		await Cards.requireUserOwns(ctx, userId, cardId)
+		const card = await Cards.requireUserOwns(ctx, userId, cardId)
 		await Collections.requireUserOwns(ctx, userId, collectionId)
 		if (sectionId !== null) {
 			await Sections.requireUserOwnsInCollection(
@@ -111,6 +116,10 @@ export async function moveToPlacements(
 			sectionId: sectionId ?? undefined,
 			rank: rank ?? undefined,
 		})
+		if (collectionId !== card.collectionId) {
+			await Collections.recordContentChange(ctx, card.collectionId, -1)
+			await Collections.recordContentChange(ctx, collectionId, 1)
+		}
 	}
 }
 
@@ -137,6 +146,14 @@ async function moveSection(
 		.collect()
 	for (const card of cards) {
 		await ctx.db.patch('cards', card._id, { collectionId })
+	}
+	if (collectionId !== section.collectionId) {
+		await Collections.recordContentChange(
+			ctx,
+			section.collectionId,
+			-cards.length,
+		)
+		await Collections.recordContentChange(ctx, collectionId, cards.length)
 	}
 }
 

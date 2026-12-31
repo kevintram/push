@@ -22,6 +22,7 @@ export async function remove(
 	)
 
 	await removeTree(ctx, userId, collectionId, new Set())
+	await Collections.recordContentChange(ctx, collection.parentId)
 
 	// Returned so callers can navigate away from the deleted collection.
 	return collection

@@ -293,7 +293,7 @@
 									"**/_generated/server.js"
 								],
 								"importNames": ["query", "mutation", "action"],
-								"message": "Anyone can call these signed out. Use authedQuery or authedMutation from convex/functions.ts."
+								"message": "Anyone can call these signed out. Use authedQuery, authedMutation or authedAction from convex/functions.ts."
 							}
 						]
 					}

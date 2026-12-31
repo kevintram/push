@@ -1,0 +1,8 @@
+// Copy to Dev.local.xcconfig or Production.local.xcconfig and fill in.
+
+// The web app's VITE_CONVEX_URL without "https://", because "//" starts a
+// comment in this file format.
+CONVEX_HOST =
+
+// The web app's VITE_CLERK_PUBLISHABLE_KEY.
+CLERK_PUBLISHABLE_KEY =

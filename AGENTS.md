@@ -19,6 +19,8 @@ This repository is Push, a React web app deployed to https://push.kevintram.com.
 - **Linting/Formatting**: Oxlint + Oxfmt
 - **Backend**: Convex
 
+The iOS app lives in `ios/`. See [iOS App](#ios-app).
+
 ## Development Commands
 
 Please check `package.json` for the latest scripts. Current commands:
@@ -109,7 +111,7 @@ wrappers, and the logic lives in `convex/model/`.
 convex/
 ├── schema.ts              # defineSchema: tables and indexes only
 ├── auth.config.ts         # Clerk JWT provider configuration
-├── functions.ts           # authedQuery and authedMutation, for every public function
+├── functions.ts           # authedQuery, authedMutation and authedAction, for every public function
 ├── <domain>.ts            # public API — eg: `api.collections.*`
 ├── model/                 # all business logic, imported as namespaces
 ├── validators/            # resource validators, the single source of truth
@@ -144,11 +146,35 @@ Vitest runs two projects (see `vite.config.ts`): `frontend` for `src/` under Hap
 The app uses Convex for its backend and Clerk for authentication. Validate
 authenticated user flows through the browser.
 
+Deleting an account needs `CLERK_SECRET_KEY` set on the Convex deployment.
+Without it, nothing is deleted.
+
 Local web app configuration uses `VITE_CLERK_PUBLISHABLE_KEY` and
 `VITE_CONVEX_URL` in `.env.local`; copy `.env.example` to start.
 
 All checkouts share one Convex dev deployment, so `npx convex dev` pushes from
 parallel worktrees overwrite each other. Run it from one worktree at a time.
+
+## iOS App
+
+`ios/` is a native iPhone app for iOS 26 and later, written in Swift.
+
+- **UI**: Build screens with UIKit. Use SwiftUI only where it is clearly the easier choice, such as Clerk's ready-made sign-in screens.
+- **Project file**: XcodeGen generates `Push.xcodeproj` and `Info.plist` from `ios/project.yml`. Neither is committed, so change `project.yml` instead.
+- **Tests**: Swift Testing in `ios/PushTests/`, and a few XCTest runs of the main screens in `ios/PushUITests/`.
+
+Run these from `ios/`, with Xcode and XcodeGen (`brew install xcodegen`) installed:
+
+- `cp Config/Example.xcconfig Config/Dev.local.xcconfig` - Create the dev settings, then fill them in
+- `xcodegen generate` - Create the Xcode project. Run it again after changing `project.yml` or adding, moving or deleting files
+- `open Push.xcodeproj` - Open the project in Xcode, then press Run
+- `xcodebuild test -project Push.xcodeproj -scheme Push -destination 'platform=iOS Simulator,name=iPhone 17'` - Build and run the tests
+- `xcrun swift-format lint --strict --recursive .` - Check formatting
+- `xcrun swift-format --in-place --recursive .` - Format code
+
+To try the app without an account, launch a debug build with `-sampleData`, or `-emptySampleData` for a new user's view. Both keep everything in memory. Add `-offline` to see the app without a connection, or `-slow` to make every answer take a while.
+
+Debug builds are "Push Dev" and use the dev backend. Release builds are "Push" and use production, with settings in `Config/Production.local.xcconfig`. The repo is public, so never commit the `*.local.xcconfig` files.
 
 ## Date Conventions
 
@@ -163,8 +189,8 @@ parallel worktrees overwrite each other. Run it from one worktree at a time.
 
 ## Commit Guidelines
 
-Use `<scope>: <description>`. Use the `web` scope for app changes; omit the
-scope for repository-wide changes.
+Use `<scope>: <description>`. Use the `web` scope for web app changes and
+the `ios` scope for iOS app changes; omit the scope for repository-wide changes.
 
 ## TODO Annotations
 

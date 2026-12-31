@@ -5,6 +5,7 @@ import type { MutationCtx, QueryCtx } from '../_generated/server'
 import type {
 	CollectionCreate,
 	CollectionDetail,
+	CollectionListItem,
 	CollectionPatch,
 	CollectionSearchResult,
 } from '../validators/collections'
@@ -27,11 +28,48 @@ export async function requireUserOwns(
 export async function list(
 	ctx: QueryCtx,
 	userId: string,
-): Promise<Array<Doc<'collections'>>> {
-	return await ctx.db
+): Promise<Array<CollectionListItem>> {
+	const collections = await ctx.db
 		.query('collections')
 		.withIndex('by_ownerId', q => q.eq('ownerId', userId))
 		.collect()
+
+	const totals = new Map<Id<'collections'>, number>()
+	for (const { _id, path, cardCount = 0 } of collections) {
+		for (const id of [...path, _id]) {
+			totals.set(id, (totals.get(id) ?? 0) + cardCount)
+		}
+	}
+
+	return collections.map(({ cardCount: _, modifiedAt, ...collection }) => ({
+		...collection,
+		totalCardCount: totals.get(collection._id) ?? 0,
+		modifiedAt: modifiedAt ?? collection._creationTime,
+	}))
+}
+
+/**
+ * Updates a collection after something directly inside it was added, removed,
+ * moved in or out, or renamed. `cardDelta` is how many cards it gained or, when
+ * negative, lost. Does nothing for `undefined`, the parent of a root collection.
+ */
+export async function recordContentChange(
+	ctx: MutationCtx,
+	collectionId: Id<'collections'> | undefined,
+	cardDelta = 0,
+): Promise<void> {
+	if (collectionId === undefined) return
+	const collection = await ctx.db.get('collections', collectionId)
+	if (!collection) return
+
+	await ctx.db.patch('collections', collectionId, {
+		modifiedAt: Date.now(),
+		// An uncounted collection stays that way until the backfill counts all
+		// its cards at once.
+		...(collection.cardCount !== undefined && {
+			cardCount: collection.cardCount + cardDelta,
+		}),
+	})
 }
 
 export async function listChildren(
@@ -118,6 +156,7 @@ export async function create(
 
 	const title = fields.title ?? ''
 	const description = fields.description ?? ''
+	await recordContentChange(ctx, parent?._id)
 
 	return await ctx.db.insert('collections', {
 		title,
@@ -125,6 +164,8 @@ export async function create(
 		parentId: fields.parentId,
 		ownerId: userId,
 		path: parent ? [...parent.path, parent._id] : [],
+		cardCount: 0,
+		modifiedAt: Date.now(),
 		// Newline-separated so the last word of one field cannot fuse to the
 		// first word of the next into a single bogus token. Nothing is
 		// normalized: Convex tokenizes and case-folds while indexing.
@@ -185,6 +226,10 @@ export async function update(
 
 	if (parentChanged) {
 		await updateDescendantPathsOf(ctx, userId, { id: collectionId, path })
+		await recordContentChange(ctx, collection.parentId)
+		await recordContentChange(ctx, newParentId)
+	} else if (title !== collection.title) {
+		await recordContentChange(ctx, collection.parentId)
 	}
 }
 

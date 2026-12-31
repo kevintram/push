@@ -8,11 +8,13 @@
  * @module
  */
 
+import type * as account from "../account.js";
 import type * as cards from "../cards.js";
 import type * as collectionItems from "../collectionItems.js";
 import type * as collections from "../collections.js";
 import type * as due from "../due.js";
 import type * as migrations from "../migrations.js";
+import type * as model_account from "../model/account.js";
 import type * as model_auth from "../model/auth.js";
 import type * as model_cards from "../model/cards.js";
 import type * as model_collectionItems from "../model/collectionItems.js";
@@ -40,11 +42,13 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  account: typeof account;
   cards: typeof cards;
   collectionItems: typeof collectionItems;
   collections: typeof collections;
   due: typeof due;
   migrations: typeof migrations;
+  "model/account": typeof model_account;
   "model/auth": typeof model_auth;
   "model/cards": typeof model_cards;
   "model/collectionItems": typeof model_collectionItems;

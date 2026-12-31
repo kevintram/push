@@ -6,6 +6,7 @@ import * as Collections from './model/collections'
 import {
 	collectionCreate,
 	collectionDetail,
+	collectionListItem,
 	collectionPatch,
 	collectionRead,
 	collectionSearchResult,
@@ -13,7 +14,7 @@ import {
 
 export const list = authedQuery({
 	args: {},
-	returns: v.array(collectionRead),
+	returns: v.array(collectionListItem),
 	handler: async ctx => {
 		return await Collections.list(ctx, ctx.userId)
 	},
