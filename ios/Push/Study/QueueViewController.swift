@@ -48,7 +48,7 @@ final class QueueViewController: UICollectionViewController {
 		snapshot.appendSections([0])
 		snapshot.appendItems(model.cards.map(\.id))
 		snapshot.reconfigureItems(snapshot.itemIdentifiers)
-		dataSource.apply(snapshot, animatingDifferences: false)
+		dataSource.apply(snapshot, animatingDifferences: view.window != nil)
 	}
 
 	override func viewDidDisappear(_ animated: Bool) {

@@ -15,4 +15,19 @@ struct SearchModelTests {
 		model.search(" ")
 		#expect(model.shown == nil)
 	}
+
+	@Test func keepsOldResultsOnlyForAMoment() async throws {
+		let backend = SampleBackend()
+		let model = SearchModel(
+			backend: backend, pause: .milliseconds(1), patience: .milliseconds(300))
+		model.search("bio")
+		try await eventually { model.shown?.isLoaded == true }
+
+		backend.delay = .seconds(60)
+		model.search("biology")
+		try await eventually { model.latest?.query == "biology" }
+		#expect(model.shown?.query == "bio")
+		try await eventually { model.shown?.query == "biology" }
+		#expect(model.shown?.isLoaded == false)
+	}
 }

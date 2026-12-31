@@ -14,6 +14,8 @@ final class SearchViewController: UICollectionViewController {
 	private let session: Session
 	private let model: SearchModel
 	private var results: SearchModel.Results?
+	/// The search whose results are on screen.
+	private var shownQuery: String?
 	private lazy var dataSource = makeDataSource()
 
 	init(session: Session) {
@@ -28,6 +30,8 @@ final class SearchViewController: UICollectionViewController {
 
 	override func viewDidLoad() {
 		super.viewDidLoad()
+		// The layout only colors its sections, and there are none without results.
+		collectionView.backgroundColor = .surface
 		let actions = CardActions(session: session, screen: self)
 		collectionView.collectionViewLayout = .plainList {
 			$0.headerMode = .supplementary
@@ -70,9 +74,21 @@ final class SearchViewController: UICollectionViewController {
 				snapshot.appendItems(cards.prefix(Self.cardLimit).map { .card($0.id) })
 			}
 			snapshot.reconfigureItems(snapshot.itemIdentifiers)
-			snapshot.reloadSections(snapshot.sectionIdentifiers)
 		}
-		dataSource.apply(snapshot, animatingDifferences: false)
+		// Rows leave the results smoothly, but a new search replaces them at once.
+		let isSameSearch = results?.query == shownQuery
+		shownQuery = results?.query
+		dataSource.apply(snapshot, animatingDifferences: isSameSearch && view.window != nil)
+		updateHeadings()
+	}
+
+	/// Headings aren't items, so they don't update with them.
+	private func updateHeadings() {
+		let kind = UICollectionView.elementKindSectionHeader
+		for path in collectionView.indexPathsForVisibleSupplementaryElements(ofKind: kind) {
+			let view = collectionView.supplementaryView(forElementKind: kind, at: path)
+			if let view = view as? ResultsHeadingView { show(view, at: path.section) }
+		}
 	}
 
 	private func content(for results: SearchModel.Results?) -> UIContentUnavailableConfiguration? {
@@ -273,17 +289,15 @@ final class CardResultsViewController: UICollectionViewController {
 		snapshot.appendSections([0])
 		snapshot.appendItems(cards.map(\.id))
 		snapshot.reconfigureItems(snapshot.itemIdentifiers)
-		dataSource.apply(snapshot, animatingDifferences: false)
+		dataSource.apply(snapshot, animatingDifferences: view.window != nil)
 	}
 
 	private func makeDataSource() -> UICollectionViewDiffableDataSource<Int, Card.ID> {
 		let registration = UICollectionView.CellRegistration<CardSummaryCell, Card.ID> {
-			[weak self] cell, path, _ in
-			guard let self, let cards = results.cards.value, cards.indices.contains(path.item)
-			else {
-				return
-			}
-			cell.show(cards[path.item], today: session.today)
+			[weak self] cell, _, id in
+			guard let self, let card = results.cards.value?.first(where: { $0.id == id })
+			else { return }
+			cell.show(card, today: session.today)
 		}
 		return UICollectionViewDiffableDataSource(collectionView: collectionView) {
 			$0.dequeueConfiguredReusableCell(using: registration, for: $1, item: $2)
@@ -294,7 +308,9 @@ final class CardResultsViewController: UICollectionViewController {
 		_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath
 	) {
 		collectionView.deselectItem(at: indexPath, animated: true)
-		guard let card = results.cards.value?[indexPath.item] else { return }
+		guard let id = dataSource.itemIdentifier(for: indexPath),
+			let card = results.cards.value?.first(where: { $0.id == id })
+		else { return }
 		show(
 			CollectionViewController(
 				collection: card.collectionID, session: session, selecting: card.id),
