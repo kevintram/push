@@ -38,46 +38,46 @@ describe('cards', () => {
 
 		await expect(
 			t.query(api.cards.listByCollection, { collectionId }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(t.query(api.cards.listFlagged, {})).rejects.toMatchObject({
-			data: "You've been signed out",
+			data: { code: 'signed_out' },
 		})
 		await expect(t.query(api.cards.get, { cardId })).rejects.toMatchObject({
-			data: "You've been signed out",
+			data: { code: 'signed_out' },
 		})
 		await expect(
 			t.query(api.cards.search, { query: 'card' }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.cards.create, { collectionId }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.cards.update, {
 				prompt: 'Updated',
 				cardId,
 			}),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.cards.updateMany, {
 				cardIds: [cardId],
 				flaggedAt: 1,
 			}),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.cards.updateEach, {
 				patches: [{ cardId, flaggedAt: 1 }],
 			}),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.cards.move, {
 				cardIds: [cardId],
 				sectionId: null,
 				afterId: null,
 			}),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 		await expect(
 			t.mutation(api.cards.remove, { cardIds: [cardId] }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 	})
 
 	it('creates cards with defaults and supplied fields', async () => {

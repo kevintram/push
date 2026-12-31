@@ -67,7 +67,7 @@ describe('due.list', () => {
 
 		await expect(
 			t.query(api.due.list, { dueDate: '2026-08-10' }),
-		).rejects.toMatchObject({ data: "You've been signed out" })
+		).rejects.toMatchObject({ data: { code: 'signed_out' } })
 	})
 
 	it('returns only the cards due on the date', async () => {
