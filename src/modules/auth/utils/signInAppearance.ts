@@ -49,6 +49,7 @@ export const signInAppearance: ComponentProps<typeof SignIn>['appearance'] = {
 			overflow: 'visible',
 			padding: 0,
 		},
+		headerTitle: { fontWeight: fontWeights.semibold },
 		footer: { background: 'none' },
 		formButtonPrimary: {
 			boxShadow: 'none',
