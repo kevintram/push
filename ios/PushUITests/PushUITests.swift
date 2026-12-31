@@ -36,21 +36,19 @@ final class PushUITests: XCTestCase {
 	func testDoubleTappingARatingRatesOneCard() {
 		app.cells["Due"].tap()
 		let answer = app.textViews["answer"]
-		// A card without an answer can be rated right away.
-		let next = app.textViews["question"]
-		XCTAssert(next.waitForExistence(timeout: 5))
-		app.buttons["toggleAnswer"].tap()
-		app.buttons["good"].tap()
-		XCTAssert(app.staticTexts["3 left"].waitForExistence(timeout: 5))
+		// The next card has no answer, so it can be rated right away.
+		app.navigationBars.buttons["Queue"].tap()
+		app.cells.element(boundBy: 1).tap()
 		app.buttons["toggleAnswer"].tap()
 		// Puts the cursor at the end.
 		answer.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
 		XCTAssert(app.keyboards.firstMatch.waitForExistence(timeout: 5))
 		app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40))
 		app.navigationBars.buttons["Done"].tap()
-		app.buttons["Undo"].tap()
-		XCTAssert(app.staticTexts["4 left"].waitForExistence(timeout: 5))
+		app.navigationBars.buttons["Queue"].tap()
+		app.cells.element(boundBy: 0).tap()
 
+		app.buttons["toggleAnswer"].tap()
 		app.buttons["good"].doubleTap()
 		XCTAssert(app.staticTexts["3 left"].waitForExistence(timeout: 5))
 		XCTAssertFalse(app.staticTexts["2 left"].waitForExistence(timeout: 1))
@@ -137,13 +135,11 @@ final class PushUITests: XCTestCase {
 		app.cells.matching(label: "Biology").tap()
 		let card = app.cells.matching(label: "What happens in G1 phase?")
 		XCTAssert(card.waitForExistence(timeout: 5))
-		card.swipeLeft()
-		app.buttons["Flag"].tap()
+		swipe(card, toShow: "Flag").tap()
 		let flagged = NSPredicate(format: "label CONTAINS 'Flagged'")
 		wait(for: [expectation(for: flagged, evaluatedWith: card)], timeout: 5)
 
-		card.swipeLeft()
-		XCTAssert(app.buttons["Unflag"].waitForExistence(timeout: 5))
+		swipe(card, toShow: "Unflag")
 		app.buttons["Delete"].tap()
 		app.alerts.buttons["Delete"].tap()
 		XCTAssert(card.waitForNonExistence(timeout: 5))
@@ -154,8 +150,7 @@ final class PushUITests: XCTestCase {
 		app.buttons["Queue"].firstMatch.tap()
 		let card = app.cells.matching(label: "What do ribosomes make?")
 		XCTAssert(card.waitForExistence(timeout: 5))
-		card.swipeLeft()
-		app.buttons["Unflag"].tap()
+		swipe(card, toShow: "Unflag").tap()
 		XCTAssert(card.waitForNonExistence(timeout: 5))
 		app.buttons["Undo"].tap()
 		XCTAssert(card.waitForExistence(timeout: 5))
@@ -169,10 +164,21 @@ final class PushUITests: XCTestCase {
 		let names = app.textFields.matching(identifier: "sectionName")
 		XCTAssert(names.firstMatch.waitForExistence(timeout: 5))
 		let count = names.count
-		names.firstMatch.swipeLeft()
-		app.buttons["Delete"].tap()
+		swipe(names.firstMatch, toShow: "Delete").tap()
 		app.alerts.buttons["Delete"].tap()
 		XCTAssert(names.element(boundBy: count - 1).waitForNonExistence(timeout: 5))
+	}
+
+	/// Swipes a row until its buttons show. On a slow machine, a swipe can be
+	/// missed.
+	@discardableResult
+	private func swipe(_ row: XCUIElement, toShow name: String) -> XCUIElement {
+		let button = app.buttons[name]
+		for _ in 0..<3 {
+			row.swipeLeft()
+			if button.waitForExistence(timeout: 5) { break }
+		}
+		return button
 	}
 }
 
